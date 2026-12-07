@@ -6,7 +6,6 @@ from . import views
 
 urlpatterns = [
     path('', RedirectView.as_view(pattern_name='Dashboard'), name='home'),
-    path('__debug__/', include('debug_toolbar.urls')),
     path('accounts/', include('allauth.urls')),
     path('respondent/login/', views.RespondentLoginView.as_view(), name='respondent_login'),
     path('respondent/signup/', views.RespondentSignupView.as_view(), name='respondent_signup'),
@@ -43,4 +42,3 @@ url_for_htmx = [
 ]
 
 urlpatterns += url_for_htmx
-print(urlpatterns)

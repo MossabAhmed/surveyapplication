@@ -32,19 +32,33 @@ class SurveyForm(forms.ModelForm):
 
     class Meta:
         model = models.Survey
-        fields = ['title', 'description', 'shuffle_questions', 'anonymous_responses']
+        fields = ['title', 'description', 'shuffle_questions', 'anonymous_responses', 'limit_one_response']
         widgets = {
             'title': forms.TextInput(attrs={'class': 'input input-primary block', 'placeholder': _('e.g. Customer Satisfaction')}),
             'description': forms.Textarea(attrs={'class': 'textarea textarea-primary w-full h-16', 'placeholder': _('e.g. This survey is about customer satisfaction.')}),
             'shuffle_questions': forms.CheckboxInput(attrs={'class': 'toggle toggle-primary'}),
             'anonymous_responses': forms.CheckboxInput(attrs={'class': 'toggle toggle-primary'}),
+            'limit_one_response': forms.CheckboxInput(attrs={'class': 'toggle toggle-primary'}),
         }
         labels = {
             'title': _('Survey Name'),
             'description': _('Description'),
             'shuffle_questions': _('Shuffle Questions'),
             'anonymous_responses': _('Anonymous Responses'),
+            'limit_one_response': _('Limit to One Response per Respondent'),
         }
+
+
+def _clean_unique_items(form, field_name, items, message):
+    """Strip every item and reject blank / duplicated (case-insensitive) entries."""
+    if not isinstance(items, list):
+        return items
+    cleaned = [str(item).strip() for item in items]
+    if any(not item for item in cleaned):
+        form.add_error(field_name, _("Empty items are not allowed."))
+    elif len({item.casefold() for item in cleaned}) != len(cleaned):
+        form.add_error(field_name, message)
+    return cleaned
 
 class BaseQuestionForm(forms.ModelForm):
     question_type = forms.CharField(widget=forms.HiddenInput()) 
@@ -52,17 +66,8 @@ class BaseQuestionForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         if self.instance and self.instance.pk:
-            # Map class names to English keys used in templates/views
-            class_name = self.instance.__class__.__name__
-            mapped_key = class_name
-            
-            if class_name == 'MultiChoiceQuestion': mapped_key = 'Multi-Choice Question'
-            elif class_name == 'LikertQuestion': mapped_key = 'Likert Question'
-            elif class_name == 'MatrixQuestion': mapped_key = 'Matrix Question'
-            elif class_name == 'RatingQuestion': mapped_key = 'Rating Question'
-            elif class_name == 'RankQuestion': mapped_key = 'Ranking Question'
-            elif class_name == 'TextQuestion': mapped_key = 'Text Question'
-            elif class_name == 'SectionHeader': mapped_key = 'Section Header'
+            # English key used by templates/JS (language independent, defined on the model)
+            mapped_key = getattr(self.instance, 'ENGLISH_NAME', self.instance.__class__.__name__)
             
             self.initial['question_type'] = mapped_key
 
@@ -121,6 +126,9 @@ class MultiChoiceQuestionForm(BaseQuestionForm):
         if self.cleaned_data.get('DELETE'):
             return cleaned_data
         
+        options = cleaned_data['options'] = _clean_unique_items(
+            self, 'options', options, _("Options must be unique."))
+
         if not options:
             self.add_error(
                 'options',
@@ -173,6 +181,9 @@ class LikertQuestionForm(BaseQuestionForm):
         if self.cleaned_data.get('DELETE'):
             return cleaned_data
 
+        options = cleaned_data['options'] = _clean_unique_items(
+            self, 'options', options, _("Options must be unique."))
+
         if not options:
             self.add_error(
                 'options',
@@ -194,7 +205,6 @@ class MatrixQuestionForm(BaseQuestionForm):
         """
         super().__init__(*args, **kwargs)
         ctype = ContentType.objects.get_for_model(self._meta.model)
-        print("ctype.id", ctype.id)
         
         self.initial['polymorphic_ctype'] = ctype.id
         
@@ -215,6 +225,11 @@ class MatrixQuestionForm(BaseQuestionForm):
 
         if self.cleaned_data.get('DELETE'):
             return cleaned_data
+
+        rows = cleaned_data['rows'] = _clean_unique_items(
+            self, 'rows', rows, _("Rows must be unique."))
+        columns = cleaned_data['columns'] = _clean_unique_items(
+            self, 'columns', columns, _("Columns must be unique."))
 
         if not rows:
             self.add_error(
@@ -328,7 +343,8 @@ class RankQuestionForm(BaseQuestionForm):
             return cleaned_data
 
         options = cleaned_data.get('options', [])
-
+        options = cleaned_data['options'] = _clean_unique_items(
+            self, 'options', options, _("Options must be unique."))
 
         # 1. Validate Options
         if not options or len(options) < 2:
@@ -353,6 +369,17 @@ class TextQuestionForm(BaseQuestionForm):
             'min_length': forms.NumberInput(attrs={'class': 'input input-sm input-info focus:ring-0 focus:ring-offset-0', 'placeholder': _('Min Length')}),
             'max_length': forms.NumberInput(attrs={'class': 'input input-sm input-info focus:ring-0 focus:ring-offset-0', 'placeholder': _('Max Length')}),
         }
+
+    def clean(self):
+        cleaned_data = super().clean()
+        min_len = cleaned_data.get('min_length')
+        max_len = cleaned_data.get('max_length')
+        for name, value in (('min_length', min_len), ('max_length', max_len)):
+            if value is not None and value < 0:
+                self.add_error(name, _("Value cannot be negative."))
+        if min_len is not None and max_len is not None and min_len > max_len:
+            self.add_error('max_length', _("Max length must be greater than or equal to min length."))
+        return cleaned_data
 
 
 class SectionHeaderForm(BaseQuestionForm):

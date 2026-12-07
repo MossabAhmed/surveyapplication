@@ -21,6 +21,7 @@ docopt==0.6.2
 EditorConfig==0.17.1
 Faker==37.8.0
 fonttools==4.61.1
+factory-boy
 gnu==0.0.1
 gunicorn==24.1.1
 idna==3.11
@@ -45,6 +46,8 @@ python-dateutil==2.9.0.post0
 python-dotenv==1.2.1
 pytz==2025.2
 PyYAML==6.0.2
+pytest
+pytest-django
 rcssmin==1.1.2
 regex==2025.9.18
 requests==2.32.5

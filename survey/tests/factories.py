@@ -66,7 +66,7 @@ class TextQuestionFactory(QuestionFactory):
     class Meta:
         model = TextQuestion
 
-    is_long_answer = factory.LazyAttribute(lambda o: [False, True])
+    is_long_answer = False
     min_length = 10
     max_length = 500
 

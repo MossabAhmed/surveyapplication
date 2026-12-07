@@ -57,7 +57,10 @@
                     <a href="{% url 'EditSurvey' survey.uuid %}" {% if survey.state == 'published' %}class="text-gray-400 pointer-events-none"{% endif %}>{% trans "Edit" %}</a>
                 </li>
                 <li>
-                    <a href="{% url 'Copy' survey.uuid %}" >{% trans "Copy" %}</a>
+                    <form method="post" action="{% url 'Copy' survey.uuid %}" class="m-0 p-0">
+                        {% csrf_token %}
+                        <button type="submit" class="text-left w-full">{% trans "Copy" %}</button>
+                    </form>
                 </li>
                 <div class="divider my-0"></div>
                 <li >

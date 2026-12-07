@@ -1,7 +1,7 @@
 from django.http import QueryDict
 import pytest
 from survey.tests.factories import (
-    RatingQuestionFactory, ResponseFactory, SurveyFactory, SectionHeaderFactory, AnswerFactory, MatrixQuestionFactory, MultiChoiceQuestionFactory, LikertQuestionFactory)
+    RatingQuestionFactory, ResponseFactory, SurveyFactory, SectionHeaderFactory, AnswerFactory, MatrixQuestionFactory, MultiChoiceQuestionFactory, LikertQuestionFactory, TextQuestionFactory)
 from survey.utility import (
     get_dashboard_surveys,
     normalize_formset_indexes, 
@@ -174,11 +174,13 @@ class TestGetCorrelationTable:
             AnswerFactory(response=r, question=q1, answer_data=str(s1))
             AnswerFactory(response=r, question=q2, answer_data=str(s2))
         
-        # This should generate a base64 string
-        chart_b64 = get_correlation_table(survey)
-        
-        assert isinstance(chart_b64, str)
-        assert len(chart_b64) > 100 # Ensure it's not an empty string
+        # Returns (list of base64 PNG strings, legend)
+        charts, legend = get_correlation_table(survey)
+
+        assert len(charts) == 1
+        assert isinstance(charts[0], str)
+        assert len(charts[0]) > 100 # Ensure it's not an empty string
+        assert [item['code'] for item in legend] == ['Q1', 'Q2']
 
     def test_get_correlation_table_success(self):
         survey = SurveyFactory()
@@ -199,13 +201,13 @@ class TestGetCorrelationTable:
             AnswerFactory(response=resp, question=q1, answer_data=s1)
             AnswerFactory(response=resp, question=q2, answer_data=s2)
         
-        chart_b64 = get_correlation_table(survey)
+        charts, legend = get_correlation_table(survey)
         
         # Assertions
-        assert chart_b64 is not None
-        assert isinstance(chart_b64, str)
-        # Check for the base64 PNG header (standard for encoded images)
-        assert len(chart_b64) > 500
+        assert len(charts) == 1
+        assert isinstance(charts[0], str)
+        assert len(charts[0]) > 500
+        assert len(legend) == 2
 
     def test_get_correlation_table_incompatible_columns(self):
         survey = SurveyFactory()
@@ -215,10 +217,11 @@ class TestGetCorrelationTable:
             resp = ResponseFactory(survey=survey)
             AnswerFactory(response=resp, question=q1, answer_data=str(i))
             
-        chart_b64 = get_correlation_table(survey)
+        charts, legend = get_correlation_table(survey)
         
-        # Should return None because df.shape[1] < 2
-        assert chart_b64 is None
+        # Nothing to correlate with a single column: empty result, no crash
+        assert charts == []
+        assert legend == []
 
     def test_get_correlation_table_no_variance(self):
         survey = SurveyFactory()
@@ -231,11 +234,12 @@ class TestGetCorrelationTable:
             AnswerFactory(response=resp, question=q1, answer_data="5")
             AnswerFactory(response=resp, question=q2, answer_data="5")
             
-        chart_b64 = get_correlation_table(survey)
-        
+        charts, legend = get_correlation_table(survey)
 
-        # 'if correlation_matrix.empty: return None'
-        assert chart_b64 is not None or chart_b64 is None
+        # Constant answers (zero variance) must not crash the report
+        assert isinstance(charts, list)
+        assert len(charts) == 1
+        assert [item['code'] for item in legend] == ['Q1', 'Q2']
 
     def test_get_correlation_table_with_matrix(self):
         survey = SurveyFactory()
@@ -251,10 +255,11 @@ class TestGetCorrelationTable:
             resp = ResponseFactory(survey=survey)
             AnswerFactory(response=resp, question=q_matrix, answer_data={"Cleanliness_row1": "Good"})
             
-        chart_b64 = get_correlation_table(survey)
+        charts, legend = get_correlation_table(survey)
 
         # in the test above the corr will generate two columns Cleanliness [Poor] and Cleanliness [Good]
-        assert chart_b64 is not None
+        assert len(charts) == 1
+        assert [item['code'] for item in legend] == ['Q1']
 
 @pytest.mark.django_db
 class TestSurveyDataBySections:  
@@ -413,3 +418,21 @@ class TestSurveyDataBySections:
         results = get_survey_data_by_sections(survey)
         assert results[0]['rows'][0][0] == "Anonymous"
 
+
+@pytest.mark.django_db
+def test_correlation_legend_only_lists_plotted_questions():
+    """Text questions are dropped from the matrix, so they must not appear in the legend."""
+    survey = SurveyFactory()
+    q1 = RatingQuestionFactory(survey=survey, label="A")
+    q2 = RatingQuestionFactory(survey=survey, label="B")
+    q3 = TextQuestionFactory(survey=survey, label="Comment")
+
+    for a, b in [("1", "2"), ("3", "3"), ("5", "4"), ("2", "2")]:
+        resp = ResponseFactory(survey=survey)
+        AnswerFactory(response=resp, question=q1, answer_data=a)
+        AnswerFactory(response=resp, question=q2, answer_data=b)
+        AnswerFactory(response=resp, question=q3, answer_data="hello")
+
+    charts, legend = get_correlation_table(survey)
+
+    assert [item["code"] for item in legend] == ["Q1", "Q2"]

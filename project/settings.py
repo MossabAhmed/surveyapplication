@@ -14,6 +14,7 @@ from pathlib import Path
 import dj_database_url
 
 import os
+import warnings
 
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -24,25 +25,50 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = os.environ.get('SECRET_KEY', 'django-insecure-!uiu3_r^2qxanli05*m^ky*zhe$gze80h-1+$$783wq40i_!g5')
+_INSECURE_DEV_SECRET_KEY = 'django-insecure-!uiu3_r^2qxanli05*m^ky*zhe$gze80h-1+$$783wq40i_!g5'
+SECRET_KEY = os.environ.get('SECRET_KEY') or _INSECURE_DEV_SECRET_KEY
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = os.environ.get('DEBUG', 'False') == 'True'
 
-ALLOWED_HOSTS = ['*']
+if not DEBUG and SECRET_KEY == _INSECURE_DEV_SECRET_KEY:
+    warnings.warn(
+        "SECRET_KEY environment variable is not set: using the insecure development key. "
+        "Set a long random SECRET_KEY in your hosting environment.",
+        RuntimeWarning,
+    )
+
+# Hosts: everything is allowed in development; in production only the Render domains,
+# localhost and whatever is listed (comma separated) in the ALLOWED_HOSTS environment variable.
+_env_hosts = [h.strip() for h in os.environ.get('ALLOWED_HOSTS', '').split(',') if h.strip()]
+if DEBUG:
+    ALLOWED_HOSTS = _env_hosts or ['*']
+else:
+    ALLOWED_HOSTS = ['.onrender.com', 'localhost', '127.0.0.1', '[::1]'] + _env_hosts
+    for _extra_host in (os.environ.get('RENDER_EXTERNAL_HOSTNAME'), os.environ.get('SITE_DOMAIN')):
+        if _extra_host and _extra_host not in ALLOWED_HOSTS:
+            ALLOWED_HOSTS.append(_extra_host)
 
 # Render hosting configuration
 # Trust the X-Forwarded-Proto header set by the Render load balancer
 SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 # Allow CSRF/CORS for the Render domain
-CSRF_TRUSTED_ORIGINS = ['https://*.onrender.com']
+CSRF_TRUSTED_ORIGINS = ['https://*.onrender.com'] + [
+    f"https://{h}" for h in _env_hosts if h != '*' and not h.startswith('.')
+]
+
+# Cookies are only marked "Secure" in production (HTTPS) so local http development keeps working.
+_IS_PRODUCTION = (not DEBUG) and (
+    os.environ.get('RENDER') == 'true' or os.environ.get('FORCE_SECURE_COOKIES') == 'True'
+)
+SESSION_COOKIE_SECURE = _IS_PRODUCTION
+CSRF_COOKIE_SECURE = _IS_PRODUCTION
 
 
 # Application definition
 
 
 INSTALLED_APPS = [
-    "debug_toolbar",
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
@@ -77,7 +103,6 @@ AUTHENTICATION_BACKENDS = [
 ]
 
 MIDDLEWARE = [
-    "debug_toolbar.middleware.DebugToolbarMiddleware",
     'django.middleware.security.SecurityMiddleware',
     'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
@@ -91,6 +116,11 @@ MIDDLEWARE = [
     "allauth.account.middleware.AccountMiddleware",
 
 ]
+
+# Development-only tooling
+if DEBUG:
+    INSTALLED_APPS.insert(0, "debug_toolbar")
+    MIDDLEWARE.insert(0, "debug_toolbar.middleware.DebugToolbarMiddleware")
 
 ROOT_URLCONF = 'project.urls'
 
@@ -131,7 +161,12 @@ if database_url:
 # Password validation
 # https://docs.djangoproject.com/en/5.2/ref/settings/#auth-password-validators
 
-AUTH_PASSWORD_VALIDATORS = []
+AUTH_PASSWORD_VALIDATORS = [
+    {'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator'},
+    {'NAME': 'django.contrib.auth.password_validation.MinimumLengthValidator'},
+    {'NAME': 'django.contrib.auth.password_validation.CommonPasswordValidator'},
+    {'NAME': 'django.contrib.auth.password_validation.NumericPasswordValidator'},
+]
 
 
 # Internationalization
@@ -161,8 +196,12 @@ LOCALE_PATHS = [
 
 STATIC_URL = '/static/'
 STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
-# Use simpler storage to prevent startup crashes if manifest is missing
-STATICFILES_STORAGE = 'whitenoise.storage.CompressedStaticFilesStorage'
+# (The old STATICFILES_STORAGE setting was removed in Django 5.1, so it was silently ignored.)
+# Compressed (no manifest) storage: avoids startup crashes if a manifest is missing.
+STORAGES = {
+    'default': {'BACKEND': 'django.core.files.storage.FileSystemStorage'},
+    'staticfiles': {'BACKEND': 'whitenoise.storage.CompressedStaticFilesStorage'},
+}
 
 LOGGING = {
     'version': 1,
@@ -194,15 +233,29 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 INTERNAL_IPS = ['127.0.0.1']
 AUTH_USER_MODEL = 'survey.CustomUser'
 
-ACCOUNT_EMAIL_VERIFICATION = 'none'
+# 'none' keeps the current behaviour (no SMTP needed). Once real e-mail is configured
+# (see EMAIL_HOST below) set ACCOUNT_EMAIL_VERIFICATION=optional or mandatory.
+ACCOUNT_EMAIL_VERIFICATION = os.environ.get('ACCOUNT_EMAIL_VERIFICATION', 'none')
 LOGIN_REDIRECT_URL = 'Dashboard'
 LOGOUT_REDIRECT_URL = 'account_login'
 
 # to skip confirmation page (all-Auth) for social login
 SOCIALACCOUNT_LOGIN_ON_GET = True
 
-# Email Backend for development (prints emails to console)
-EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
+# Email: SMTP when EMAIL_HOST is provided, otherwise prints emails to the console (development)
+if os.environ.get('EMAIL_HOST'):
+    EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
+    EMAIL_HOST = os.environ['EMAIL_HOST']
+    EMAIL_PORT = int(os.environ.get('EMAIL_PORT', '587'))
+    EMAIL_HOST_USER = os.environ.get('EMAIL_HOST_USER', '')
+    EMAIL_HOST_PASSWORD = os.environ.get('EMAIL_HOST_PASSWORD', '')
+    EMAIL_USE_TLS = os.environ.get('EMAIL_USE_TLS', 'True') == 'True'
+    DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL', EMAIL_HOST_USER)
+else:
+    EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
+
+# Max survey submissions per IP per survey: (attempts, seconds)
+SURVEY_SUBMIT_RATE_LIMIT = (30, 60)
 
 
 SOCIALACCOUNT_EMAIL_AUTHENTICATION = True

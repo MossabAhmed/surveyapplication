@@ -1,4 +1,5 @@
 from django.db import models
+from django.db.models import Avg
 from django.contrib.auth.models import AbstractUser
 from polymorphic.models import PolymorphicModel
 import math
@@ -19,7 +20,7 @@ STATE_CHOICES = [
 
 # Create your models here.
 class Survey(models.Model):
-    uuid = models.UUIDField(default=uuid.uuid4, editable=False, unique=True, db_index=True, null=True)
+    uuid = models.UUIDField(default=uuid.uuid4, editable=False, unique=True, db_index=True)
     title = models.CharField(max_length=100, verbose_name=_("Title"))
     description = models.TextField(verbose_name=_("Description"))
     created_at = models.DateTimeField(auto_now_add=True, verbose_name=_("Created At"))
@@ -30,6 +31,7 @@ class Survey(models.Model):
     view_count = models.IntegerField(default=0, verbose_name=_("View Count"))
     shuffle_questions = models.BooleanField(default=False, verbose_name=_("Shuffle Questions"))
     anonymous_responses = models.BooleanField(default=False, verbose_name=_("Anonymous Responses"))
+    limit_one_response = models.BooleanField(default=False, verbose_name=_("Limit to One Response per Respondent"))
 
     class Meta:
         verbose_name = _("Survey")
@@ -68,8 +70,12 @@ class Survey(models.Model):
         return 0
     
     def get_avg_response_time(self):
-        """Calculate average response time (placeholder)"""
-        return "N/A"
+        """Average time (m:ss) respondents took to complete the survey, or "N/A"."""
+        avg = self.responses.filter(duration_seconds__isnull=False).aggregate(avg=Avg('duration_seconds'))['avg']
+        if avg is None:
+            return "N/A"
+        minutes, seconds = divmod(int(round(avg)), 60)
+        return f"{minutes}:{seconds:02d}"
     
 class Question(PolymorphicModel):
     survey = models.ForeignKey(Survey, on_delete=models.CASCADE, related_name='questions', verbose_name=_("Survey"))
@@ -77,6 +83,11 @@ class Question(PolymorphicModel):
     helper_text = models.TextField(null=True, blank=True, verbose_name=_("Helper Text"))
     required = models.BooleanField(default=False, verbose_name=_("Required"))
     position = models.IntegerField(verbose_name=_("Position"))
+
+    # Language-independent identifiers. Subclasses override both. Code must rely
+    # on these (or isinstance checks) and never compare translated NAME strings.
+    type_key = "question"
+    ENGLISH_NAME = "Question"
 
     class Meta:
         ordering = ['position']
@@ -93,11 +104,11 @@ class Question(PolymorphicModel):
         return names
 
 class MultiChoiceQuestion(Question):
+    type_key = "multi_choice"
+    ENGLISH_NAME = "Multi-Choice Question"
     options = models.JSONField(default=list, verbose_name=_("Options"))
     allow_multiple = models.BooleanField(default=True, verbose_name=_("Allow Multiple"))
     randomize_options = models.BooleanField(default=False, verbose_name=_("Randomize Options"))
-    show_as_dropdown = models.BooleanField(default=False, verbose_name=_("Show as Dropdown"))
-    show_as_rank_Question = models.BooleanField(default=False, verbose_name=_("Show as Rank Question"))
     the_minimum_number_of_options_to_be_selected = models.IntegerField(default=1, verbose_name=_("Minimum Options to Select"))
     NAME = _("Multi-Choice Question")
 
@@ -132,6 +143,8 @@ class MultiChoiceQuestion(Question):
             return ['1' if val == option else '0' for option in self.options]
 
 class LikertQuestion(Question):
+    type_key = "likert"
+    ENGLISH_NAME = "Likert Question"
     options = models.JSONField(default=list, verbose_name=_("Options"))
     NAME = _("Likert Question")
 
@@ -257,6 +270,8 @@ class LikertQuestion(Question):
         return self.options[index]
 
 class MatrixQuestion(Question):
+    type_key = "matrix"
+    ENGLISH_NAME = "Matrix Question"
     rows = models.JSONField(default=list, verbose_name=_("Rows"))
     columns = models.JSONField(default=list, verbose_name=_("Columns"))
 
@@ -373,6 +388,8 @@ class MatrixQuestion(Question):
         return row       
 
 class TextQuestion(Question):
+    type_key = "text"
+    ENGLISH_NAME = "Text Question"
     is_long_answer = models.BooleanField(default=False, verbose_name=_("Is Long Answer"))
     min_length = models.IntegerField(null=True, blank=True, verbose_name=_("Minimum Length"))
     max_length = models.IntegerField(null=True, blank=True, verbose_name=_("Maximum Length"))
@@ -385,6 +402,8 @@ class TextQuestion(Question):
 
 class SectionHeader(Question):
     """A page title / separator used to split a survey into sections."""
+    type_key = "section_header"
+    ENGLISH_NAME = "Section Header"
 
     NAME = _("Section Header")
 
@@ -393,6 +412,8 @@ class SectionHeader(Question):
         return ""
 
 class RatingQuestion(Question):
+    type_key = "rating"
+    ENGLISH_NAME = "Rating Question"
     range_min = models.IntegerField(default=1, verbose_name=_("Range Min"))
     range_max = models.IntegerField(default=5, verbose_name=_("Range Max"))
     min_label = models.CharField(max_length=50, blank=True, null=True, verbose_name=_("Min Label")) # e.g. "Poor"
@@ -539,6 +560,8 @@ class RatingQuestion(Question):
         return distribution
 
 class RankQuestion(Question):
+    type_key = "rank"
+    ENGLISH_NAME = "Ranking Question"
     options = models.JSONField(default=list, verbose_name=_("Options"))
     NAME = _("Ranking Question")
 
@@ -599,9 +622,13 @@ class Response(models.Model):
     respondent = models.ForeignKey(CustomUser, on_delete=models.SET_NULL, null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     completed = models.BooleanField(default=True)
-    
+    duration_seconds = models.PositiveIntegerField(null=True, blank=True)
+
     class Meta:
         ordering = ['-created_at']
+        indexes = [
+            models.Index(fields=['survey', '-created_at'], name='response_survey_created_idx'),
+        ]
     
     def __str__(self):
         return f"Response to {self.survey.title} at {self.created_at}"
@@ -610,6 +637,11 @@ class Answer(models.Model):
     response = models.ForeignKey(Response, on_delete=models.CASCADE, related_name='answers')
     question = models.ForeignKey(Question, on_delete=models.CASCADE, related_name='answers')
     answer_data = models.JSONField(null=True, blank=True)
-    
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=['response', 'question'], name='uniq_answer_per_response_question'),
+        ]
+
     def __str__(self):
         return f"Answer for {self.question.label[:30]}: {self.answer_data}"

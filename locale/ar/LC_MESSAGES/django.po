@@ -1359,3 +1359,54 @@ msgstr "لا يمكنك نشر استبيان يحتوي على أسئلة مك�
 msgid "You already have a survey with this title."
 msgstr "لديك بالفعل استبيان بهذا العنوان."
 
+#: survey/models.py, survey/forms.py, CreateSurvey.html
+msgid "Limit to One Response per Respondent"
+msgstr "حصر الإجابة بمرة واحدة لكل مشارك"
+
+#: survey/views.py
+msgid "You have already responded to this survey."
+msgstr "لقد أجبت على هذا الاستبيان من قبل."
+
+#: survey/views.py
+msgid "Too many submissions. Please try again later."
+msgstr "عدد كبير من محاولات الإرسال. يرجى المحاولة لاحقاً."
+
+#: survey/views.py
+msgid "An error occurred while submitting the survey."
+msgstr "حدث خطأ أثناء إرسال الاستبيان."
+
+#: survey/submission.py
+msgid "The question \"%(label)s\" is required."
+msgstr "السؤال \"%(label)s\" إجباري."
+
+#: survey/submission.py
+msgid "The answer to \"%(label)s\" is not valid."
+msgstr "الإجابة على \"%(label)s\" غير صالحة."
+
+#: survey/views.py
+msgid "%(count)d existing response(s) contain answers that no longer match the current options. Those answers are kept but will not be counted in the charts."
+msgstr "تحتوي %(count)d من الردود الحالية على إجابات لم تعد تطابق الخيارات الحالية. ستبقى هذه الإجابات محفوظة لكنها لن تُحتسب في الرسوم البيانية."
+
+#: survey/forms.py
+msgid "Empty items are not allowed."
+msgstr "لا يُسمح بعناصر فارغة."
+
+#: survey/forms.py
+msgid "Options must be unique."
+msgstr "يجب ألا تتكرر الخيارات."
+
+#: survey/forms.py
+msgid "Rows must be unique."
+msgstr "يجب ألا تتكرر الصفوف."
+
+#: survey/forms.py
+msgid "Columns must be unique."
+msgstr "يجب ألا تتكرر الأعمدة."
+
+#: survey/forms.py
+msgid "Value cannot be negative."
+msgstr "لا يمكن أن تكون القيمة سالبة."
+
+#: survey/forms.py
+msgid "Max length must be greater than or equal to min length."
+msgstr "يجب أن يكون الحد الأقصى للطول أكبر من أو يساوي الحد الأدنى."

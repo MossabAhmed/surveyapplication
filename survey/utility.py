@@ -1,4 +1,5 @@
 from django.http import QueryDict
+from django.utils.translation import get_language
 from survey.models import Survey
 from django.core.paginator import Paginator
 from django.db.models import Q, Count
@@ -75,6 +76,90 @@ def normalize_formset_indexes( data: QueryDict, prefix: str):
          
     return new_data
 
+def check_survey_structure(items):
+    """
+    Shared publish-time validation used by create / edit / toggle-status.
+
+    ``items`` is an iterable of ``(is_section, label)`` tuples in display order.
+    Returns one of: None (publishable), 'no_questions', 'empty_section', 'duplicates'.
+    """
+    items = list(items)
+    has_questions = any(not is_section for is_section, _label in items)
+    if not has_questions:
+        return 'no_questions'
+
+    active_section = False
+    section_has_questions = False
+    for is_section, _label in items:
+        if is_section:
+            if active_section and not section_has_questions:
+                return 'empty_section'
+            active_section = True
+            section_has_questions = False
+        else:
+            section_has_questions = True
+    if active_section and not section_has_questions:
+        return 'empty_section'
+
+    labels = [(label or '').strip().lower() for is_section, label in items if not is_section and label]
+    if len(labels) != len(set(labels)):
+        return 'duplicates'
+    return None
+
+
+def count_orphaned_answers(survey):
+    """
+    Number of stored answers whose value no longer exists in the question's
+    current options / rows / columns (e.g. after an option was renamed or
+    removed on a survey that already has responses).
+    """
+    orphaned = 0
+    for question in survey.questions.all():
+        if isinstance(question, (MultiChoiceQuestion, LikertQuestion, RankQuestion)):
+            valid = set(question.options)
+        elif isinstance(question, MatrixQuestion):
+            valid = set(question.columns)
+        else:
+            continue
+
+        for answer in Answer.objects.filter(question=question):
+            data = answer.answer_data
+            if isinstance(data, list):
+                values = data
+            elif isinstance(data, dict):
+                values = list(data.values()) if isinstance(question, MatrixQuestion) else list(data.keys())
+            elif data in (None, ''):
+                continue
+            else:
+                values = [data]
+            values = [v for v in values if v not in (None, '')]
+            if any(v not in valid for v in values):
+                orphaned += 1
+    return orphaned
+
+
+def csv_safe(value):
+    """Neutralise spreadsheet formula injection (=, +, -, @) in exported cells."""
+    if isinstance(value, str) and value and value[0] in ('=', '+', '-', '@', '\t', '\r'):
+        try:
+            float(value)
+            return value
+        except ValueError:
+            return "'" + value
+    return value
+
+
+def csv_safe_row(row):
+    return [csv_safe(cell) for cell in row]
+
+
+def get_client_ip(request):
+    """Best-effort client IP (first X-Forwarded-For entry when behind a proxy)."""
+    forwarded = request.META.get('HTTP_X_FORWARDED_FOR')
+    if forwarded:
+        return forwarded.split(',')[0].strip()
+    return request.META.get('REMOTE_ADDR', '')
+
 def get_dashboard_surveys(user, params, page_number=1):
     """
     Reusable logic to filter surveys and return pagination data.
@@ -105,7 +190,7 @@ def get_dashboard_surveys(user, params, page_number=1):
             pass
 
     # 2. State Filter
-    if state_filter and state_filter.lower() in ['draft', 'published', 'archived', 'closed']:
+    if state_filter and state_filter.lower() in ['draft', 'published', 'archived']:
          surveys = surveys.filter(state=state_filter.lower())
 
     # 3. Responses Filter
@@ -425,15 +510,18 @@ def get_correlation_table(survey, questions_id: list = None, split_count: int = 
     new_headers = []
     legend = []
     
+    # One consistent prefix for the whole report, chosen from the active UI language
+    prefix = 'س' if (get_language() or '').startswith('ar') else 'Q'
+    code_by_header = {}
+    legend_by_code = {}
+
     q_index = 0
     for q in data_questions:
         q_index += 1
-        # Simple Arabic detection
-        is_arabic = any('\u0600' <= c <= '\u06FF' for c in q.label)
-        prefix = 'س' if is_arabic else 'Q'
         code = f"{prefix}{q_index}"
         
-        legend.append({'code': code, 'label': q.label})
+        legend_by_code[code] = {'code': code, 'label': q.label}
+        _start = len(new_headers)
         
         if isinstance(q, (LikertQuestion, MultiChoiceQuestion)):
             for option in q.options:
@@ -447,6 +535,8 @@ def get_correlation_table(survey, questions_id: list = None, split_count: int = 
                 new_headers.append(f"{code} [{op}]")
         else:
             new_headers.append(code)
+        for _h in new_headers[_start:]:
+            code_by_header[_h] = code
 
     # head is [Col1, Col2, ...]
     # rows is [[val1, val2...], [val1, val2...]]
@@ -459,11 +549,19 @@ def get_correlation_table(survey, questions_id: list = None, split_count: int = 
     df_clean = df.drop(columns=[c for c in cols_to_drop if c in df.columns], errors='ignore')
     
     # Now df_clean columns should match new_headers length
-    if len(df_clean.columns) == len(new_headers):
+    headers_applied = len(df_clean.columns) == len(new_headers)
+    if headers_applied:
         df_clean.columns = new_headers
     
     df_clean = df_clean.apply(pd.to_numeric, errors='coerce')
     df_clean = df_clean.dropna(axis=1, how='all') # Drop empty cols
+
+    # Keep the legend aligned with what is really plotted (e.g. text questions are dropped)
+    if headers_applied:
+        surviving_codes = {code_by_header[c] for c in df_clean.columns if c in code_by_header}
+        legend = [item for code, item in legend_by_code.items() if code in surviving_codes]
+    else:
+        legend = list(legend_by_code.values())
     df_clean = df_clean.fillna(0)
 
     # Need at least 2 columns with variance for correlation
