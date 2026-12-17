@@ -1,3 +1,8 @@
+import base64
+import io
+import re
+
+from PIL import Image
 from django import forms
 from django.utils.translation import gettext_lazy as _
 from django.contrib.contenttypes.models import ContentType
@@ -15,10 +20,38 @@ class CustomUserCreationForm(UserCreationForm):
         # Remove the confusing help text about 150 characters
         self.fields['username'].help_text = ''
 
+LOGO_MAX_UPLOAD = 2 * 1024 * 1024
+LOGO_MAX_SIZE = (480, 160)
+
+
+def _logo_to_data_uri(upload):
+    """Re-encode an uploaded picture as a small PNG data URI (raises ValidationError)."""
+    if upload.size > LOGO_MAX_UPLOAD:
+        raise forms.ValidationError(_("The logo must be smaller than 2 MB."))
+    try:
+        image = Image.open(upload)
+        if image.width * image.height > 40_000_000:
+            raise ValueError("image too large")
+        image = image.convert("RGBA")
+    except Exception:
+        raise forms.ValidationError(_("The logo must be a PNG, JPG or WebP picture."))
+    image.thumbnail(LOGO_MAX_SIZE)
+    buffer = io.BytesIO()
+    image.save(buffer, "PNG", optimize=True)
+    return "data:image/png;base64," + base64.b64encode(buffer.getvalue()).decode()
+
+
 class SurveyForm(forms.ModelForm):
+    logo_file = forms.FileField(
+        required=False, label=_("Logo"),
+        widget=forms.FileInput(attrs={'class': 'file-input file-input-sm w-full', 'accept': 'image/png,image/jpeg,image/webp'}))
+    remove_logo = forms.BooleanField(required=False, widget=forms.HiddenInput())
+
     def __init__(self, *args, **kwargs):
         self.user = kwargs.pop('user', None)
-        super(SurveyForm, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
+        # The model default applies when the field is not posted.
+        self.fields['display_mode'].required = False
 
     def clean_title(self):
         title = self.cleaned_data.get('title')
@@ -30,22 +63,38 @@ class SurveyForm(forms.ModelForm):
                 raise forms.ValidationError(_("You already have a survey with this title."))
         return title
 
+    def clean_display_mode(self):
+        return self.cleaned_data.get('display_mode') or self.instance.display_mode
+
+    def clean_brand_color(self):
+        color = (self.cleaned_data.get('brand_color') or '').strip().lower()
+        if color and not re.fullmatch(r'#[0-9a-f]{6}', color):
+            raise forms.ValidationError(_("Choose a valid color."))
+        return color
+
+    def clean_logo_file(self):
+        upload = self.cleaned_data.get('logo_file')
+        return _logo_to_data_uri(upload) if upload else None
+
+    def _post_clean(self):
+        super()._post_clean()
+        if self.cleaned_data.get('logo_file'):
+            self.instance.logo = self.cleaned_data['logo_file']
+        elif self.cleaned_data.get('remove_logo'):
+            self.instance.logo = ''
+
     class Meta:
         model = models.Survey
-        fields = ['title', 'description', 'shuffle_questions', 'anonymous_responses', 'limit_one_response']
+        fields = ['title', 'description', 'shuffle_questions', 'anonymous_responses', 'limit_one_response',
+                  'display_mode', 'brand_color']
         widgets = {
-            'title': forms.TextInput(attrs={'class': 'input input-primary block', 'placeholder': _('e.g. Customer Satisfaction')}),
-            'description': forms.Textarea(attrs={'class': 'textarea textarea-primary w-full h-16', 'placeholder': _('e.g. This survey is about customer satisfaction.')}),
+            'title': forms.TextInput(attrs={'class': 'cover-title', 'placeholder': _('Survey title'), 'autocomplete': 'off'}),
+            'description': forms.Textarea(attrs={'class': 'cover-description', 'rows': 2, 'placeholder': _('Description (optional)')}),
             'shuffle_questions': forms.CheckboxInput(attrs={'class': 'toggle toggle-primary'}),
             'anonymous_responses': forms.CheckboxInput(attrs={'class': 'toggle toggle-primary'}),
             'limit_one_response': forms.CheckboxInput(attrs={'class': 'toggle toggle-primary'}),
-        }
-        labels = {
-            'title': _('Survey Name'),
-            'description': _('Description'),
-            'shuffle_questions': _('Shuffle Questions'),
-            'anonymous_responses': _('Anonymous Responses'),
-            'limit_one_response': _('Limit to One Response per Respondent'),
+            'display_mode': forms.RadioSelect(),
+            'brand_color': forms.HiddenInput(),
         }
 
 
@@ -61,10 +110,12 @@ def _clean_unique_items(form, field_name, items, message):
     return cleaned
 
 class BaseQuestionForm(forms.ModelForm):
-    question_type = forms.CharField(widget=forms.HiddenInput()) 
+    question_type = forms.CharField(widget=forms.HiddenInput())
+    polymorphic_ctype = forms.IntegerField(widget=forms.HiddenInput())
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        self.initial['polymorphic_ctype'] = ContentType.objects.get_for_model(self._meta.model).id
         if self.instance and self.instance.pk:
             # English key used by templates/JS (language independent, defined on the model)
             mapped_key = getattr(self.instance, 'ENGLISH_NAME', self.instance.__class__.__name__)
@@ -75,9 +126,9 @@ class BaseQuestionForm(forms.ModelForm):
         model = models.Question
         fields = ['label', 'helper_text', 'required', 'position']
         widgets = {
-            'label': forms.TextInput(attrs={'class': 'input input-md input-primary w-full', 'placeholder': _('Enter the label of the question')}),
-            'helper_text': forms.TextInput(attrs={'class': 'input input-sm input-info focus:ring-0 focus:ring-offset-0', 'placeholder': _('Enter the helper text of the question')}),
-            'required': forms.CheckboxInput(attrs={'class': 'toggle toggle-primary'}),
+            'label': forms.TextInput(attrs={'class': 'q-label input w-full', 'placeholder': _('Enter the label of the question')}),
+            'helper_text': forms.TextInput(attrs={'class': 'input input-sm w-full', 'placeholder': _('Enter the helper text of the question')}),
+            'required': forms.CheckboxInput(attrs={'class': 'toggle toggle-sm toggle-primary'}),
             'position': forms.HiddenInput(),
         }
         labels = {
@@ -87,29 +138,15 @@ class BaseQuestionForm(forms.ModelForm):
         }
        
 class MultiChoiceQuestionForm(BaseQuestionForm):
-    polymorphic_ctype = forms.IntegerField(widget=forms.HiddenInput())
-    def __init__(self, *args, **kwargs):
-        """
-            Override __init__ to dynamically set the initial value for 'polymorphic_ctype'.
-        """
-        super().__init__(*args, **kwargs)
-        
-        # Get the ContentType for the model associated with this form
-        ctype = ContentType.objects.get_for_model(self._meta.model)
-        
-        # Set the initial value for the polymorphic_ctype field
-        # The field itself is added by the polymorphic_inlineformset_factory
-        self.initial['polymorphic_ctype'] = ctype.id
-
     class Meta(BaseQuestionForm.Meta):
         model = models.MultiChoiceQuestion
         fields = BaseQuestionForm.Meta.fields +  [ 'options', 'allow_multiple', 'randomize_options', 'the_minimum_number_of_options_to_be_selected']
         widgets = {
             **BaseQuestionForm.Meta.widgets,
             'options': forms.HiddenInput(),
-            'allow_multiple': forms.CheckboxInput(attrs={'class': 'toggle toggle-primary'}),
-            'randomize_options': forms.CheckboxInput(attrs={'class': 'toggle toggle-primary'}),
-            'the_minimum_number_of_options_to_be_selected': forms.NumberInput(attrs={'class': 'input input-sm input-info focus:ring-0 focus:ring-offset-0', 
+            'allow_multiple': forms.CheckboxInput(attrs={'class': 'toggle toggle-sm toggle-primary'}),
+            'randomize_options': forms.CheckboxInput(attrs={'class': 'toggle toggle-sm toggle-primary'}),
+            'the_minimum_number_of_options_to_be_selected': forms.NumberInput(attrs={'class': 'input input-sm w-full', 
                                                                                     'placeholder': _('Enter the minimum number of options to be selected')}),
         }
         labels = {
@@ -156,16 +193,6 @@ class MultiChoiceQuestionForm(BaseQuestionForm):
         return cleaned_data
 
 class LikertQuestionForm(BaseQuestionForm):
-    polymorphic_ctype = forms.IntegerField(widget=forms.HiddenInput())
-    def __init__(self, *args, **kwargs):
-        """
-        Override __init__ to dynamically set the initial value for 'polymorphic_ctype'.
-        """
-        super().__init__(*args, **kwargs)
-        ctype = ContentType.objects.get_for_model(self._meta.model)
-        self.initial['polymorphic_ctype'] = ctype.id
-
-
     class Meta(BaseQuestionForm.Meta):
         model = models.LikertQuestion
         fields = BaseQuestionForm.Meta.fields + ['options']
@@ -198,15 +225,6 @@ class LikertQuestionForm(BaseQuestionForm):
         return cleaned_data
 
 class MatrixQuestionForm(BaseQuestionForm):
-    polymorphic_ctype = forms.IntegerField(widget=forms.HiddenInput())
-    def __init__(self, *args, **kwargs):
-        """
-        Override __init__ to dynamically set the initial value for 'polymorphic_ctype'.
-        """
-        super().__init__(*args, **kwargs)
-        ctype = ContentType.objects.get_for_model(self._meta.model)
-        
-        self.initial['polymorphic_ctype'] = ctype.id
         
 
     class Meta(BaseQuestionForm.Meta):
@@ -257,45 +275,26 @@ class MatrixQuestionForm(BaseQuestionForm):
 
 
 class RatingQuestionForm(BaseQuestionForm):
-    polymorphic_ctype = forms.IntegerField(widget=forms.HiddenInput())
-    def __init__(self, *args, **kwargs):
-        """
-        Override __init__ to dynamically set the initial value for 'polymorphic_ctype'.
-        """
-        super().__init__(*args, **kwargs)
-        ctype = ContentType.objects.get_for_model(self._meta.model)
-        self.initial['polymorphic_ctype'] = ctype.id
-
     class Meta(BaseQuestionForm.Meta):
         model = models.RatingQuestion
         fields = BaseQuestionForm.Meta.fields + ['range_min', 'range_max', 'min_label', 'max_label']
         widgets = {
             **BaseQuestionForm.Meta.widgets,
             'range_min': forms.NumberInput(attrs={
-                'class': 'input input-bordered input-sm w-full bg-white text-center',
-                'min': '1', 'max': '20', 'x-model.number': 'minVal',
-                '@input': 'if(minVal > 20) minVal = 20;',
-
-                # 2. When leaving the field: If empty or negative, reset to 0
-                '@blur': 'if(minVal === "" || minVal < 0) minVal = 0;'
+                'class': 'input input-sm w-full text-center',
+                'min': '1', 'max': '20', 
             }),
             'range_max': forms.NumberInput(attrs={
-                'class': 'input input-bordered input-sm w-full bg-white text-center',
-                'min': '2', 'max': '20', 'x-model.number': 'maxVal',
-                '@input': 'if(maxVal > 20) maxVal = 20;',
-
-                # 2. When leaving the field: If empty or negative, reset to 0
-                '@blur': 'if(maxVal === "" || maxVal < 0) maxVal = 20;'
+                'class': 'input input-sm w-full text-center',
+                'min': '2', 'max': '20', 
             }),
             'min_label': forms.TextInput(attrs={
-                'class': 'input input-bordered input-sm w-full bg-white',
-                'placeholder': _('e.g. Poor'),
-                'x-model': 'minLabel'
+                'class': 'input input-sm w-full',
+                'placeholder': _('e.g. Poor')
             }),
             'max_label': forms.TextInput(attrs={
-                'class': 'input input-bordered input-sm w-full bg-white',
-                'placeholder': _('e.g. Excellent'),
-                'x-model': 'maxLabel'
+                'class': 'input input-sm w-full',
+                'placeholder': _('e.g. Excellent')
             }),
         }
         labels = {
@@ -318,13 +317,6 @@ class RatingQuestionForm(BaseQuestionForm):
         return cleaned_data
 
 class RankQuestionForm(BaseQuestionForm):
-    polymorphic_ctype = forms.IntegerField(widget=forms.HiddenInput())
-
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        ctype = ContentType.objects.get_for_model(self._meta.model)
-        self.initial['polymorphic_ctype'] = ctype.id
-
     class Meta(BaseQuestionForm.Meta):
         model = models.RankQuestion
         fields = BaseQuestionForm.Meta.fields + ['options']
@@ -353,21 +345,14 @@ class RankQuestionForm(BaseQuestionForm):
         return cleaned_data
 
 class TextQuestionForm(BaseQuestionForm):
-    polymorphic_ctype = forms.IntegerField(widget=forms.HiddenInput())
-
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        ctype = ContentType.objects.get_for_model(self._meta.model)
-        self.initial['polymorphic_ctype'] = ctype.id
-
     class Meta(BaseQuestionForm.Meta):
         model = models.TextQuestion
         fields = BaseQuestionForm.Meta.fields + ['is_long_answer', 'min_length', 'max_length']
         widgets = {
             **BaseQuestionForm.Meta.widgets,
-            'is_long_answer': forms.CheckboxInput(attrs={'class': 'toggle toggle-primary'}),
-            'min_length': forms.NumberInput(attrs={'class': 'input input-sm input-info focus:ring-0 focus:ring-offset-0', 'placeholder': _('Min Length')}),
-            'max_length': forms.NumberInput(attrs={'class': 'input input-sm input-info focus:ring-0 focus:ring-offset-0', 'placeholder': _('Max Length')}),
+            'is_long_answer': forms.CheckboxInput(attrs={'class': 'toggle toggle-sm toggle-primary'}),
+            'min_length': forms.NumberInput(attrs={'class': 'input input-sm w-full', 'placeholder': _('Min Length')}),
+            'max_length': forms.NumberInput(attrs={'class': 'input input-sm w-full', 'placeholder': _('Max Length')}),
         }
 
     def clean(self):
@@ -383,13 +368,8 @@ class TextQuestionForm(BaseQuestionForm):
 
 
 class SectionHeaderForm(BaseQuestionForm):
-    polymorphic_ctype = forms.IntegerField(widget=forms.HiddenInput())
-
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        ctype = ContentType.objects.get_for_model(self._meta.model)
-        self.initial['polymorphic_ctype'] = ctype.id
-
         # Section headers are not answerable questions.
         self.fields.pop('required', None)
 
@@ -398,9 +378,9 @@ class SectionHeaderForm(BaseQuestionForm):
         fields = ['label',  'helper_text', 'position']
         widgets = {
             **BaseQuestionForm.Meta.widgets,
-            'label': forms.TextInput(attrs={'class': 'input input-md input-primary w-full font-semibold', 'placeholder': _('Section Title')}),
+            'label': forms.TextInput(attrs={'class': 'q-label input w-full font-semibold', 'placeholder': _('Section Title')}),
             'helper_text': forms.TextInput(attrs={
-                'class': 'input input-bordered w-full',
+                'class': 'input input-sm w-full',
                 'placeholder': _('Optional subtitle'),
             }),
             'position': forms.HiddenInput(),

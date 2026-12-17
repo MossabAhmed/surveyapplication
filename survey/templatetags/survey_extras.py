@@ -1,6 +1,4 @@
 from django import template
-import random
-from survey.models import SectionHeader
 
 
 register = template.Library()
@@ -22,83 +20,6 @@ def get_surveys(value):
     # If it's already a list or queryset
     return value
 
-@register.filter
-def shuffle_if(seq, condition):
-    """Shuffle if condition is True, otherwise return original"""
-    if condition:
-        try:
-            result = list(seq)[:] 
-            random.shuffle(result)
-            return result
-        except:
-            return seq
-    return seq
-
-
-@register.filter
-def group_by_sections(questions, shuffle_questions=False):
-    """Split a flat question list/queryset into sections using SectionHeader as page titles."""
-    try:
-        items = list(questions)
-    except TypeError:
-        return []
-
-    # Best-effort stable ordering
-    try:
-        items = sorted(items, key=lambda q: (q.position is None, q.position))
-    except Exception:
-        pass
-
-    sections = []
-    current_title = "Section 1"
-    current_description = ""
-    current_questions = []
-    section_index = 1
-
-    for item in items:
-        if isinstance(item, SectionHeader):
-            # Close previous section if it has any questions
-            if current_questions:
-                if shuffle_questions:
-                    random.shuffle(current_questions)
-
-                sections.append({
-                    'title': current_title,
-                    'description': current_description,
-                    'questions': current_questions,
-                })
-            section_index += 1
-            current_title = item.label or f"Section {section_index}"
-            current_description = item.helper_text
-            current_questions = []
-            continue
-
-        current_questions.append(item)
-
-    if current_questions:
-        if shuffle_questions:
-            random.shuffle(current_questions)
-
-        sections.append({
-            'title': current_title,
-            'description': current_description,
-            'questions': current_questions,
-        })
-
-    # Assign sequential display numbers ignoring SectionHeaders
-    display_counter = 1
-    for section in sections:
-        new_questions_list = []
-        for question in section['questions']:
-            new_questions_list.append({
-                'question': question,
-                'visual_index': display_counter
-            })
-            display_counter += 1
-        section['questions'] = new_questions_list
-
-    return sections
-
 @register.filter()
 def get_range(min_val, max_val):
     """
@@ -113,39 +34,23 @@ def get_range(min_val, max_val):
         return []
 
 @register.filter
-def random_color(value):
-    """
-    Returns a random tailwind color class for background.
-    The 'value' argument is ignored but required for the filter syntax.
-    """
-    colors = [
-        'bg-primary', 
-        'bg-secondary', 
-        'bg-accent', 
-        'bg-neutral', 
-        'bg-info', 
-        'bg-success', 
-        'bg-warning', 
-        'bg-error',
-        'bg-rose-500', 
-        'bg-pink-500', 
-        'bg-fuchsia-500', 
-        'bg-purple-500', 
-        'bg-violet-500', 
-        'bg-indigo-500', 
-        'bg-blue-500', 
-        'bg-sky-500', 
-        'bg-cyan-500', 
-        'bg-teal-500', 
-        'bg-emerald-500', 
-        'bg-green-500', 
-        'bg-lime-500', 
-        'bg-yellow-500', 
-        'bg-amber-500', 
-        'bg-orange-500'
-    ]
-    # Use hash of value (username) to get a consistent color for the same user
-    if value:
-        index = hash(value) % len(colors)
-        return colors[index]
-    return random.choice(colors)
+def question_spec(question_type):
+    """The QuestionTypeSpec (name, icon, key) behind a form's ``question_type`` value."""
+    from survey.question_registry import resolve_question_type
+    return resolve_question_type(question_type)
+
+
+@register.filter
+def split_words(value):
+    return value.split()
+
+
+@register.inclusion_tag('partials/sparkline.html')
+def sparkline(values):
+    """A tiny line chart of a list of numbers (nothing when they are all zero)."""
+    top = max(values, default=0)
+    if not top:
+        return {}
+    step = 80 / (len(values) - 1)
+    points = [f"{i * step:.1f},{22 - value * 20 / top:.1f}" for i, value in enumerate(values)]
+    return {'points': ' '.join(points), 'total': sum(values), 'days': len(values)}

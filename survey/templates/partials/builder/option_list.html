@@ -1,0 +1,16 @@
+{% load i18n %}
+<section class="opt-list" data-input="{{ field.html_name }}" data-marker="{{ marker }}">
+    <div class="opt-head"><h3>{{ heading }}</h3>
+        {% if marker == 'likert' %}
+        <span class="opt-presets">
+            <button type="button" data-preset='["{% trans "Strongly Disagree" %}","{% trans "Disagree" %}","{% trans "Neutral" %}","{% trans "Agree" %}","{% trans "Strongly Agree" %}"]'>{% trans "Agreement scale" %}</button>
+            <button type="button" data-preset='["{% trans "Very dissatisfied" %}","{% trans "Dissatisfied" %}","{% trans "Neutral" %}","{% trans "Satisfied" %}","{% trans "Very satisfied" %}"]'>{% trans "Satisfaction scale" %}</button>
+        </span>
+        {% endif %}
+    </div>
+    <ol class="opt-items"></ol>
+    <button type="button" class="opt-add"><i class="fa-solid fa-plus"></i> {% trans "Add an option" %}</button>
+    <p class="opt-hint">{% trans "Enter adds an option. Paste several lines to add several." %}</p>
+    {% if marker == 'multi_choice' %}<p class="opt-tip" data-tip="many" hidden>{% trans "More than 8 choices tire respondents. Consider grouping them." %}</p>{% endif %}
+    {% if marker == 'likert' %}<p class="opt-tip" data-tip="even" hidden>{% trans "An odd number of steps (3, 5 or 7) leaves a neutral middle." %}</p>{% endif %}
+</section>

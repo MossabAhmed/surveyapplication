@@ -1,3 +1,4 @@
+#
 msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
@@ -10,8 +11,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Plural-Forms: nplurals=6; plural=n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 "
-"&& n%100<=10 ? 3 : n%100>=11 && n%100<=99 ? 4 : 5;\n"
+"Plural-Forms: nplurals=6; plural=n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 && n%100<=99 ? 4 : 5;\n"
 
 #: .\project\settings.py:110
 msgid "English"
@@ -103,7 +103,9 @@ msgstr "مطلوب خيارين على الأقل لسؤال الاختيار م
 msgid ""
 "The minimum number of required options cannot be greater than the total "
 "number of available options."
-msgstr "لا يمكن أن يكون الحد الأدنى للخيارات المطلوبة أكبر من إجمالي عدد الخيارات المتاحة."
+msgstr ""
+"لا يمكن أن يكون الحد الأدنى للخيارات المطلوبة أكبر من إجمالي عدد الخيارات "
+"المتاحة."
 
 #: .\survey\forms.py:121
 msgid "The minimum number of required options cannot be negative."
@@ -332,7 +334,8 @@ msgstr "ردود الاستبيان"
 #: .\survey\templates\Responses.html:9
 msgid ""
 "Overview of recent activity and all collected responses across your surveys."
-msgstr "نظرة عامة على النشاط الأخير وجميع الردود التي تم جمعها عبر استبياناتك."
+msgstr ""
+"نظرة عامة على النشاط الأخير وجميع الردود التي تم جمعها عبر استبياناتك."
 
 #: .\survey\templates\Responses.html:30
 msgid "No responses yet"
@@ -403,7 +406,6 @@ msgstr "الردود"
 #: .\templates\partials\navbar.html:44
 msgid "Language"
 msgstr "اللغة"
-
 
 #: .\survey\templates\partials\Dashboard\tableSurvey.html:22
 msgid "Actions"
@@ -531,16 +533,21 @@ msgid "Warning:"
 msgstr "تحذير:"
 
 #: .\survey\templates\partials\Dashboard\status_modal.html:30
-msgid "Unpublishing will prevent users from accessing this survey immediately."
-msgstr "سيؤدي إلغاء النشر إلى منع المستخدمين من الوصول إلى هذا الاستبيان على الفور."
+msgid ""
+"Unpublishing will prevent users from accessing this survey immediately."
+msgstr ""
+"سيؤدي إلغاء النشر إلى منع المستخدمين من الوصول إلى هذا الاستبيان على الفور."
 
 #: .\survey\templates\partials\Dashboard\status_modal.html:30
 msgid "Restoring Archived Survey:"
 msgstr "استعادة الاستبيان المؤرشف:"
 
 #: .\survey\templates\partials\Dashboard\status_modal.html:39
-msgid "Restoring will not automatically publish the survey. You will need to publish it separately."
-msgstr "لن يؤدي الاستعادة إلى نشر الاستبيان تلقائيًا. ستحتاج إلى نشره بشكل منفصل."
+msgid ""
+"Restoring will not automatically publish the survey. You will need to "
+"publish it separately."
+msgstr ""
+"لن يؤدي الاستعادة إلى نشر الاستبيان تلقائيًا. ستحتاج إلى نشره بشكل منفصل."
 
 #: .\survey\templates\partials\Dashboard\status_modal.html:46
 msgid "Note:"
@@ -587,7 +594,8 @@ msgid "Add New Question"
 msgstr "إضافة سؤال جديد"
 
 #: .\survey\templates\partials\Create_survey\question_container_card.html:28
-msgid "Drag a question type from the library or click below to add one manually."
+msgid ""
+"Drag a question type from the library or click below to add one manually."
 msgstr "اسحب نوع سؤال من المكتبة أو انقر أدناه لإضافة واحد يدويًا."
 
 #: .\survey\templates\partials\Create_survey\question_container_card.html:29
@@ -727,8 +735,12 @@ msgstr "عرض العديد من الخيارات (>8) يمكن أن يؤدي إ
 msgid "decision fatigue"
 msgstr "إرهاق القرار"
 
-msgid "causing respondents to skip the question or pick the first option. Consider grouping options or using Other field."
-msgstr "مما يجعل المستجيبين يتخطون السؤال أو يختارون الخيار الأول. فكر في تجميع الخيارات أو استخدام حقل آخر."
+msgid ""
+"causing respondents to skip the question or pick the first option. Consider "
+"grouping options or using Other field."
+msgstr ""
+"مما يجعل المستجيبين يتخطون السؤال أو يختارون الخيار الأول. فكر في تجميع "
+"الخيارات أو استخدام حقل آخر."
 
 #: .\survey\templates\partials\Create_survey\Questions\Matrix_Question.html:12
 msgid "Matrix / Likert Scale"
@@ -1000,7 +1012,8 @@ msgid "Skipped / No answer provided"
 msgstr "تم التخطي / لم يتم تقديم إجابة"
 
 #: .\survey\templates\partials\SurveyResponseDetail\survey_responses_table_body.html:166
-msgid "Once people start taking your survey, their responses will appear here."
+msgid ""
+"Once people start taking your survey, their responses will appear here."
 msgstr "بمجرد أن يبدأ الأشخاص في إجراء الاستبيان الخاص بك، ستظهر ردودهم هنا."
 
 #: .\survey\templates\partials\SurveyResponseDetail\responses_overview_table.html:6
@@ -1160,7 +1173,9 @@ msgid "stars"
 msgstr "نجوم"
 
 #: .\survey\templates\partials\SurveyAnalytics\rank_question_analytics.html:36
-msgid "A higher average score indicates a better ranking position (closer to 1st place)."
+msgid ""
+"A higher average score indicates a better ranking position (closer to 1st "
+"place)."
 msgstr "يشير متوسط النقاط الأعلى إلى موقع ترتيب أفضل (أقرب إلى المركز الأول)."
 
 #: .\survey\templates\partials\SurveyAnalytics\rank_question_analytics.html:41
@@ -1207,8 +1222,12 @@ msgid "Build Your Correlation Matrix"
 msgstr "بناء مصفوفة الارتباط الخاصة بك"
 
 #: .\survey\templates\partials\SurveyAnalytics\correlation_table.html:44
-msgid "Select \"Compare\" on at least 2 questions above, then click the button below to visualize their statistical relationship."
-msgstr "حدد \"مقارنة\" على سؤالين على الأقل أعلاه، ثم انقر على الزر أدناه لتصور العلاقة الإحصائية بينهما."
+msgid ""
+"Select \"Compare\" on at least 2 questions above, then click the button "
+"below to visualize their statistical relationship."
+msgstr ""
+"حدد \"مقارنة\" على سؤالين على الأقل أعلاه، ثم انقر على الزر أدناه لتصور "
+"العلاقة الإحصائية بينهما."
 
 #: .\survey\templates\partials\SurveyAnalytics\correlation_table.html:59
 msgid "Requires sufficient numerical data in responses"
@@ -1324,7 +1343,8 @@ msgid "Survey saved as draft. Duplicate questions are not allowed."
 msgstr "تم حفظ الاستبيان كمسودة. لا يسمح بالأسئلة المكررة."
 
 #: .\survey\views.py:108
-msgid "Survey saved as draft. All sections must contain at least one question."
+msgid ""
+"Survey saved as draft. All sections must contain at least one question."
 msgstr "تم حفظ الاستبيان كمسودة. يجب عليك إضافة سؤال لكل قسم على الأقل."
 
 #: .\survey\views.py:111
@@ -1384,8 +1404,13 @@ msgid "The answer to \"%(label)s\" is not valid."
 msgstr "الإجابة على \"%(label)s\" غير صالحة."
 
 #: survey/views.py
-msgid "%(count)d existing response(s) contain answers that no longer match the current options. Those answers are kept but will not be counted in the charts."
-msgstr "تحتوي %(count)d من الردود الحالية على إجابات لم تعد تطابق الخيارات الحالية. ستبقى هذه الإجابات محفوظة لكنها لن تُحتسب في الرسوم البيانية."
+msgid ""
+"%(count)d existing response(s) contain answers that no longer match the "
+"current options. Those answers are kept but will not be counted in the "
+"charts."
+msgstr ""
+"تحتوي %(count)d من الردود الحالية على إجابات لم تعد تطابق الخيارات الحالية. "
+"ستبقى هذه الإجابات محفوظة لكنها لن تُحتسب في الرسوم البيانية."
 
 #: survey/forms.py
 msgid "Empty items are not allowed."
@@ -1410,3 +1435,431 @@ msgstr "لا يمكن أن تكون القيمة سالبة."
 #: survey/forms.py
 msgid "Max length must be greater than or equal to min length."
 msgstr "يجب أن يكون الحد الأقصى للطول أكبر من أو يساوي الحد الأدنى."
+
+msgid "Create your first survey"
+msgstr "أنشئ أول استبيان لك"
+
+msgid ""
+"Add your questions, publish, then share the link. Results appear here as "
+"answers arrive."
+msgstr ""
+"أضف أسئلتك، وانشر الاستبيان، ثم شارك الرابط. تظهر النتائج هنا فور وصول "
+"الإجابات."
+
+msgid "Responses divided by the number of times surveys were opened"
+msgstr "عدد الردود مقسوماً على عدد مرات فتح الاستبيانات"
+
+msgid "Average time"
+msgstr "متوسط الوقت"
+
+msgid "min"
+msgstr "دقيقة"
+
+#, python-format
+msgid "%(n)s online"
+msgstr "منها %(n)s منشور"
+
+msgid "Progress"
+msgstr "التقدم"
+
+msgid "Survey editor"
+msgstr "محرر الاستبيان"
+
+msgid "Share"
+msgstr "المشاركة"
+
+msgid "Results"
+msgstr "النتائج"
+
+msgid "Shows the last saved version"
+msgstr "تعرض آخر نسخة محفوظة"
+
+msgid "Save changes"
+msgstr "حفظ التعديلات"
+
+msgid "Save"
+msgstr "حفظ"
+
+msgid "Question types"
+msgstr "أنواع الأسئلة"
+
+msgid "Drag a type into the list, or click it."
+msgstr "اسحب النوع إلى القائمة أو انقر عليه."
+
+msgid "Question properties"
+msgstr "خصائص السؤال"
+
+msgid "Click a question to see its properties here."
+msgstr "انقر على سؤال لتظهر خصائصه هنا."
+
+msgid "Answering"
+msgstr "الإجابة"
+
+msgid "Anyone with the link can answer without an account."
+msgstr "يستطيع أي شخص لديه الرابط أن يجيب دون حساب."
+
+msgid "A second answer from the same person is refused."
+msgstr "لا تُقبل إجابة ثانية من الشخص نفسه."
+
+msgid "Questions are shuffled inside their section."
+msgstr "يتغير ترتيب الأسئلة داخل كل قسم."
+
+msgid "Display mode"
+msgstr "طريقة العرض"
+
+msgid "Large and focused. Respondents can use the keys 1-9 and Enter."
+msgstr "عرض كبير ومركّز، مع الاختيار بالمفاتيح 1-9 والانتقال بزر Enter."
+
+msgid "All the questions of a section, then Next."
+msgstr "كل أسئلة القسم معاً، ثم زر التالي."
+
+msgid "Look"
+msgstr "المظهر"
+
+msgid "Color"
+msgstr "اللون"
+
+msgid "Used on buttons and choices in this survey."
+msgstr "يُستخدم في أزرار هذا الاستبيان وخياراته."
+
+msgid "Other color"
+msgstr "لون آخر"
+
+msgid "Default"
+msgstr "الافتراضي"
+
+msgid "Logo"
+msgstr "الشعار"
+
+msgid "PNG, JPG or WebP, up to 2 MB."
+msgstr "صورة PNG أو JPG أو WebP حتى 2 ميغابايت."
+
+msgid "Remove"
+msgstr "إزالة"
+
+msgid "Your survey is online"
+msgstr "استبيانك منشور الآن"
+
+msgid "Send this link to your respondents."
+msgstr "أرسل هذا الرابط إلى المشاركين."
+
+msgid "Open the survey"
+msgstr "فتح الاستبيان"
+
+msgid "Not published yet"
+msgstr "لم يُنشر بعد"
+
+msgid "Publish the survey to get a link for your respondents."
+msgstr "انشر الاستبيان للحصول على رابط ترسله إلى المشاركين."
+
+msgid "Results appear here after the first answer."
+msgstr "تظهر النتائج هنا بعد أول إجابة."
+
+msgid "Question deleted."
+msgstr "حُذف السؤال."
+
+msgid "Undo"
+msgstr "تراجع"
+
+msgid "All changes saved"
+msgstr "حُفظت كل التغييرات"
+
+msgid "Saving..."
+msgstr "جارٍ الحفظ..."
+
+msgid "Unsaved changes"
+msgstr "تغييرات غير محفوظة"
+
+msgid "Saved, except unfinished questions"
+msgstr "حُفظ، عدا الأسئلة غير المكتملة"
+
+msgid "Could not save. Trying again..."
+msgstr "تعذّر الحفظ، ستُعاد المحاولة..."
+
+msgid "Untitled survey"
+msgstr "استبيان بلا عنوان"
+
+msgid "Question without text"
+msgstr "سؤال بلا نص"
+
+msgid "This text is repeated."
+msgstr "هذا النص مكرر."
+
+msgid "copy"
+msgstr "نسخة"
+
+msgid "The question could not be added. Check your connection."
+msgstr "تعذّرت إضافة السؤال. تحقق من اتصالك بالإنترنت."
+
+msgid ""
+"This question has answers. Deleting it deletes them when you save. Continue?"
+msgstr "لهذا السؤال إجابات ستُحذف معه عند الحفظ. هل تريد المتابعة؟"
+
+msgid "You have unsaved changes."
+msgstr "لديك تغييرات غير محفوظة."
+
+msgid "Type your answer here..."
+msgstr "اكتب إجابتك هنا..."
+
+msgid "Remove from ranking"
+msgstr "إزالة من الترتيب"
+
+msgid "Tap the options in your order of preference, best first."
+msgstr "انقر على الخيارات حسب تفضيلك، وابدأ بالأفضل."
+
+msgid "Please complete this answer."
+msgstr "يرجى إكمال هذه الإجابة."
+
+msgid "Next"
+msgstr "التالي"
+
+msgid "or press Enter"
+msgstr "أو اضغط Enter"
+
+msgid "This survey has no questions yet."
+msgstr "لا توجد أسئلة في هذا الاستبيان بعد."
+
+#, python-format
+msgid "Section %(n)s of %(section_count)s"
+msgstr "القسم %(n)s من %(section_count)s"
+
+#, python-format
+msgid "Choose at least %(n)s."
+msgstr "أقل عدد من الاختيارات: %(n)s"
+
+#, python-format
+msgid "At least %(n)s characters."
+msgstr "أقل عدد من الأحرف: %(n)s"
+
+#, python-format
+msgid "%(total)s responses in the last %(days)s days"
+msgstr "عدد الردود في آخر %(days)s يوماً: %(total)s"
+
+msgid "Search"
+msgstr "بحث"
+
+msgid "No answers found for this response"
+msgstr "لا توجد إجابات في هذا الرد"
+
+msgid "close"
+msgstr "إغلاق"
+
+msgid "View Full Chart"
+msgstr "عرض الجدول كاملاً"
+
+msgid "Split into 4 Quarters"
+msgstr "تقسيم إلى 4 أجزاء"
+
+msgid ""
+"1 means the answers rise together, -1 that one rises as the other falls, 0 "
+"no linear link."
+msgstr ""
+"القيمة 1 تعني أن الإجابتين ترتفعان معاً، و1- تعني أن إحداهما ترتفع حين تنخفض"
+" الأخرى، و0 تعني عدم وجود علاقة خطية."
+
+msgid "All"
+msgstr "الكل"
+
+msgid "responses"
+msgstr "ردود"
+
+msgid "Drag to reorder"
+msgstr "اسحب لإعادة الترتيب"
+
+msgid "Unfinished question"
+msgstr "سؤال غير مكتمل"
+
+msgid "Duplicate"
+msgstr "تكرار"
+
+msgid "Properties"
+msgstr "الخصائص"
+
+msgid "From"
+msgstr "من"
+
+msgid "The respondent writes here"
+msgstr "يكتب المشارك إجابته هنا"
+
+msgid "Insert a question here"
+msgstr "إدراج سؤال هنا"
+
+msgid "Strongly Disagree"
+msgstr "غير موافق بشدة"
+
+msgid "Disagree"
+msgstr "غير موافق"
+
+msgid "Neutral"
+msgstr "محايد"
+
+msgid "Agree"
+msgstr "موافق"
+
+msgid "Strongly Agree"
+msgstr "موافق بشدة"
+
+msgid "Agreement scale"
+msgstr "مقياس الموافقة"
+
+msgid "Very dissatisfied"
+msgstr "غير راضٍ بشدة"
+
+msgid "Dissatisfied"
+msgstr "غير راضٍ"
+
+msgid "Satisfied"
+msgstr "راضٍ"
+
+msgid "Very satisfied"
+msgstr "راضٍ بشدة"
+
+msgid "Satisfaction scale"
+msgstr "مقياس الرضا"
+
+msgid "Add an option"
+msgstr "إضافة خيار"
+
+msgid "Enter adds an option. Paste several lines to add several."
+msgstr "زر Enter يضيف خياراً. الصق عدة أسطر لإضافة عدة خيارات."
+
+msgid "More than 8 choices tire respondents. Consider grouping them."
+msgstr "أكثر من 8 خيارات يُتعب المشارك. حاول تجميعها."
+
+msgid "An odd number of steps (3, 5 or 7) leaves a neutral middle."
+msgstr "العدد الفردي من الدرجات (3 أو 5 أو 7) يترك وسطاً محايداً."
+
+#, python-format
+msgid "Updated %(time)s ago"
+msgstr "آخر تحديث منذ %(time)s"
+
+msgid "No surveys match"
+msgstr "لا توجد استبيانات مطابقة"
+
+msgid "Change the search or the filters."
+msgstr "غيّر كلمة البحث أو عوامل التصفية."
+
+msgid "Light / dark"
+msgstr "فاتح / داكن"
+
+msgid "Password Reset"
+msgstr "استعادة كلمة المرور"
+
+msgid ""
+"Forgotten your password? Enter your email address below, and we'll send you "
+"an email allowing you to reset it."
+msgstr ""
+"نسيت كلمة المرور؟ أدخل بريدك الإلكتروني وسنرسل إليك رسالة لتعيين كلمة جديدة."
+
+msgid "Email"
+msgstr "البريد الإلكتروني"
+
+msgid "name@example.com"
+msgstr "name@example.com"
+
+msgid "Reset My Password"
+msgstr "تعيين كلمة مرور جديدة"
+
+msgid "Remember your password?"
+msgstr "هل تذكرت كلمة المرور؟"
+
+msgid "Back to Login"
+msgstr "العودة إلى تسجيل الدخول"
+
+msgid "Username or Email"
+msgstr "اسم المستخدم أو البريد الإلكتروني"
+
+msgid "Password"
+msgstr "كلمة المرور"
+
+msgid "Sign In"
+msgstr "تسجيل الدخول"
+
+msgid "OR"
+msgstr "أو"
+
+msgid "Password Reset E-mail Sent"
+msgstr "أُرسلت رسالة استعادة كلمة المرور"
+
+msgid ""
+"We have sent you an e-mail. Please contact us if you do not receive it "
+"within a few minutes."
+msgstr "أرسلنا إليك رسالة. تواصل معنا إن لم تصلك خلال بضع دقائق."
+
+msgid "Whole section per screen"
+msgstr "قسم كامل في كل شاشة"
+
+msgid "One question per screen"
+msgstr "سؤال واحد في كل شاشة"
+
+msgid "View Count"
+msgstr "عدد المشاهدات"
+
+msgid "Brand color"
+msgstr "لون الاستبيان"
+
+msgid "The logo must be smaller than 2 MB."
+msgstr "يجب أن يكون حجم الشعار أقل من 2 ميغابايت."
+
+msgid "The logo must be a PNG, JPG or WebP picture."
+msgstr "يجب أن يكون الشعار صورة PNG أو JPG أو WebP."
+
+msgid "Choose a valid color."
+msgstr "اختر لوناً صحيحاً."
+
+msgid "Survey title"
+msgstr "عنوان الاستبيان"
+
+msgid "Description (optional)"
+msgstr "الوصف (اختياري)"
+
+msgid "You must add at least one question to publish."
+msgstr "يجب إضافة سؤال واحد على الأقل للنشر."
+
+msgid "Duplicate questions are not allowed."
+msgstr "لا يُسمح بتكرار نص السؤال."
+
+msgid "Not saved yet: please fix the highlighted fields."
+msgstr "لم يُحفظ بعد: يرجى تصحيح الحقول المحددة."
+
+msgid "Not saved, because this survey is online."
+msgstr "لم يُحفظ لأن الاستبيان منشور."
+
+msgid "Survey saved, but not published."
+msgstr "حُفظ الاستبيان لكنه لم يُنشر."
+
+msgid "Changes saved. The survey is still online."
+msgstr "حُفظت التعديلات، والاستبيان ما زال منشوراً."
+
+msgid "Survey saved."
+msgstr "حُفظ الاستبيان."
+
+#, python-format
+msgid "%(n)s question"
+msgid_plural "%(n)s questions"
+msgstr[0] "لا أسئلة"
+msgstr[1] "سؤال واحد"
+msgstr[2] "سؤالان"
+msgstr[3] "%(n)s أسئلة"
+msgstr[4] "%(n)s سؤالاً"
+msgstr[5] "%(n)s سؤال"
+
+#, python-format
+msgid "About %(n)s minute"
+msgid_plural "About %(n)s minutes"
+msgstr[0] "أقل من دقيقة"
+msgstr[1] "نحو دقيقة"
+msgstr[2] "نحو دقيقتين"
+msgstr[3] "نحو %(n)s دقائق"
+msgstr[4] "نحو %(n)s دقيقة"
+msgstr[5] "نحو %(n)s دقيقة"
+
+#, python-format
+msgid "%(n)s response"
+msgid_plural "%(n)s responses"
+msgstr[0] "لا ردود"
+msgstr[1] "رد واحد"
+msgstr[2] "ردّان"
+msgstr[3] "%(n)s ردود"
+msgstr[4] "%(n)s رداً"
+msgstr[5] "%(n)s رد"

@@ -1,14 +1,8 @@
 {% extends "base.html" %}
-{% comment %} 
-    context = {
-        'page': page,
-        'query': query, # the search query if any
-        'recently_viewed': recently_viewed, # list of recently viewed items
-    }
-{% endcomment %}
-<script>htmx.logAll();</script>
+{% load i18n %}
+{% block title %}{% trans "My Survey" %}{% endblock %}
 {% block content %}
-    <div class="container mx-auto sm:px-6 py-8">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 py-8">
         {% include "Dashboard.html" %}
     </div>
 {% endblock content %}

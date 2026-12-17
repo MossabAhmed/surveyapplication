@@ -1,105 +1,23 @@
-{% load survey_extras %} 
-{% load i18n %}
-<div class="card w-full bg-white shadow-sm hover:shadow-lg transition-all duration-300 border border-base-200 h-[260px] group">
-    <div class="card-body p-5 flex flex-col h-full">
-        <!-- Header: Title & Status -->
-        <div class="flex items-start justify-between gap-2">
-            <h2 class="card-title text-2xl font-bold text-base-content line-clamp-1 leading-tight transition-colors" title="{{ survey.title }}">
-                {{ survey.title }}
-            </h2>
-            <!-- Status Badge Placeholder (Target for OOB swap) -->
-            <span id="survey-status-badge-{{ survey.uuid }}" 
-                  class="badge badge-md font-medium border-0 py-3 px-3 {{ survey.status_badge_class }}">
-                {{ survey.get_state_display|title }}
-            </span>
-        </div>
-
-        <!-- Description (Moved above time as requested) -->
-        <p class="text-sm text-base-content/70 mt-2 line-clamp-2" title="{{ survey.description }}">
-            {{ survey.description|default:_("No description provided.") }}
-        </p>
-        
-        <!-- UUID Placeholder (Always present for OOB swap) -->
-        <div id="survey-uuid-{{ survey.uuid }}" class="min-h-[1.25rem] mt-1 flex items-center">
-            {% if survey.state == 'published' %}
-            <div class="flex items-center gap-2 bg-base-200/50 rounded-md pr-1 pl-2 py-0.5 border border-base-200 hover:border-base-300 transition-colors group/copy"
-                 x-data="{ copied: false, text: '/survey/{{survey.uuid}}' }">
-                <span class="text-xs font-mono text-base-content/60 truncate max-w-[200px] select-all cursor-text" title="{{survey.uuid}}">{{survey.uuid}}</span>
-                <button class="btn btn-ghost btn-xs btn-square h-5 w-5 min-h-0"
-                        @click.stop="navigator.clipboard.writeText(window.location.origin + text); copied = true; setTimeout(() => copied = false, 2000)"
-                        title="{% trans 'Copy survey link' %}">
-                    <!-- Copy Icon -->
-                    <svg x-show="!copied" class="w-3.5 h-3.5 text-base-content/50 group-hover/copy:text-primary transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
-                    </svg>
-                    <!-- Check Icon -->
-                    <svg x-show="copied" class="w-3.5 h-3.5 text-success" fill="none" viewBox="0 0 24 24" stroke="currentColor" style="display: none;">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
-                    </svg>
-                </button>
-            </div>
-            {% endif %}
-        </div>
-
-        <!-- Update Time -->
-        <div class="text-xs text-base-content/50 mt-2 flex items-center mb-auto">
-            <svg class="w-3 h-3 mr-1.5 opacity-70" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
-            <span class="font-medium">{% trans "Last Updated " %}{{ survey.last_updated|timesince }} {% trans " ago" %}</span>
-        </div>
-
-        <!-- Footer -->
-        <div class="pt-4 mt-2 border-t border-base-200 flex items-center justify-between gap-3">
-            <!-- Admin / User Info -->
-            <div class="flex items-center gap-2 min-w-0" title="Created by {{ survey.created_by.username }}">
-                <div class="placeholder">
-                    <div class="{{ survey.created_by.username|random_color }} text-white w-8 h-8 rounded-full ring ring-base-200 ring-offset-base-100 ring-offset-1 flex items-center justify-center">
-                        <span class="text-xs font-bold">{{ survey.created_by.username|slice:":1"|upper }}</span>
-                    </div>
-                </div>
-                <div class="flex flex-col truncate">
-                     <span class="text-xs font-semibold text-base-content/80 truncate">{{ survey.created_by.username }}</span>
-                     <span class="text-[10px] text-base-content/50">Admin</span>
-                </div>
-            </div>
-
-            <!-- Actions -->
-            <div class="flex items-center gap-2">
-                <a class="btn btn-sm btn-ghost btn-square tooltip tooltip-top" 
-                   data-tip="View Responses"
-                   href="{% url 'SurveyResponseDetail' survey.uuid %}">
-                    <svg class="w-5 h-5 text-base-content/70" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 002 2h2a2 2 0 002-2z"></path>
-                    </svg>
-                </a>
-
-                {% if survey.state == 'published' %}
-                    <button 
-                        hx-post="{% url 'ToggleSurveyStatusConfirm' survey.uuid %}"
-                        hx-target="#modal-container"
-                        hx-swap="innerHTML"
-                        class="btn btn-sm btn-warning xl:max-2xl:btn-xs">
-                        {% trans "End Survey" %}
-                    </button>
-                {% elif survey.state == 'draft' %}
-                    <button 
-                        hx-post="{% url 'ToggleSurveyStatusConfirm' survey.uuid %}"
-                        hx-target="#modal-container"
-                        hx-swap="innerHTML"
-                        class="btn btn-sm btn-primary xl:max-2xl:btn-xs">
-                        {% trans "Start Survey" %}
-                    </button>
-                {% elif survey.state == 'archived' %}
-                    <button 
-                        hx-post="{% url 'ToggleSurveyStatusConfirm' survey.uuid %}"
-                        hx-target="#modal-container"
-                        hx-swap="innerHTML"
-                        class="btn btn-sm bg-red-200 xl:max-2xl:btn-xs">
-                        {% trans "Restore" %}
-                    </button>
-                {% endif %}
-            </div>
-        </div>
+{% load survey_extras i18n %}
+<article class="stat-card flex flex-col gap-3">
+    <div class="flex items-start justify-between gap-2">
+        <h3 class="font-semibold text-lg leading-snug line-clamp-2"><a class="hover:text-primary" href="{% url 'EditSurvey' survey.uuid %}">{{ survey.title }}</a></h3>
+        <span class="badge badge-sm border-0 shrink-0 {{ survey.status_badge_class }}">{{ survey.get_state_display }}</span>
     </div>
-</div>
+    <div class="flex items-end justify-between gap-3 mt-auto">
+        <p><b class="text-2xl tabular-nums">{{ survey.responses_count }}</b> <span class="text-sm text-base-content/65">{% trans "Responses" %}</span></p>
+        {% sparkline survey.sparkline %}
+    </div>
+    <p class="text-xs text-base-content/65">{% blocktrans with time=survey.last_updated|timesince %}Updated {{ time }} ago{% endblocktrans %}</p>
+    <div class="flex items-center gap-1 border-t border-base-300 pt-3 -mb-1">
+        <a class="btn btn-sm btn-ghost btn-square" href="{% url 'SurveyResponseDetail' survey.uuid %}" title="{% trans 'Show Responses' %}" aria-label="{% trans 'Show Responses' %}"><i class="fa-solid fa-chart-simple"></i></a>
+        {% if survey.state == 'published' %}
+        <button type="button" class="btn btn-sm btn-ghost btn-square" x-data="{ copied: false }" title="{% trans 'Copy survey link' %}" aria-label="{% trans 'Copy survey link' %}"
+                @click="navigator.clipboard.writeText(location.origin + '{% url 'survey_start' survey.uuid %}'); copied = true; setTimeout(() => copied = false, 2000)"><i class="fa-solid" :class="copied ? 'fa-check text-success' : 'fa-link'"></i></button>
+        {% endif %}
+        <button type="button" class="btn btn-sm ms-auto {% if survey.state == 'draft' %}btn-primary{% else %}btn-soft{% endif %}"
+                hx-post="{% url 'ToggleSurveyStatusConfirm' survey.uuid %}" hx-target="#modal-container" hx-swap="innerHTML">
+            {% if survey.state == 'published' %}{% trans "End Survey" %}{% elif survey.state == 'draft' %}{% trans "Publish" %}{% else %}{% trans "Restore" %}{% endif %}
+        </button>
+    </div>
+</article>

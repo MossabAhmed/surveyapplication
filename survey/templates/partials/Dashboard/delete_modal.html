@@ -4,9 +4,9 @@
         <h3 class="font-bold text-lg text-error">{% trans "Delete Survey" %}</h3>
         
         <p class="py-4">
-            {% trans "Are you sure you want to delete" %} <span class="font-bold text-gray-800">"{{ survey.title }}"</span>{% trans "?" %}
+            {% trans "Are you sure you want to delete" %} <span class="font-bold text-base-content">"{{ survey.title }}"</span>{% trans "?" %}
             <br>
-            <span class="text-sm text-gray-500">{% trans "This action cannot be undone." %}</span>
+            <span class="text-sm text-base-content/65">{% trans "This action cannot be undone." %}</span>
         </p>
 
         {% if survey.state == 'published' %}

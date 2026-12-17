@@ -18,13 +18,13 @@
         </h3>
         
         <p class="py-4 mb-4">
-            {% trans "Are you sure you want to change the status of" %} <span class="font-bold text-gray-800">"{{ survey.title }}"</span> 
+            {% trans "Are you sure you want to change the status of" %} <span class="font-bold text-base-content">"{{ survey.title }}"</span> 
             {% trans "from" %} <span class="badge badge-sm 
                 {% if survey.state == 'published' %}badge-primary
-                {% elif survey.state == 'archived' %}badge bg-red-200
+                {% elif survey.state == 'archived' %}badge bg-error/15
                 {% elif survey.state == 'draft' %}badge-warning
                 {% endif %}">{{ survey.get_state_display|title }}</span>
-            {% trans "to" %} <span class="badge badge-sm {% if survey.state == 'published' %}badge bg-red-200{% elif survey.state == 'archived' %} badge-warning {% elif survey.state == 'draft' %}badge-primary {% endif %}">
+            {% trans "to" %} <span class="badge badge-sm {% if survey.state == 'published' %}badge bg-error/15{% elif survey.state == 'archived' %} badge-warning {% elif survey.state == 'draft' %}badge-primary {% endif %}">
                 {% if survey.state == 'published' %} {% trans "Archived" %} {% elif survey.state == 'archived' %} {% trans "Draft" %} {% elif survey.state == 'draft'%} {% trans "Published" %} {% endif %} </span>{% trans "?" %}
         </p>
 

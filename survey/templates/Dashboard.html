@@ -1,56 +1,31 @@
 {% load i18n %}
-{% comment %} 
-    context = {
-        'page': page,
-        'query': query, # the search query if any
-        'recently_viewed': recently_viewed, # list of recently viewed items
-    }
-{% endcomment %}
+{% if not stats.surveys %}
+<section class="panel mx-auto max-w-2xl text-center py-14 sm:py-16">
+    <span class="grid place-items-center size-16 mx-auto mb-6 rounded-2xl bg-primary/10 text-primary text-2xl"><i class="fa-solid fa-clipboard-list"></i></span>
+    <h1 class="text-2xl font-bold">{% trans "Create your first survey" %}</h1>
+    <p class="mt-2 mb-8 text-base-content/70">{% trans "Add your questions, publish, then share the link. Results appear here as answers arrive." %}</p>
+    <a href="{% url 'CreateSurvey' %}" class="btn btn-primary btn-lg"><i class="fa-solid fa-plus"></i> {% trans "Create New Survey" %}</a>
+</section>
+{% else %}
+<div class="space-y-10 w-full">
+    <dl class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="stat-card"><dt>{% trans "Surveys" %}</dt><dd>{{ stats.surveys }} <small>{% blocktrans with n=stats.published %}{{ n }} online{% endblocktrans %}</small></dd></div>
+        <div class="stat-card"><dt>{% trans "Responses" %}</dt><dd>{{ stats.responses }}</dd></div>
+        <div class="stat-card" title="{% trans 'Responses divided by the number of times surveys were opened' %}"><dt>{% trans "Completion Rate" %}</dt><dd>{% if stats.completion_rate is None %}–{% else %}{{ stats.completion_rate }}%{% endif %}</dd></div>
+        <div class="stat-card"><dt>{% trans "Average time" %}</dt><dd><span dir="ltr">{{ stats.avg_time|default_if_none:"–" }}</span>{% if stats.avg_time %} <small>{% trans "min" %}</small>{% endif %}</dd></div>
+    </dl>
 
-<div class="space-y-12 w-full animate-fade-in-up">
-    
-    <!-- Recent Activity Section -->
-    <section class="mb-2">
-        <div class="flex items-center justify-between mb-6 px-1">
-             <div>
-                <h2 class="text-2xl font-bold text-slate-800 tracking-tight flex items-center gap-2">
-                    <i class="fa-solid fa-chart-line rtl:-scale-x-100 text-primary"></i> {% trans "Recent Activity" %}
-                </h2>
-                <p class="text-slate-500 text-sm mt-1 font-medium">{% trans "Surveys with recent responses" %}</p>
-             </div>
-        </div>
-        
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6" id="recent-activity-section">
-            {% for survey in recent_surveys %}
-                {% include "partials/Dashboard/surveyRecntCard.html" with survey=survey %}
-            {% empty %}
-                <div class="col-span-full flex flex-col items-center justify-center p-12 bg-base-100 rounded-xl border-2 border-dashed border-base-300 text-center">
-                    <svg class="h-10 w-10 text-gray-400 mb-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                    </svg>
-                    <h3 class="text-sm font-medium text-gray-900">{% trans "No surveys yet" %}</h3>
-                    <p class="mt-1 text-sm text-gray-500">{% trans "Create your first survey to see it here." %}</p>
-                </div>
-            {% endfor %}
-        </div>
+    <section>
+        <h2 class="text-xl font-bold mb-4">{% trans "Recent Activity" %}</h2>
+        {% include "partials/Dashboard/recent_surveys.html" %}
     </section>
-    
-    <div class="divider opacity-50"></div>
 
-    <!-- All Surveys Section -->
-    <section class="m-0">
-        <div class="flex items-center justify-between mb-6 px-1">
-             <div>
-                <h2 class="text-2xl font-bold text-slate-800 tracking-tight flex items-center gap-2">
-                    <i class="fa-solid fa-list-check rtl:-scale-x-100 text-slate-400"></i> {% trans "All Surveys" %}
-                </h2>
-             </div>
-        </div>
-        
-        <div class="w-full" id ="all-surveys-table">
+    <section>
+        <h2 class="text-xl font-bold mb-4">{% trans "All Surveys" %}</h2>
+        <div class="w-full" id="all-surveys-table">
             {% include "partials/Dashboard/tableSurvey.html" %}
         </div>
     </section>
-<div id="modal-container"></div>
-
+    <div id="modal-container"></div>
 </div>
+{% endif %}

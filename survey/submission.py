@@ -58,7 +58,7 @@ def _clean_values(post, key):
 
 
 def _parse_multi_choice(question, post):
-    values = _unique(_clean_values(post, f'question_{question.position}'))
+    values = _unique(_clean_values(post, question.field_name))
     if not values:
         return ''
     if any(v not in question.options for v in values):
@@ -74,7 +74,7 @@ def _parse_multi_choice(question, post):
 
 
 def _parse_likert(question, post):
-    values = _clean_values(post, f'question_{question.position}')
+    values = _clean_values(post, question.field_name)
     if not values:
         return ''
     if len(values) != 1 or values[0] not in question.options:
@@ -83,7 +83,7 @@ def _parse_likert(question, post):
 
 
 def _parse_rating(question, post):
-    values = _clean_values(post, f'question_{question.position}')
+    values = _clean_values(post, question.field_name)
     if not values:
         return ''
     if len(values) != 1:
@@ -100,7 +100,7 @@ def _parse_rating(question, post):
 def _parse_matrix(question, post):
     answer = {}
     for index, row_label in enumerate(question.rows, start=1):
-        value = (post.get(f'{row_label}_row{index}') or '').strip()
+        value = (post.get(f'{question.field_name}_row{index}') or '').strip()
         if value and value not in question.columns:
             raise _Invalid
         answer[row_label] = value
@@ -110,7 +110,7 @@ def _parse_matrix(question, post):
 
 
 def _parse_rank(question, post):
-    values = _clean_values(post, f'question_{question.position}')
+    values = _clean_values(post, question.field_name)
     if not values:
         return ''
     # The UI only submits a ranking once every option has been ranked.
@@ -121,7 +121,7 @@ def _parse_rank(question, post):
 
 
 def _parse_text(question, post):
-    value = (post.get(f'question_{question.position}') or '').strip()
+    value = (post.get(question.field_name) or '').strip()
     if not value:
         return ''
     if question.min_length and len(value) < question.min_length:

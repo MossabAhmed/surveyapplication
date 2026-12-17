@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load i18n static %}{% block title %}{% trans "Analytics & Reports" %} · {{ survey.title }}{% endblock %}
 {% block content %}
 {% load i18n %}
 <div class="container mx-auto p-4 print:w-full print:max-w-full print:mx-auto">
@@ -7,7 +8,7 @@
         <!-- Breadcrumb / Back Navigation -->
         <nav class="flex mb-6" aria-label="Breadcrumb">
             <a href="{% url 'Responses' %}" 
-            class="group inline-flex items-center px-6 py-3 text-base font-semibold text-gray-600 bg-white border border-gray-200 rounded-full hover:bg-indigo-50 hover:text-indigo-600 hover:border-indigo-200 transition-all duration-300 shadow-sm hover:shadow-md">
+            class="group inline-flex items-center px-6 py-3 text-base font-semibold text-base-content bg-base-100 border border-base-300 rounded-full hover:bg-primary/10 hover:text-primary hover:border-primary/10 transition-all duration-300 shadow-sm hover:shadow-md">
             <svg class="w-5 h-5 rtl:-scale-x-100 mr-2.5 transition-transform duration-300 ltr:group-hover:-translate-x-1 rtl:group-hover:translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16l-4-4m0 0l4-4m-4 4h18"></path>
             </svg>&nbsp;
@@ -17,11 +18,11 @@
 
         <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-6">
             <div class="space-y-4 max-w-4xl">
-                <h1 class="text-4xl md:text-5xl font-black text-gray-900 tracking-tight leading-tight">
+                <h1 class="text-4xl md:text-5xl font-black text-base-content tracking-tight leading-tight">
                     {{ survey.title }}
                 </h1>
                 {% if survey.description %}
-                    <p class="text-lg text-gray-500 font-light leading-relaxed">
+                    <p class="text-lg text-base-content/65 font-light leading-relaxed">
                         {{ survey.description }}
                     </p>
                 {% endif %}
@@ -34,12 +35,12 @@
                 <form method="get" class="mr-2">
                     <div class="relative group">
                         <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
-                            <svg class="w-5 h-5 text-gray-500 group-hover:text-primary transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <svg class="w-5 h-5 text-base-content/65 group-hover:text-primary transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"></path>
                             </svg>
                         </div>
                         <select name="section" onchange="this.form.submit()" 
-                                class="select select-bordered w-full pl-10 pr-10 min-w-[240px] font-medium bg-white hover:border-primary focus:border-primary focus:ring-1 focus:ring-primary transition-all cursor-pointer">
+                                class="select select-bordered w-full pl-10 pr-10 min-w-[240px] font-medium bg-base-100 hover:border-primary focus:border-primary focus:ring-1 focus:ring-primary transition-all cursor-pointer">
                             <option value="all" {% if selected_section == 'all' %}selected{% endif %}>{% trans "Show All Sections" %}</option>
                             {% for section in sections %}
                                 <option value="{{ section.id }}" {% if selected_section == section.id %}selected{% endif %}>
@@ -62,48 +63,17 @@
     </div>
 
     <!-- Summary Stats -->
-    <div class="grid grid-cols-1 md:grid-cols-4 print:grid-cols-4 gap-4 mb-8 print:gap-4">
-        <div class="card bg-gradient-to-br from-blue-500 to-blue-600 text-white shadow-lg">
-            <div class="card-body">
-                <p class="text-sm opacity-90">{% trans "Total Responses" %}</p>
-                <p class="text-4xl font-bold">{{ total_responses }}</p>
-            </div>
-        </div>
-        
-        <div class="card bg-gradient-to-br from-green-500 to-green-600 text-white shadow-lg">
-            <div class="card-body">
-                <p class="text-sm opacity-90">{% trans "Questions" %}</p>
-                <p class="text-4xl font-bold">{{ survey.real_question_count }}</p>
-            </div>
-        </div>
-        
-        <div class="card bg-gradient-to-br from-purple-500 to-purple-600 text-white shadow-lg">
-            <div class="card-body">
-                <p class="text-sm opacity-90">{% trans "Completion Rate" %}</p>
-                <p class="text-4xl font-bold">
-                    {{ survey.get_completion_rate }}%
-                </p>
-            </div>
-        </div>
-        
-        <div class="card bg-gradient-to-br from-orange-500 to-orange-600 text-white shadow-lg">
-            <div class="card-body">
-                <p class="text-sm opacity-90">{% trans "Last Response" %}</p>
-                <p class="text-lg font-semibold">
-                    {% if survey.responses.first %}
-                        {{ survey.responses.first.created_at|date:"M d, Y" }}
-                    {% else %}
-                        N/A
-                    {% endif %}
-                </p>
-            </div>
-        </div>
-    </div>
+    <dl class="grid grid-cols-2 lg:grid-cols-4 print:grid-cols-4 gap-4 mb-8">
+        <div class="stat-card"><dt>{% trans "Total Responses" %}</dt><dd>{{ total_responses }}</dd></div>
+        <div class="stat-card"><dt>{% trans "Questions" %}</dt><dd>{{ survey.real_question_count }}</dd></div>
+        <div class="stat-card"><dt>{% trans "Completion Rate" %}</dt><dd>{{ survey.get_completion_rate|floatformat }}%</dd></div>
+        <div class="stat-card"><dt>{% trans "Last Response" %}</dt><dd class="!text-xl">{% with last=survey.responses.first %}{{ last.created_at|date:"j M Y"|default:"–" }}{% endwith %}</dd></div>
+    </dl>
 
     <!-- Question Analytics -->
     
     {% if current_section_label and current_section_label != "All Sections" %}
-    <div class="bg-white rounded-2xl shadow-sm border border-base-200 p-6 mb-8 flex items-center gap-5 break-inside-avoid print:shadow-none print:border-none print:p-0 print:mb-6 mt-6">
+    <div class="bg-base-100 rounded-2xl shadow-sm border border-base-200 p-6 mb-8 flex items-center gap-5 break-inside-avoid print:shadow-none print:border-none print:p-0 print:mb-6 mt-6">
         <div class="p-4 bg-primary/10 rounded-2xl print:hidden">
             <svg class="w-8 h-8 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
@@ -126,9 +96,27 @@
 </div>
 
 <!-- Chart.js -->
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="{% static 'vendor/chart.umd.js' %}"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function() {
+    const paint = () => {
+        const css = getComputedStyle(document.documentElement);
+        Chart.defaults.color = css.getPropertyValue('--color-base-content');
+        Chart.defaults.borderColor = css.getPropertyValue('--color-base-300');
+        Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
+    };
+    paint();
+    document.addEventListener('themechange', () => {
+        paint();
+        Object.values(Chart.instances).forEach((chart) => {
+            chart.options.color = Chart.defaults.color;
+            Object.values(chart.options.scales).forEach((scale) => {
+                scale.ticks.color = Chart.defaults.color;
+                scale.grid.color = Chart.defaults.borderColor;
+            });
+            chart.update('none');
+        });
+    });
     // Initialize all charts
     document.querySelectorAll('canvas[data-question-id]').forEach(canvas => {
         const questionId = canvas.dataset.questionId;
@@ -158,7 +146,7 @@ document.addEventListener('DOMContentLoaded', function() {
                         legend: { display: false } // Hide legend for simple bars
                     },
                     scales: {
-                        y: { beginAtZero: true, ticks: { stepSize: 1 } }
+                        y: { beginAtZero: true, ticks: { precision: 0 } }
                     }
                 };
 
@@ -169,24 +157,20 @@ document.addEventListener('DOMContentLoaded', function() {
                         return {
                             label: ds.label,
                             data: ds.data,
-                            backgroundColor: color,
-                            borderColor: color.replace('0.6', '1'),
-                            borderWidth: 1
+                            backgroundColor: color
                         };
                     });
                     
                     options.plugins.legend = { display: true }; // Show legend for stacked
                     options.scales.x = { stacked: true };
-                    options.scales.y = { stacked: true, beginAtZero: true };
+                    options.scales.y = { stacked: true, beginAtZero: true, ticks: { precision: 0 } };
                 } else {
                     // Standard Questions
-                    const backgroundColors = generateColors(data.labels.length);
                     datasets = [{
-                        label: 'Responses',
+                        label: "{% trans 'Responses' %}",
                         data: data.values,
-                        backgroundColor: backgroundColors,
-                        borderColor: backgroundColors.map(color => color.replace('0.6', '1')),
-                        borderWidth: 2
+                        backgroundColor: getBaseColor(0),
+                        borderRadius: 4
                     }];
                     
                     if (data.y_label) {
@@ -207,23 +191,8 @@ document.addEventListener('DOMContentLoaded', function() {
     });
     
     function getBaseColor(index) {
-         const colors = [
-            'rgba(59, 130, 246, 0.6)',   // blue
-            'rgba(16, 185, 129, 0.6)',   // green
-            'rgba(251, 146, 60, 0.6)',   // orange
-            'rgba(139, 92, 246, 0.6)',   // purple
-            'rgba(236, 72, 153, 0.6)',   // pink
-            'rgba(234, 179, 8, 0.6)',    // yellow
-        ];
+        const colors = ['#4f46e5', '#14b8a6', '#d97706', '#db2777', '#0891b2', '#7c3aed', '#64748b'];
         return colors[index % colors.length];
-    }
-
-    function generateColors(count) {
-        const result = [];
-        for (let i = 0; i < count; i++) {
-            result.push(getBaseColor(i));
-        }
-        return result;
     }
 });
 </script>

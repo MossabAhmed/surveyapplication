@@ -1,16 +1,13 @@
 {% load i18n %}
-<div id="correlation-analysis" class="card bg-white shadow-lg border border-gray-200 mt-8 break-inside-avoid-page">
+<div id="correlation-analysis" class="card bg-base-100 shadow-lg border border-base-300 mt-8 break-inside-avoid-page">
     <div class="card-body">
         <div class="flex items-center justify-between mb-6">
             <div class="flex items-center gap-4">
-                <div class="p-3 bg-indigo-50 rounded-xl">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 8v8m-4-5v5m-4]-2v2m-2 4h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                    </svg>
+                <div class="p-3 bg-primary/10 rounded-xl"><i class="fa-solid fa-table-cells text-primary text-xl"></i>
                 </div>
                 <div>
-                    <h3 class="text-xl font-bold text-gray-800">{% trans "Feature Correlation Analysis" %}</h3>
-                    <p class="text-sm text-gray-500">{% trans "Visualizing relationships between question responses" %}</p>
+                    <h3 class="text-xl font-bold text-base-content">{% trans "Feature Correlation Analysis" %}</h3>
+                    <p class="text-sm text-base-content/65">{% trans "Visualizing relationships between question responses" %}</p>
                 </div>
             </div>
             
@@ -63,21 +60,27 @@
             </div>
         </div>
 
-        <div class="bg-gray-50/50 rounded-2xl p-6 border border-gray-100 flex flex-col items-center gap-8 print:block">
+        <div class="bg-base-200 rounded-2xl p-6 border border-base-300 flex flex-col items-center gap-8 print:block">
             {% if charts %}
-                {% for chart in charts %}
-                    <div class="break-inside-avoid print:break-after-page mb-8 last:mb-0">
-                        <img src="data:image/png;base64,{{ chart }}" 
-                             alt="Correlation Heatmap Part {{ forloop.counter }}" 
-                             class="max-w-full h-auto rounded-lg shadow-sm hover:shadow-md transition-shadow duration-300" />
-                    </div>
+                {% for block in charts %}
+                <div class="max-w-full overflow-x-auto break-inside-avoid">
+                    <table class="heatmap">
+                        <thead><tr><td class="!bg-transparent"></td>{% for name in block.columns %}<th scope="col">{{ name }}</th>{% endfor %}</tr></thead>
+                        <tbody>
+                            {% for row in block.rows %}
+                            <tr><th scope="row">{{ row.label }}</th>{% for cell in row.cells %}<td class="{{ cell.sign }}{% if cell.strength > 60 %} strong{% endif %}" style="--v:{{ cell.strength }}"><span dir="ltr">{{ cell.value }}</span></td>{% endfor %}</tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
                 {% endfor %}
+                <p class="text-sm text-base-content/70">{% trans "1 means the answers rise together, -1 that one rises as the other falls, 0 no linear link." %}</p>
 
                 {% if legend %}
                 <div class="w-full mt-8 overflow-x-auto break-inside-avoid">
-                    <h4 class="font-bold text-gray-700 mb-4 px-2">{% trans "Question Legend" %}</h4>
-                    <table class="table table-zebra table-sm bg-white rounded-lg shadow-sm">
-                        <thead class="bg-gray-50 text-gray-600">
+                    <h4 class="font-bold text-base-content mb-4 px-2">{% trans "Question Legend" %}</h4>
+                    <table class="table table-zebra table-sm bg-base-100 rounded-lg shadow-sm">
+                        <thead class="bg-base-200 text-base-content">
                             <tr>
                                 <th class="w-24 px-4 py-2">{% trans "Code" %}</th>
                                 <th class="px-4 py-2">{% trans "Question" %}</th>
@@ -85,8 +88,8 @@
                         </thead>
                         <tbody>
                             {% for item in legend %}
-                            <tr class="hover:bg-gray-50">
-                                <td class="font-bold text-indigo-600 px-4 py-2 border-b">{{ item.code }}</td>
+                            <tr class="hover:bg-base-200">
+                                <td class="font-bold text-primary px-4 py-2 border-b">{{ item.code }}</td>
                                 <td class="px-4 py-2 border-b">{{ item.label }}</td>
                             </tr>
                             {% endfor %}
@@ -96,13 +99,13 @@
                 {% endif %}
             {% else %}
                 <div class="flex flex-col items-center justify-center py-12 text-center">
-                    <div class="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mb-4">
-                        <svg class="w-8 h-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <div class="w-16 h-16 bg-base-200 rounded-full flex items-center justify-center mb-4">
+                        <svg class="w-8 h-8 text-base-content/65" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
                         </svg>
                     </div>
-                    <p class="text-gray-500 font-medium text-lg mb-2">{% trans "Build Your Correlation Matrix" %}</p>
-                    <p class="text-sm text-gray-400 mb-6 max-w-md">
+                    <p class="text-base-content/65 font-medium text-lg mb-2">{% trans "Build Your Correlation Matrix" %}</p>
+                    <p class="text-sm text-base-content/65 mb-6 max-w-md">
                         {% trans "Select \"Compare\" on at least 2 questions above, then click the button below to visualize their statistical relationship." %}
                     </p>
 
@@ -119,7 +122,7 @@
                         </svg>
                         {% trans "Generate Correlation" %}
                     </button>
-                    <p class="text-xs text-gray-300 mt-4 italic">
+                    <p class="text-xs text-base-content/45 mt-4 italic">
                         {% trans "Requires sufficient numerical data in responses" %}
                     </p>
                 </div>

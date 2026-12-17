@@ -18,7 +18,8 @@ from survey.models import (
     RankQuestion, RatingQuestion, Response, SectionHeader, Survey, TextQuestion,
 )
 from survey.question_registry import QUESTION_TYPES, resolve_question_type
-from survey.utility import check_survey_structure, count_orphaned_answers, csv_safe
+from survey.services.builder import check_survey_structure, count_orphaned_answers
+from survey.services.export import csv_safe
 
 
 def make_user(name):
@@ -131,7 +132,10 @@ class CopySurveyTests(BaseCase):
 
 class SubmissionTests(BaseCase):
     def submit(self, data, survey=None, client=None):
+        """``question_1`` / ``question_2`` in ``data`` stand for the two questions of BaseCase."""
         client = client or self.client
+        names = {"question_1": self.likert.field_name, "question_2": self.rating.field_name}
+        data = {names[key]: value for key, value in data.items()}
         return client.post(reverse("survey_submit", args=[(survey or self.survey).uuid]), data)
 
     def test_valid_submission_is_stored(self):
@@ -268,6 +272,12 @@ class QuestionTypeValidationTests(BaseCase):
         return data
 
     def post(self, data):
+        names = {
+            "question_1": self.multi.field_name, "question_2": self.single.field_name,
+            "R1_row1": f"{self.matrix.field_name}_row1", "R2_row2": f"{self.matrix.field_name}_row2",
+            "question_4": self.rank.field_name, "question_5": self.text.field_name,
+        }
+        data = {names[key]: value for key, value in data.items()}
         return self.client.post(reverse("survey_submit", args=[self.survey.uuid]), data)
 
     def test_valid_payload(self):
@@ -320,9 +330,9 @@ class QuestionRegistryTests(TestCase):
                 with translation.override(lang):
                     name = str(spec.model.NAME)
                 response = self.client.post(
-                    reverse("add_question"), {"question_type": name, "question_count_position": 0})
+                    reverse("add_question"), {"question_type": name, "index": 0})
                 self.assertEqual(response.status_code, 200, (lang, name))
-        bad = self.client.post(reverse("add_question"), {"question_type": "???", "question_count_position": 0})
+        bad = self.client.post(reverse("add_question"), {"question_type": "???", "index": 0})
         self.assertEqual(bad.status_code, 400)
 
 

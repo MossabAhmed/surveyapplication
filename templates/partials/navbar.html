@@ -1,6 +1,6 @@
 {% load static %}
 {% load i18n %}
-<div class="navbar bg-base-100 shadow-md z-50 sticky top-0">
+<div class="navbar bg-base-100 border-b border-base-300 z-50 sticky top-0">
     <div class="navbar-start">
         <!-- Mobile Dropdown menu -->
         <div class="dropdown">
@@ -16,12 +16,8 @@
             </ul>
         </div>
         
-        {% if request.resolver_match.url_name == 'CreateSurvey' or request.resolver_match.url_name == 'EditSurvey' or request.resolver_match.url_name == 'Copy' %}
-        <a class="btn btn-ghost text-xl hover:cursor-pointer gap-2 hidden md:flex" href="{% url 'Dashboard' %}">
-        {% else %}
-        <a class="btn btn-ghost text-xl hover:cursor-pointer gap-2 flex" href="{% url 'Dashboard' %}">
-        {% endif %}
-            <span class="text-slate-700 font-bold">koko</span><span class="text-primary font-bold">Survey</span>
+        <a class="btn btn-ghost text-lg font-bold" href="{% url 'Dashboard' %}">
+            <span class="grid place-items-center size-7 rounded-lg bg-primary text-primary-content text-xs"><i class="fa-solid fa-check"></i></span> {{ SITE_NAME }}
         </a>
     </div>
 
@@ -36,7 +32,7 @@
     </div>
 
     <!-- UPDATED NAVBAR END -->
-    <div class="navbar-end gap-2 md:gap-6 md:rtl:ml-[4rem] md:ltr:mr-[4rem]">
+    <div class="navbar-end gap-1 md:gap-3">
         <!-- Language Switcher -->
         <div class="dropdown dropdown-end">
             <div tabindex="0" role="button" class="btn btn-ghost gap-2 px-2 md:px-4">
@@ -68,44 +64,21 @@
             </ul>
         </div>
         
-        {% if request.resolver_match.url_name == 'CreateSurvey' or request.resolver_match.url_name == 'EditSurvey' or request.resolver_match.url_name == 'Copy' %}
-            <!-- Show these buttons ONLY on the Create Survey page -->
-            <div class="flex items-center gap-4 md:gap-3">
-                <!-- Preview Button -->
-                <button
-                    type="submit"
-                    form="survey-form"
-                    name="action"
-                    value="preview"
-                    formtarget="_self"
-                    class="btn btn-ghost bg-white/80 backdrop-blur shadow-lg rounded-full px-3 md:px-6 gap-2 font-bold uppercase tracking-wide border border-gray-200 text-gray-600 hover:bg-white hover:text-primary transition-all text-xs md:text-sm h-10 min-h-[2.5rem] md:h-12">
-                    <i class="fa-solid fa-eye"></i>
-                    <span class="hidden md:inline">{% trans "Preview" %}</span>
-                </button>
+        {% include "partials/theme_toggle.html" %}
 
-                <!-- Publish Button (Purplish) -->
-                <button type="submit" form="survey-form" name="action" value="publish" class="btn btn-primary shadow-xl rounded-full px-4 md:px-6 gap-2 font-bold uppercase tracking-wide text-xs md:text-sm h-10 min-h-[2.5rem] md:h-12">
-                    <i class="fa-solid fa-rocket"></i> 
-                    <span class="hidden md:inline">{% trans "Publish" %}</span>
-                </button>
-            </div>
-        {% else %}
-            {% if user.is_authenticated %}
-            <!-- Show this button on all other pages (Dashboard, etc) -->
-            <a class="btn btn-primary hidden md:flex" id="primary-button" href="{% url 'CreateSurvey' %}">
-                {% trans "Create New Survey" %}
-            </a>
-            {% endif %}
+        {% if user.is_authenticated %}
+        <a class="btn btn-primary hidden md:flex" id="primary-button" href="{% url 'CreateSurvey' %}">
+            {% trans "Create New Survey" %}
+        </a>
         {% endif %}
 
         {% if user.is_authenticated %}
             <div class="dropdown dropdown-end">
-                <div tabindex="0" role="button" class="btn btn-ghost btn-circle avatar placeholder">
+                <div tabindex="0" role="button" class="btn btn-ghost btn-circle avatar avatar-placeholder">
                     <div class="bg-primary text-primary-content rounded-full w-10">
                         <span class="text-xl">{{ user.username|slice:":1"|upper }}</span>
                     </div>
                 </div>
-                <!-- Controls position: 'right: 0' aligns it perfectly under the avatar's right edge. Increase this number to move it left. -->
                 <ul tabindex="0" class="dropdown-content z-[1] menu p-2 shadow bg-base-100 rounded-box w-52 mt-4">
                     <li class="px-4 py-2 font-bold text-center border-b border-base-200 mb-2">{{ user.username }}</li>
                     <li class="mt-1">

@@ -1,0 +1,1 @@
+{% load i18n %}{% if points %}<svg class="sparkline" viewBox="0 0 80 24" role="img" aria-label="{% blocktrans %}{{ total }} responses in the last {{ days }} days{% endblocktrans %}"><title>{% blocktrans %}{{ total }} responses in the last {{ days }} days{% endblocktrans %}</title><polyline points="{{ points }}"/></svg>{% endif %}

@@ -3,24 +3,29 @@
 <!DOCTYPE html>
 {% get_current_language as LANGUAGE_CODE %}
 {% get_current_language_bidi as LANGUAGE_BIDI %}
-<html lang="{{ LANGUAGE_CODE }}" dir="{% if LANGUAGE_BIDI %}rtl{% else %}ltr{% endif %}" data-theme="cupcake">
+<html lang="{{ LANGUAGE_CODE }}" dir="{% if LANGUAGE_BIDI %}rtl{% else %}ltr{% endif %}" data-theme="koko">
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <meta name="description" content="A web project using HTMX and DaisyUI.">
-        <meta name="keywords" content="HTMX, DaisyUI, Django, Web, Project">
-        {% comment %} CDNs {% endcomment %}
-        <script src="https://cdn.jsdelivr.net/npm/htmx.org@2.0.7/dist/htmx.min.js"
-                integrity="sha384-ZBXiYtYQ6hJ2Y0ZNoYuI+Nq5MqWBr+chMrS/RkXpNzQCApHEhOt2aY8EJgqwHLkJ"
-                crossorigin="anonymous"></script>
-        <script src="https://cdn.jsdelivr.net/npm/@marcreichel/alpine-auto-animate@latest/dist/alpine-auto-animate.min.js"
-                defer></script>
-        <script defer
-                src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
-        <link rel="stylesheet" href="{% static 'survey/output.css' %}">
-        <script src="{% static 'survey/script.js' %}?v=1.1"></script>
-        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-        <title>Document</title>
+        <title>{% block title %}{{ SITE_NAME }}{% endblock %}</title>
+        <script>
+            // Before the styles, so that the page never flashes in the wrong theme.
+            (() => {
+                let theme = null;
+                try { theme = localStorage.getItem("theme"); } catch {}
+                if (theme !== "koko" && theme !== "koko-dark") theme = matchMedia("(prefers-color-scheme: dark)").matches ? "koko-dark" : "koko";
+                document.documentElement.dataset.theme = theme;
+            })();
+        </script>
+        <link rel="icon" href="{% static 'survey/favicon.svg' %}">
+        {# Libraries are stored in the project (survey/static/vendor), at fixed versions. #}
+        <link rel="stylesheet" href="{% static 'survey/output.css' %}?v=2">
+        <link rel="stylesheet" href="{% static 'vendor/fontawesome/css/all.min.css' %}">
+        <script src="{% static 'vendor/htmx.min.js' %}"></script>
+        <script src="{% static 'survey/script.js' %}?v=2" defer></script>
+        <script src="{% static 'vendor/alpine-auto-animate.min.js' %}" defer></script>
+        <script src="{% static 'vendor/alpine.min.js' %}" defer></script>
+        {% block head %}{% endblock %}
     </head>
     <body hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
         {% block navbar %}
@@ -28,7 +33,7 @@
         {% endblock navbar %}
 
         {% if messages %}
-        <div class="toast toast-top toast-center z-50">
+        <div class="toast toast-top toast-center z-50 top-16">
             {% for message in messages %}
                 <div class="alert {% if message.tags == 'error' %}alert-error{% elif message.tags == 'warning' %}alert-warning{% elif message.tags == 'success' %}alert-success{% else %}alert-info{% endif %} shadow-lg"
                      x-data="{ show: true }" 

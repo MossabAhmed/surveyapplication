@@ -1,8 +1,8 @@
 {% load i18n %}
-<div id="response-tabs-container" class="bg-white sm:rounded-3xl rounded-none shadow-[0_2px_15px_-3px_rgba(0,0,0,0.07),0_10px_20px_-2px_rgba(0,0,0,0.04)] border border-gray-100 border-x-0 sm:border-x overflow-hidden">
+<div id="response-tabs-container" class="bg-base-100 sm:rounded-3xl rounded-none shadow-[0_2px_15px_-3px_rgba(0,0,0,0.07),0_10px_20px_-2px_rgba(0,0,0,0.04)] border border-base-300 border-x-0 sm:border-x overflow-hidden">
     <!-- Tabs Header -->
-    <div class="p-6 border-b border-gray-100 flex justify-center">
-        <div role="tablist" class="inline-flex items-center p-1.5 bg-gray-100 rounded-full gap-2">
+    <div class="p-6 border-b border-base-300 flex justify-center">
+        <div role="tablist" class="inline-flex items-center p-1.5 bg-base-200 rounded-full gap-2">
             <a
                 hx-get="{% url 'SurveyResponseDetail' survey.uuid %}?view=individual"
                 hx-target="#response-tabs-container"
@@ -10,7 +10,7 @@
                 hx-push-url="true"
                 hx-disabled-elt="this"
                 class="cursor-pointer inline-flex items-center px-8 py-3 text-sm font-bold rounded-full transition-all duration-300 gap-3 group
-                {% if view_mode == 'individual' or not view_mode %}bg-white text-indigo-600 shadow-md transform scale-105{% else %}text-gray-500 hover:text-indigo-600 hover:bg-white hover:shadow-sm{% endif %}"
+                {% if view_mode == 'individual' or not view_mode %}bg-base-100 text-primary shadow-md transform scale-105{% else %}text-base-content/65 hover:text-primary hover:bg-base-100 hover:shadow-sm{% endif %}"
             >
                 <span class="loading loading-spinner loading-xs hidden group-[.htmx-request]:inline-block"></span>
                 <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -25,7 +25,7 @@
                 hx-push-url="true"
                 hx-disabled-elt="this"
                 class="cursor-pointer inline-flex items-center px-8 py-3 text-sm font-bold rounded-full transition-all duration-300 gap-3 group
-                {% if view_mode == 'overview' %}bg-white text-indigo-600 shadow-md transform scale-105{% else %}text-gray-500 hover:text-indigo-600 hover:bg-white hover:shadow-sm{% endif %}"
+                {% if view_mode == 'overview' %}bg-base-100 text-primary shadow-md transform scale-105{% else %}text-base-content/65 hover:text-primary hover:bg-base-100 hover:shadow-sm{% endif %}"
             >
                 <span class="loading loading-spinner loading-xs hidden group-[.htmx-request]:inline-block"></span>
                 <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -41,39 +41,39 @@
         {% if view_mode == 'individual' or not view_mode %}
             <!-- Individual Responses Content -->
             <!-- Header Content -->
-            <div class="px-8 py-6 border-b border-slate-100 flex justify-between items-center bg-white">
+            <div class="px-8 py-6 border-b border-base-300 flex justify-between items-center bg-base-100">
                 <div>
-                    <h2 class="text-xl font-bold text-slate-800 tracking-tight">{% trans "Individual Responses" %}</h2>
-                    <p class="text-sm text-slate-500 mt-1">{% trans "Detailed list of all submitted responses" %}</p>
+                    <h2 class="text-xl font-bold text-base-content tracking-tight">{% trans "Individual Responses" %}</h2>
+                    <p class="text-sm text-base-content/65 mt-1">{% trans "Detailed list of all submitted responses" %}</p>
                 </div>
             </div>
             
             <div class="overflow-x-auto relative min-h-[300px]">
                 <table class="table w-full border-collapse">
-                    <thead class="bg-slate-50/80 backdrop-blur-sm border-b border-slate-200 sticky top-0 z-10">
+                    <thead class="bg-base-200 backdrop-blur-sm border-b border-base-300 sticky top-0 z-10">
                         <tr>
-                            <th class="px-6 py-5 text-center text-xs font-extrabold text-slate-500 uppercase tracking-wider group cursor-pointer hover:text-primary transition-colors">
+                            <th class="px-6 py-5 text-center text-xs font-extrabold text-base-content/65 uppercase tracking-wider group cursor-pointer hover:text-primary transition-colors">
                                 #
                             </th>
-                            <th class="px-6 py-5 rtl:text-right ltr:text-left text-xs font-extrabold text-slate-500 uppercase tracking-wider">
+                            <th class="px-6 py-5 rtl:text-right ltr:text-left text-xs font-extrabold text-base-content/65 uppercase tracking-wider">
                                 {% trans "Respondent" %}
                             </th>
-                            <th class="px-6 py-5 text-center text-xs font-extrabold text-slate-500 uppercase tracking-wider">
+                            <th class="px-6 py-5 text-center text-xs font-extrabold text-base-content/65 uppercase tracking-wider">
                                 {% trans "Submitted At" %}
                             </th>
-                            <th class="px-6 py-5 text-center text-xs font-extrabold text-slate-500 uppercase tracking-wider">
+                            <th class="px-6 py-5 text-center text-xs font-extrabold text-base-content/65 uppercase tracking-wider">
                                 {% trans "Status" %}
                             </th>
-                            <th class="px-6 py-5 text-center text-xs font-extrabold text-slate-500 uppercase tracking-wider">
+                            <th class="px-6 py-5 text-center text-xs font-extrabold text-base-content/65 uppercase tracking-wider">
                                 {% trans "Actions" %}
                             </th>
                         </tr>
                     </thead>
-                    <tbody class="divide-y divide-slate-100 bg-white">
+                    <tbody class="divide-y divide-base-300 bg-base-100">
                         {% for response in responses %}
-                            <tr class="group hover:bg-slate-50 transition-all duration-200 ease-in-out border-l-4 rtl:border-l-0 rtl:border-r-4 ltr:border-l-transparent rtl:border-r-transparent ltr:hover:border-l-primary rtl:hover:border-r-primary hover:shadow-sm relative">
+                            <tr class="group hover:bg-base-200 transition-all duration-200 ease-in-out border-l-4 rtl:border-l-0 rtl:border-r-4 ltr:border-l-transparent rtl:border-r-transparent ltr:hover:border-l-primary rtl:hover:border-r-primary hover:shadow-sm relative">
                                 <!-- Index -->
-                                <td class="px-6 py-5 min-w-[180px] whitespace-nowrap text-center text-sm font-bold text-slate-400 group-hover:text-primary transition-colors">
+                                <td class="px-6 py-5 min-w-[180px] whitespace-nowrap text-center text-sm font-bold text-base-content/65 group-hover:text-primary transition-colors">
                                     {{ forloop.counter | add:responses.start_index | add:-1 }}
                                 </td>
                                 
@@ -85,24 +85,24 @@
                                                 {% if social and social.get_avatar_url %}
                                                     <img src="{{ social.get_avatar_url }}" alt="{{ response.respondent.username }}" class="h-11 w-11 rounded-2xl object-cover shadow-lg shadow-primary/20 ring-2 ring-white group-hover:scale-105 transition-transform duration-300">
                                                 {% else %}
-                                                    <div class="h-11 w-11 rounded-2xl bg-gradient-to-br from-primary to-primary-focus text-white flex items-center justify-center font-bold text-lg shadow-lg shadow-primary/20 ring-2 ring-white group-hover:scale-105 transition-transform duration-300">
+                                                    <div class="h-11 w-11 rounded-2xl bg-gradient-to-br from-primary to-primary text-white flex items-center justify-center font-bold text-lg shadow-lg shadow-primary/20 ring-2 ring-white group-hover:scale-105 transition-transform duration-300">
                                                         {{ response.respondent.username|slice:":1"|upper }}
                                                     </div>
                                                 {% endif %}
                                             {% endwith %}
                                             <div class="text-start">
-                                                <p class="font-bold text-slate-800 text-sm mb-0.5">{% firstof response.respondent.get_full_name response.respondent.username %}</p>
-                                                <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-slate-100 text-slate-600">
+                                                <p class="font-bold text-base-content text-sm mb-0.5">{% firstof response.respondent.get_full_name response.respondent.username %}</p>
+                                                <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-base-200 text-base-content">
                                                     {% trans "Member" %}
                                                 </span>
                                             </div>
                                         {% else %}
-                                            <div class="h-11 w-11 rounded-2xl bg-slate-200 text-slate-500 flex-shrink-0 flex items-center justify-center shadow-inner ring-2 ring-white">
+                                            <div class="h-11 w-11 rounded-2xl bg-base-300 text-base-content/65 flex-shrink-0 flex items-center justify-center shadow-inner ring-2 ring-white">
                                                 <i class="fa-solid fa-user-secret text-lg"></i>
                                             </div>
                                             <div class="text-start">
-                                                <p class="font-bold text-slate-600 text-sm mb-0.5 italic">{% trans "Anonymous" %}</p>
-                                                <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-slate-100 text-slate-500">
+                                                <p class="font-bold text-base-content text-sm mb-0.5 italic">{% trans "Anonymous" %}</p>
+                                                <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-base-200 text-base-content/65">
                                                     {% trans "Guest" %}
                                                 </span>
                                             </div>
@@ -113,10 +113,10 @@
                                 <!-- Date -->
                                 <td class="px-6 py-5 text-center">
                                     <div class="flex flex-col items-center">
-                                        <span class="text-sm font-semibold text-slate-700">
+                                        <span class="text-sm font-semibold text-base-content">
                                             {{ response.created_at|date:"M d, Y" }}
                                         </span>
-                                        <span class="text-xs text-slate-400 font-medium mt-0.5 flex items-center gap-1">
+                                        <span class="text-xs text-base-content/65 font-medium mt-0.5 flex items-center gap-1">
                                             <i class="fa-regular fa-clock"></i> {{ response.created_at|date:"H:i" }}
                                         </span>
                                     </div>
@@ -125,16 +125,16 @@
                                 <!-- Status -->
                                 <td class="px-6 py-5 text-center">
                                     {% if response.completed %}
-                                        <div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-emerald-100/60 text-emerald-700 border border-emerald-200/50">
+                                        <div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-success/15 text-success border border-success/15">
                                             <span class="relative flex h-2 w-2">
-                                                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                                                <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+                                                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-success opacity-75"></span>
+                                                <span class="relative inline-flex rounded-full h-2 w-2 bg-success"></span>
                                             </span>
                                             {% trans "Completed" %}
                                         </div>
                                     {% else %}
-                                        <div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-amber-100/60 text-amber-700 border border-amber-200/50">
-                                            <div class="w-2 h-2 rounded-full bg-amber-500"></div>
+                                        <div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-warning/15 text-warning border border-warning/15">
+                                            <div class="w-2 h-2 rounded-full bg-warning"></div>
                                             {% trans "Incomplete" %}
                                         </div>
                                     {% endif %}
@@ -143,7 +143,7 @@
                                 <!-- Actions -->
                                 <td class="px-6 py-5 text-center">
                                     <button
-                                        class="btn btn-sm btn-ghost btn-circle text-slate-400 hover:text-primary hover:bg-primary/10 transition-all duration-200 tooltip ltr:tooltip-left rtl:tooltip-right font-normal"
+                                        class="btn btn-sm btn-ghost btn-circle text-base-content/65 hover:text-primary hover:bg-primary/10 transition-all duration-200 tooltip ltr:tooltip-left rtl:tooltip-right font-normal"
                                         data-tip="{% trans "View Details" %}"
                                         hx-get="{% url 'GetResponseDetail' response.id %}"
                                         hx-target="#response_detail_modal"
@@ -157,12 +157,12 @@
                         {% empty %}
                             <tr>
                                 <td colspan="5" class="">
-                                    <div class="flex flex-col items-center justify-center py-16 px-4 bg-slate-50/50 m-4 rounded-2xl border border-dashed border-slate-300">
-                                        <div class="h-20 w-20 bg-slate-100 rounded-full flex items-center justify-center mb-4 text-slate-300">
+                                    <div class="flex flex-col items-center justify-center py-16 px-4 bg-base-200 m-4 rounded-2xl border border-dashed border-base-300">
+                                        <div class="h-20 w-20 bg-base-200 rounded-full flex items-center justify-center mb-4 text-base-content/45">
                                             <i class="fa-solid fa-clipboard-question text-4xl"></i>
                                         </div>
-                                        <p class="text-lg font-bold text-slate-600">{% trans "No responses yet" %}</p>
-                                        <p class="text-sm text-slate-400 mt-1 max-w-xs text-center">{% trans "Once people start taking your survey, their responses will appear here." %}</p>
+                                        <p class="text-lg font-bold text-base-content">{% trans "No responses yet" %}</p>
+                                        <p class="text-sm text-base-content/65 mt-1 max-w-xs text-center">{% trans "Once people start taking your survey, their responses will appear here." %}</p>
                                     </div>
                                 </td>
                             </tr>
@@ -172,22 +172,22 @@
             </div>
 
             <!-- Pagination Footer for Individual Responses -->
-            <div class="p-4 bg-slate-50/50 border-t border-slate-200">
+            <div class="p-4 bg-base-200 border-t border-base-300">
                 {% if responses.has_other_pages %}
                     <div class="flex flex-col items-center justify-center gap-4 mt-6">
-                        <div class="join shadow-sm border border-slate-200 rounded-xl bg-white">
+                        <div class="join shadow-sm border border-base-300 rounded-xl bg-base-100">
                             {% if responses.has_previous %}
                                 <button
                                     hx-get="{% url 'SurveyResponseDetail' survey.uuid %}?view=individual&page={{ responses.previous_page_number }}"
                                     hx-target="#response-tabs-container"
                                     hx-swap="outerHTML"
                                     hx-push-url="true"
-                                    class="join-item btn btn-sm btn-ghost hover:bg-slate-50 text-slate-600 font-medium px-4 w-12"
+                                    class="join-item btn btn-sm btn-ghost hover:bg-base-200 text-base-content font-medium px-4 w-12"
                                 >
                                     <i class="fa-solid fa-chevron-left rtl:rotate-180 text-xs"></i>
                                 </button>
                             {% else %}
-                                <button class="join-item btn btn-sm btn-ghost disabled:bg-transparent disabled:text-slate-300 px-4 w-12" disabled>
+                                <button class="join-item btn btn-sm btn-ghost disabled:bg-transparent disabled:text-base-content/45 px-4 w-12" disabled>
                                     <i class="fa-solid fa-chevron-left rtl:rotate-180 text-xs"></i>
                                 </button>
                             {% endif %}
@@ -201,7 +201,7 @@
                                         hx-target="#response-tabs-container"
                                         hx-swap="outerHTML"
                                         hx-push-url="true"
-                                        class="join-item btn btn-sm btn-ghost hover:bg-slate-50 text-slate-600 font-medium"
+                                        class="join-item btn btn-sm btn-ghost hover:bg-base-200 text-base-content font-medium"
                                     >
                                         {{ num }}
                                     </button>
@@ -214,17 +214,17 @@
                                     hx-target="#response-tabs-container"
                                     hx-swap="outerHTML"
                                     hx-push-url="true"
-                                    class="join-item btn btn-sm btn-ghost hover:bg-slate-50 text-slate-600 font-medium px-4 w-12"
+                                    class="join-item btn btn-sm btn-ghost hover:bg-base-200 text-base-content font-medium px-4 w-12"
                                 >
                                     <i class="fa-solid fa-chevron-right rtl:rotate-180 text-xs"></i>
                                 </button>
                             {% else %}
-                                <button class="join-item btn btn-sm btn-ghost disabled:bg-transparent disabled:text-slate-300 px-4 w-12" disabled>
+                                <button class="join-item btn btn-sm btn-ghost disabled:bg-transparent disabled:text-base-content/45 px-4 w-12" disabled>
                                     <i class="fa-solid fa-chevron-right rtl:rotate-180 text-xs"></i>
                                 </button>
                             {% endif %}
                         </div>
-                        <div class="text-xs text-slate-400 font-medium">
+                        <div class="text-xs text-base-content/65 font-medium">
                             {% trans "Page" %} {{ responses.number }} {% trans "of" %} {{ responses.paginator.num_pages }}
                         </div>
                     </div>
@@ -234,19 +234,19 @@
         {% elif view_mode == 'overview' %}
             <!-- Responses Overview Content -->
             <!-- Header -->
-            <div class="px-8 py-6 border-b border-slate-100 flex justify-between items-center bg-white">
+            <div class="px-8 py-6 border-b border-base-300 flex justify-between items-center bg-base-100">
                 <div>
-                    <h2 class="text-xl font-bold text-slate-800 tracking-tight">{% trans "Responses Overview" %}</h2>
-                    <p class="text-sm text-slate-500 mt-1">{% trans "Matrix view of all given answers" %}</p>
+                    <h2 class="text-xl font-bold text-base-content tracking-tight">{% trans "Responses Overview" %}</h2>
+                    <p class="text-sm text-base-content/65 mt-1">{% trans "Matrix view of all given answers" %}</p>
                 </div>
             </div>
             
             <div class="overflow-x-auto relative min-h-[300px]">
                 <table class="table w-full border-collapse">
-                    <thead class="bg-slate-50/80 backdrop-blur-sm border-b border-slate-200 sticky top-0 z-10">
+                    <thead class="bg-base-200 backdrop-blur-sm border-b border-base-300 sticky top-0 z-10">
                         <tr>
-                            <th class="px-6 py-5 text-left text-xs font-extrabold text-slate-500 uppercase tracking-wider">#</th>
-                            <th class="px-6 py-5 text-center text-xs font-extrabold text-slate-500 uppercase tracking-wider">
+                            <th class="px-6 py-5 text-left text-xs font-extrabold text-base-content/65 uppercase tracking-wider">#</th>
+                            <th class="px-6 py-5 text-center text-xs font-extrabold text-base-content/65 uppercase tracking-wider">
                                 {% trans "Respondent" %}
                             </th>
                             {% for question in questions %}
@@ -255,16 +255,16 @@
                                         <span class="text-primary/80 font-extrabold text-sm group-hover/th:text-primary transition-colors">
                                             {% trans "Q" %}{{ forloop.counter }}
                                         </span>
-                                        <span class="text-[10px] text-slate-400 font-normal mt-0.5 max-w-[120px] truncate">{{ question.label }}</span>
+                                        <span class="text-[10px] text-base-content/65 font-normal mt-0.5 max-w-[120px] truncate">{{ question.label }}</span>
                                     </div>
                                 </th>
                             {% endfor %}
                         </tr>
                     </thead>
-                    <tbody class="divide-y divide-slate-100 bg-white">
+                    <tbody class="divide-y divide-base-300 bg-base-100">
                         {% for row in table_data %}
-                            <tr class="group hover:bg-slate-50 transition-all duration-200 ease-in-out border-l-4 rtl:border-l-0 rtl:border-r-4 ltr:border-l-transparent rtl:border-r-transparent ltr:hover:border-l-primary rtl:hover:border-r-primary hover:shadow-sm">
-                                <td class="px-6 py-4 font-bold text-slate-400 group-hover:text-primary transition-colors text-sm">
+                            <tr class="group hover:bg-base-200 transition-all duration-200 ease-in-out border-l-4 rtl:border-l-0 rtl:border-r-4 ltr:border-l-transparent rtl:border-r-transparent ltr:hover:border-l-primary rtl:hover:border-r-primary hover:shadow-sm">
+                                <td class="px-6 py-4 font-bold text-base-content/65 group-hover:text-primary transition-colors text-sm">
                                     {{ page_obj.start_index|add:forloop.counter0 }}
                                 </td>
                                 <td class="px-6 py-5 text-center">
@@ -274,24 +274,24 @@
                                                 {% if social and social.get_avatar_url %}
                                                     <img src="{{ social.get_avatar_url }}" alt="{{ row.response.respondent.username }}" class="h-11 w-11 rounded-2xl object-cover shadow-lg shadow-primary/20 ring-2 ring-white group-hover:scale-105 transition-transform duration-300">
                                                 {% else %}
-                                                    <div class="h-11 w-11 rounded-2xl bg-gradient-to-br from-primary to-primary-focus text-white flex items-center justify-center font-bold text-lg shadow-lg shadow-primary/20 ring-2 ring-white group-hover:scale-105 transition-transform duration-300">
+                                                    <div class="h-11 w-11 rounded-2xl bg-gradient-to-br from-primary to-primary text-white flex items-center justify-center font-bold text-lg shadow-lg shadow-primary/20 ring-2 ring-white group-hover:scale-105 transition-transform duration-300">
                                                         {{ row.response.respondent.username|slice:":1"|upper }}
                                                     </div>
                                                 {% endif %}
                                             {% endwith %}
                                             <div>
-                                                <p class="font-bold text-slate-800 text-sm mb-0.5">{% firstof row.response.respondent.get_full_name row.response.respondent.username %}</p>
-                                                <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-slate-100 text-slate-600">
+                                                <p class="font-bold text-base-content text-sm mb-0.5">{% firstof row.response.respondent.get_full_name row.response.respondent.username %}</p>
+                                                <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-base-200 text-base-content">
                                                     {% trans "Member" %}
                                                 </span>
                                             </div>
                                         {% else %}
-                                            <div class="h-11 w-11 rounded-2xl bg-slate-200 text-slate-500 flex items-center justify-center shadow-inner ring-2 ring-white">
+                                            <div class="h-11 w-11 rounded-2xl bg-base-300 text-base-content/65 flex items-center justify-center shadow-inner ring-2 ring-white">
                                                 <i class="fa-solid fa-user-secret text-lg"></i>
                                             </div>
                                             <div>
-                                                <p class="font-bold text-slate-600 text-sm mb-0.5 italic">{% trans "Anonymous" %}</p>
-                                                <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-slate-100 text-slate-500">
+                                                <p class="font-bold text-base-content text-sm mb-0.5 italic">{% trans "Anonymous" %}</p>
+                                                <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-base-200 text-base-content/65">
                                                     {% trans "Guest" %}
                                                 </span>
                                             </div>
@@ -301,12 +301,12 @@
                                 {% for cell in row.cells %}
                                     <td class="p-3 align-top">
                                         {% if cell != "-" %}
-                                            <div class="min-w-[140px] max-w-[400px] p-2 rounded-lg text-xs leading-relaxed bg-white border border-slate-200 text-slate-700 shadow-sm whitespace-normal break-words text-left mx-auto">
+                                            <div class="min-w-[140px] max-w-[400px] p-2 rounded-lg text-xs leading-relaxed bg-base-100 border border-base-300 text-base-content shadow-sm whitespace-normal break-words text-left mx-auto">
                                                 {{ cell }}
                                             </div>
                                         {% else %}
                                             <div class="text-center py-2">
-                                                <span class="text-slate-200 text-lg font-light">-</span>
+                                                <span class="text-base-content/45 text-lg font-light">-</span>
                                             </div>
                                         {% endif %}
                                     </td>
@@ -315,12 +315,12 @@
                         {% empty %}
                             <tr>
                                 <td colspan="{{ questions.count|add:2 }}" class="text-center py-16">
-                                    <div class="flex flex-col items-center justify-center text-slate-400">
-                                        <div class="h-16 w-16 bg-slate-50 rounded-full flex items-center justify-center mb-4 text-slate-300">
+                                    <div class="flex flex-col items-center justify-center text-base-content/65">
+                                        <div class="h-16 w-16 bg-base-200 rounded-full flex items-center justify-center mb-4 text-base-content/45">
                                             <i class="fa-solid fa-clipboard-question text-3xl"></i>
                                         </div>
-                                        <p class="font-medium text-lg text-slate-600">{% trans "No responses yet" %}</p>
-                                        <p class="text-sm text-slate-400">{% trans "Once people start taking your survey, their responses will appear here." %}</p>
+                                        <p class="font-medium text-lg text-base-content">{% trans "No responses yet" %}</p>
+                                        <p class="text-sm text-base-content/65">{% trans "Once people start taking your survey, their responses will appear here." %}</p>
                                     </div>
                                 </td>
                             </tr>
@@ -330,21 +330,21 @@
             </div>
 
             <!-- HTMX Pagination for Overview -->
-            <div class="p-4 bg-slate-50/50 border-t border-slate-200">
+            <div class="p-4 bg-base-200 border-t border-base-300">
                 {% if page_obj.has_other_pages %}
                     <div class="flex flex-col items-center justify-center gap-4">
-                        <div class="join shadow-sm border border-slate-200 rounded-xl bg-white">
+                        <div class="join shadow-sm border border-base-300 rounded-xl bg-base-100">
                             {% if page_obj.has_previous %}
                                 <button
                                     hx-get="{% url 'SurveyResponseDetail' survey.uuid %}?view=overview&page={{ page_obj.previous_page_number }}"
                                     hx-target="#response-tabs-container"
                                     hx-swap="outerHTML"
-                                    class="join-item btn btn-sm btn-ghost hover:bg-slate-50 text-slate-600 font-medium px-4 w-12"
+                                    class="join-item btn btn-sm btn-ghost hover:bg-base-200 text-base-content font-medium px-4 w-12"
                                 >
                                     <i class="fa-solid fa-chevron-left rtl:rotate-180 text-xs"></i>
                                 </button>
                             {% else %}
-                                <button class="join-item btn btn-sm btn-ghost disabled:bg-transparent disabled:text-slate-300 px-4 w-12" disabled>
+                                <button class="join-item btn btn-sm btn-ghost disabled:bg-transparent disabled:text-base-content/45 px-4 w-12" disabled>
                                     <i class="fa-solid fa-chevron-left rtl:rotate-180 text-xs"></i>
                                 </button>
                             {% endif %}
@@ -357,7 +357,7 @@
                                         hx-get="{% url 'SurveyResponseDetail' survey.uuid %}?view=overview&page={{ num }}"
                                         hx-target="#response-tabs-container"
                                         hx-swap="outerHTML"
-                                        class="join-item btn btn-sm btn-ghost hover:bg-slate-50 text-slate-600 font-medium"
+                                        class="join-item btn btn-sm btn-ghost hover:bg-base-200 text-base-content font-medium"
                                     >
                                         {{ num }}
                                     </button>
@@ -369,17 +369,17 @@
                                     hx-get="{% url 'SurveyResponseDetail' survey.uuid %}?view=overview&page={{ page_obj.next_page_number }}"
                                     hx-target="#response-tabs-container"
                                     hx-swap="outerHTML"
-                                    class="join-item btn btn-sm btn-ghost hover:bg-slate-50 text-slate-600 font-medium px-4 w-12"
+                                    class="join-item btn btn-sm btn-ghost hover:bg-base-200 text-base-content font-medium px-4 w-12"
                                 >
                                     <i class="fa-solid fa-chevron-right rtl:rotate-180 text-xs"></i>
                                 </button>
                             {% else %}
-                                <button class="join-item btn btn-sm btn-ghost disabled:bg-transparent disabled:text-slate-300 px-4 w-12" disabled>
+                                <button class="join-item btn btn-sm btn-ghost disabled:bg-transparent disabled:text-base-content/45 px-4 w-12" disabled>
                                     <i class="fa-solid fa-chevron-right rtl:rotate-180 text-xs"></i>
                                 </button>
                             {% endif %}
                         </div>
-                        <div class="text-xs text-slate-400 font-medium">
+                        <div class="text-xs text-base-content/65 font-medium">
                             {% trans "Page" %} {{ page_obj.number }} {% trans "of" %} {{ page_obj.paginator.num_pages }}
                         </div>
                     </div>

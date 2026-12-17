@@ -1,11 +1,11 @@
 {% load i18n %}
-<tr class="bg-white hover:bg-gray-50">
-    <td class="px-8 py-4 rtl:text-right font-medium text-gray-900 max-w-[200px]">
+<tr class="bg-base-100 hover:bg-base-200">
+    <td class="px-8 py-4 rtl:text-right font-medium text-base-content max-w-[200px]">
         <div class="truncate" title="{{ survey.title }}">
             {{ survey.title }}
         </div>
     </td>
-    <td class="px-8 py-4 rtl:text-right text-gray-600 max-w-[300px]">
+    <td class="px-8 py-4 rtl:text-right text-base-content max-w-[300px]">
         <div class="line-clamp-2 text-ellipsis overflow-hidden" title="{{ survey.description }}">
             {{ survey.description }}
         </div>
@@ -18,7 +18,7 @@
             {{ survey.responses_count }}
         </span>
     </td>
-    <td class="px-8 py-4 text-gray-600 text-center">
+    <td class="px-8 py-4 text-base-content text-center">
         {% if survey.responses.first %}
             {{ survey.responses.first.created_at|date:"M d, Y" }}
         {% else %}

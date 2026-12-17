@@ -1,137 +1,196 @@
 {% extends "base.html" %}
-{% include "partials/navbar.html" %}
-{% load i18n %}
+{% load i18n static survey_extras %}
+{% block title %}{{ survey.title|default:_("Create Survey") }}{% endblock %}
+
+{% block navbar %}
+<header class="builder-bar">
+    <div class="builder-bar-start">
+        <a href="{% url 'Dashboard' %}" class="btn btn-ghost btn-sm btn-square" title="{% trans 'My Survey' %}" aria-label="{% trans 'My Survey' %}">
+            <i class="fa-solid fa-arrow-left rtl:rotate-180"></i>
+        </a>
+        <span class="truncate font-semibold" id="bar-title">{{ form.title.value|default:_("Untitled survey") }}</span>
+        {% if state == 'published' %}<span class="badge badge-sm badge-soft badge-success shrink-0">{% trans "Published" %}</span>
+        {% elif state == 'archived' %}<span class="badge badge-sm badge-soft shrink-0">{% trans "Archived" %}</span>
+        {% else %}<span class="badge badge-sm badge-soft badge-warning shrink-0">{% trans "Draft" %}</span>{% endif %}
+    </div>
+
+    <div role="tablist" class="builder-tabs" aria-label="{% trans 'Survey editor' %}">
+        <button type="button" role="tab" data-tab="questions">{% trans "Questions" %}</button>
+        <button type="button" role="tab" data-tab="settings">{% trans "Settings" %}</button>
+        <button type="button" role="tab" data-tab="share">{% trans "Share" %}</button>
+        <button type="button" role="tab" data-tab="results">{% trans "Results" %}</button>
+    </div>
+
+    <div class="builder-bar-end">
+        <span id="save-status" class="save-status" role="status" data-state="idle"><i></i><span></span></span>
+        {% include "partials/theme_toggle.html" %}
+        {% if state == 'published' %}
+            <a href="{% url 'SurveyPreview' survey.uuid %}" target="_blank" rel="noopener" class="btn btn-sm btn-ghost"
+               title="{% trans 'Shows the last saved version' %}">
+                <i class="fa-solid fa-eye"></i><span class="hidden md:inline">{% trans "Preview" %}</span></a>
+            <button type="submit" form="survey-form" name="action" value="save" class="btn btn-sm btn-primary">
+                <i class="fa-solid fa-floppy-disk"></i> {% trans "Save changes" %}</button>
+        {% else %}
+            <button type="submit" form="survey-form" name="action" value="save" class="btn btn-sm btn-ghost" title="Ctrl+S">
+                <i class="fa-solid fa-floppy-disk"></i><span class="hidden md:inline">{% trans "Save" %}</span></button>
+            <button type="submit" form="survey-form" name="action" value="preview" class="btn btn-sm btn-ghost">
+                <i class="fa-solid fa-eye"></i><span class="hidden md:inline">{% trans "Preview" %}</span></button>
+            <button type="submit" form="survey-form" name="action" value="publish" class="btn btn-sm btn-primary">
+                <i class="fa-solid fa-paper-plane rtl:-scale-x-100"></i> {% trans "Publish" %}</button>
+        {% endif %}
+    </div>
+</header>
+{% endblock %}
+
 {% block content %}
-<div x-data="questionManager()" 
-     @move-question="moveQuestion($event.detail.btn, $event.detail.direction)"
-     @htmx:after-swap.camel="setTimeout(() => { updateQuestionOrder() }, 10)">
-    
-    {% comment %} post request in the viwe i use  "request.POST.get('question_count')" {% endcomment %}
-    <form class="grid grid-cols-1 lg:grid-cols-12 gap-6 p-4 max-w-[1600px] mx-auto" method="POST" action="{{ form_action_url|default:'' }}"
-          id="survey-form"
-          @keydown.enter.prevent> 
-        {% csrf_token %}
-        {{ Question_formset.management_form }}
+<form id="survey-form" method="post" action="{{ form_action_url }}" enctype="multipart/form-data" novalidate
+      data-state="{{ state }}"
+      data-autosave="{% if state == 'draft' %}{% if survey %}{% url 'autosave_survey' survey.uuid %}{% else %}{% url 'autosave_new_survey' %}{% endif %}{% endif %}"
+      data-add-url="{% url 'add_question' %}">
+    {% csrf_token %}
+    {{ formset.management_form }}
+    <input type="hidden" name="draft_key" value="{{ draft_key }}">
 
-        <!-- Left Sidebar: Survey Info & Library -->
-        <div class="lg:col-span-3 space-y-6 lg:sticky lg:top-4 h-fit">
-                        <div class="bg-white shadow-md border card border-gray-200">
-                <div class="card-body p-6">
-                    <h2 class="text-2xl">{% trans "Create New Survey" %}</h2>
-
-                    <div class="flex flex-col gap-4">
-                        <div class="form-control w-full">
-                            <label for="{{ form.title.id_for_label }}" class="label">
-                                <span class="text-gray-500">{% trans "Survey Name" %}</span>
-                            </label>
-                            {{ form.title }}
-                            {% if form.title.errors %}
-                                <div class="label">
-                                    <span class="label-text-alt text-error">{{ form.title.errors.0 }}</span>
-                                </div>
-                            {% endif %}
-                        </div>
-                        
-                        <div class="form-control w-full">
-                            <label for="{{ form.description.id_for_label }}" class="label">
-                                <span class="text-gray-500 text-base">{% trans "Description" %}</span>
-                            </label>
-                            {{ form.description }}
-                        </div>
-
-                        <div class="divider my-0"></div>
-
-                        <div class="flex flex-col">
-                            <p class="font-medium text-base mb-2 text-gray-500">{% trans "Settings" %}</p>
-                            
-                            <div class="form-control my-1">
-                                <label class="label cursor-pointer justify-start gap-3">
-                                    {{ form.shuffle_questions }}
-                                    <span class="label-text">{% trans "Shuffle Questions" %}</span>
-                                </label>
-                            </div>
-
-                            <div class="form-control my-1">
-                                <label class="label cursor-pointer justify-start gap-3">
-                                    {{ form.anonymous_responses }}
-                                    <span class="label-text">{% trans "Anonymous Responses" %}</span>
-                                </label>
-                            </div>
-
-                            <div class="form-control my-1">
-                                <label class="label cursor-pointer justify-start gap-3">
-                                    {{ form.limit_one_response }}
-                                    <span class="label-text">{% trans "Limit to One Response per Respondent" %}</span>
-                                </label>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+    <!-- ================= Questions ================= -->
+    <div class="builder-grid" data-panel="questions">
+        <aside class="builder-library" aria-label="{% trans 'Question Library' %}">
+            <h2>{% trans "Question types" %}</h2>
+            <p>{% trans "Drag a type into the list, or click it." %}</p>
+            <div id="question-library">
+                {% for type in question_types %}
+                <button type="button" class="library-item" data-add-type="{{ type.type_key }}" data-type="{{ type.type_key }}" title="{{ type.description }}">
+                    <span class="type-icon"><i class="fa-solid {{ type.icon }}"></i></span>{{ type.name }}
+                </button>
+                {% endfor %}
             </div>
-            
-            <!-- Draggable Library (Hidden on Mobile) -->
-            <div class="hidden lg:block">
-                {% include "partials/Create_survey/question_Library_card.html" %}
+        </aside>
+
+        <main class="min-w-0">
+            <section class="cover-card">
+                {{ form.title }}
+                {{ form.description }}
+                <p class="field-error" data-survey-error="title">{{ form.title.errors.0|default:'' }}</p>
+            </section>
+
+            <div id="question-list">
+                {% for f in cards %}{% include "partials/builder/question_card.html" with form=f %}{% endfor %}
             </div>
-        </div>
 
-        <!-- Middle Column: Questions List -->
-        <div class="lg:col-span-9 space-y-6" id="question_container" x-auto-animate>
-            {# Check for Question Type Translations - Removed as we use fixed English keys for logic now #}
-
-
-            {% for f in Question_formset.forms %}
-                {% if f.DELETE.value %}
-                    <div style="display: none;">
-                        {{ f.id }}
-                        {{ f.DELETE }} 
-                        {# Render hidden fields to maintain index integrity #}
-                        {% for hidden in f.hidden_fields %}
-                            {{ hidden }}
-                        {% endfor %}
-                    </div>
-                {% else %}
-                {% with form=f %}
-                    {% for hidden in f.hidden_fields %}
-                        {{ hidden }}
-                    {% endfor %}
-                    {{ f.id }}
-                    {% if f.question_type.value == "Multi-Choice Question" %}
-                        {% include "partials/Create_survey/Questions/Multi-Choice_Question.html" %}
-                    {% endif %}
-                    {% if f.question_type.value == "Likert Question" %}
-                        {% include "partials/Create_survey/Questions/Likert_Question.html" %}
-                    {% endif %}
-                    {% if f.question_type.value == "Matrix Question" %}
-                        {% include "partials/Create_survey/Questions/Matrix_Question.html" %}
-                    {% endif %}
-                    {% if f.question_type.value == "Rating Question" %}
-                        {% include "partials/Create_survey/Questions/Rating_Question.html" %}
-                    {% endif %}
-                    {% if f.question_type.value == "Ranking Question" %}
-                        {% include "partials/Create_survey/Questions/Ranking_Question.html" %}
-                    {% endif %}
-                    {% if f.question_type.value == "Text Question" %}
-                        {% include "partials/Create_survey/Questions/Text_Question.html" %}
-                    {% endif %}
-                    {% if f.question_type.value == "Section Header" %}
-                        {% include "partials/Create_survey/Questions/Section_Header.html" %}
-                    {% endif %}
-                {% endwith %}
-                {% endif %}
-            {% endfor %}            
-            <div id="target_question" hidden class="flex flex-col gap-3"></div>
-            {% include "partials/Create_survey/question_container_card.html" %}
-        </div>
-
-        <!-- Floating Save Button -->
-        <div class="fixed bottom-6 right-6 z-50">
-            <button type="submit" name="action" value="draft" class="btn btn-neutral shadow-xl rounded-full px-6 gap-2 font-bold uppercase tracking-wide">
-                <i class="fa-solid fa-floppy-disk"></i> {% trans "Save Draft" %}
+            <button type="button" class="add-question" id="add-question">
+                <i class="fa-solid fa-plus"></i> {% trans "Add Question" %}
             </button>
+        </main>
+
+        <aside class="builder-props" id="props-panel" aria-label="{% trans 'Question properties' %}">
+            <div class="props-head">
+                <h2>{% trans "Question properties" %}</h2>
+                <button type="button" class="btn btn-ghost btn-sm btn-square lg:hidden" data-close-props aria-label="{% trans 'Close' %}"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div id="props-slot"></div>
+            <p id="props-empty">{% trans "Click a question to see its properties here." %}</p>
+        </aside>
+        <div class="props-backdrop" data-close-props></div>
+    </div>
+
+    <!-- ================= Settings ================= -->
+    <div class="builder-page" data-panel="settings" hidden>
+        <section class="panel">
+            <h2>{% trans "Answering" %}</h2>
+            <label class="setting-row"><span><b>{% trans "Anonymous Responses" %}</b><small>{% trans "Anyone with the link can answer without an account." %}</small></span>{{ form.anonymous_responses }}</label>
+            <label class="setting-row"><span><b>{% trans "Limit to One Response per Respondent" %}</b><small>{% trans "A second answer from the same person is refused." %}</small></span>{{ form.limit_one_response }}</label>
+            <label class="setting-row"><span><b>{% trans "Shuffle Questions" %}</b><small>{% trans "Questions are shuffled inside their section." %}</small></span>{{ form.shuffle_questions }}</label>
+        </section>
+
+        <section class="panel">
+            <h2>{% trans "Display mode" %}</h2>
+            <div class="grid sm:grid-cols-2 gap-3">
+                {% for radio in form.display_mode %}
+                <label class="choice-card">
+                    {{ radio.tag }}
+                    <span><b>{{ radio.choice_label }}</b>
+                    <small>{% if radio.data.value == 'one_by_one' %}{% trans "Large and focused. Respondents can use the keys 1-9 and Enter." %}{% else %}{% trans "All the questions of a section, then Next." %}{% endif %}</small></span>
+                </label>
+                {% endfor %}
+            </div>
+        </section>
+
+        <section class="panel">
+            <h2>{% trans "Look" %}</h2>
+            <div class="setting-row"><span><b>{% trans "Color" %}</b><small>{% trans "Used on buttons and choices in this survey." %}</small></span>
+                <span class="flex items-center gap-2" id="brand-colors">
+                    {% for color in '#4f46e5 #0d9488 #0284c7 #db2777 #ea580c #16a34a'|split_words %}
+                    <button type="button" class="swatch" data-color="{{ color }}" style="--c:{{ color }}" aria-label="{{ color }}"></button>
+                    {% endfor %}
+                    <input type="color" class="swatch-custom" aria-label="{% trans 'Other color' %}" value="{{ form.brand_color.value|default:'#4f46e5' }}">
+                    <button type="button" class="btn btn-ghost btn-xs" data-color="">{% trans "Default" %}</button>
+                    {{ form.brand_color }}
+                </span>
+            </div>
+            <p class="field-error" data-survey-error="brand_color">{{ form.brand_color.errors.0|default:'' }}</p>
+            <div class="setting-row"><span><b>{% trans "Logo" %}</b><small>{% trans "PNG, JPG or WebP, up to 2 MB." %}</small></span>
+                <span class="flex items-center gap-3 min-w-0">
+                    <img id="logo-preview" src="{{ form.instance.logo }}" alt="" class="max-h-10 max-w-32" {% if not form.instance.logo %}hidden{% endif %}>
+                    <button type="button" class="btn btn-ghost btn-xs" id="remove-logo" {% if not form.instance.logo %}hidden{% endif %}>{% trans "Remove" %}</button>
+                    {{ form.logo_file }}{{ form.remove_logo }}
+                </span>
+            </div>
+            <p class="field-error" data-survey-error="logo_file">{{ form.logo_file.errors.0|default:'' }}</p>
+        </section>
+    </div>
+</form>
+
+<!-- ================= Share ================= -->
+<div class="builder-page" data-panel="share" hidden>
+    <section class="panel">
+        {% if state == 'published' %}
+        <h2>{% trans "Your survey is online" %}</h2>
+        <p class="text-base-content/70 mb-4">{% trans "Send this link to your respondents." %}</p>
+        <div class="join w-full" x-data="{ copied: false }">
+            <input class="input join-item w-full font-mono text-sm" dir="ltr" readonly value="{{ share_url }}" x-ref="link" @focus="$el.select()">
+            <button type="button" class="btn btn-primary join-item"
+                    @click="$refs.link.select(); (navigator.clipboard ? navigator.clipboard.writeText($refs.link.value) : Promise.resolve(document.execCommand('copy'))); copied = true; setTimeout(() => copied = false, 2000)">
+                <span x-text="copied ? '{% trans "Copied!" %}' : '{% trans "Copy Link" %}'">{% trans "Copy Link" %}</span></button>
         </div>
-        
-    </form>
-    {% include "partials/Create_survey/add_question_modal.html" %}
+        <a class="btn btn-ghost btn-sm mt-4" href="{{ share_url }}" target="_blank" rel="noopener"><i class="fa-solid fa-arrow-up-right-from-square"></i> {% trans "Open the survey" %}</a>
+        {% else %}
+        <h2>{% trans "Not published yet" %}</h2>
+        <p class="text-base-content/70">{% trans "Publish the survey to get a link for your respondents." %}</p>
+        {% endif %}
+    </section>
 </div>
+
+<!-- ================= Results ================= -->
+<div class="builder-page" data-panel="results" hidden>
+    <section class="panel">
+        {% if survey and survey.response_count %}
+        <h2>{% blocktrans count n=survey.response_count %}{{ n }} response{% plural %}{{ n }} responses{% endblocktrans %}</h2>
+        <div class="flex flex-wrap gap-3 mt-4">
+            <a class="btn btn-primary" href="{% url 'SurveyAnalytics' survey.uuid %}"><i class="fa-solid fa-chart-simple"></i> {% trans "Analytics & Reports" %}</a>
+            <a class="btn" href="{% url 'SurveyResponseDetail' survey.uuid %}"><i class="fa-solid fa-inbox"></i> {% trans "Show Responses" %}</a>
+            <a class="btn" href="{% url 'SurveyDataGrid' survey.uuid %}"><i class="fa-solid fa-table"></i> {% trans "View Data Grid" %}</a>
+        </div>
+        {% else %}
+        <h2>{% trans "No responses yet" %}</h2>
+        <p class="text-base-content/70">{% trans "Results appear here after the first answer." %}</p>
+        {% endif %}
+    </section>
+</div>
+
+{% include "partials/builder/type_modal.html" %}
+<div class="toast toast-center toast-bottom z-50" id="undo-toast" hidden>
+    <div class="alert bg-neutral text-neutral-content"><span>{% trans "Question deleted." %}</span>
+        <button type="button" class="btn btn-sm btn-ghost">{% trans "Undo" %}</button></div>
+</div>
+
+<script type="application/json" id="builder-text">{
+    "saved": "{% trans 'All changes saved' %}", "saving": "{% trans 'Saving...' %}", "dirty": "{% trans 'Unsaved changes' %}",
+    "incomplete": "{% trans 'Saved, except unfinished questions' %}", "error": "{% trans 'Could not save. Trying again...' %}",
+    "untitled": "{% trans 'Untitled survey' %}", "noLabel": "{% trans 'Question without text' %}",
+    "option": "{% trans 'Option' %}", "remove": "{% trans 'Remove' %}", "up": "{% trans 'Move Up' %}", "down": "{% trans 'Move Down' %}",
+    "duplicate": "{% trans 'This text is repeated.' %}", "copy": "{% trans 'copy' %}", "addFailed": "{% trans 'The question could not be added. Check your connection.' %}",
+    "hasAnswers": "{% trans 'This question has answers. Deleting it deletes them when you save. Continue?' %}",
+    "leave": "{% trans 'You have unsaved changes.' %}"
+}</script>
+<script src="{% static 'vendor/Sortable.min.js' %}"></script>
+<script src="{% static 'survey/builder.js' %}?v=2"></script>
 {% endblock content %}

@@ -1,61 +1,61 @@
 {% load i18n %}
-<a href="{% url 'SurveyResponseDetail' survey.uuid %}" class="group relative flex flex-col h-full bg-white rounded-3xl border border-slate-200 shadow-sm transition-all duration-300 hover:shadow-xl hover:-translate-y-1.5 overflow-hidden hover:border-primary/30">
+<a href="{% url 'SurveyResponseDetail' survey.uuid %}" class="group relative flex flex-col h-full bg-base-100 rounded-3xl border border-base-300 shadow-sm transition-all duration-300 hover:shadow-xl hover:-translate-y-1.5 overflow-hidden hover:border-primary/30">
     <!-- Decorative hover gradient background -->
     <div class="absolute inset-0 bg-gradient-to-br from-primary/0 via-primary/0 to-primary/5 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none"></div>
 
     <!-- Top decorative line -->
-    <div class="h-1.5 w-full bg-slate-100 group-hover:bg-gradient-to-r group-hover:from-primary/40 group-hover:via-primary group-hover:to-primary-focus transition-all duration-300"></div>
+    <div class="h-1.5 w-full bg-base-200 group-hover:bg-gradient-to-r group-hover:from-primary/40 group-hover:via-primary group-hover:to-primary transition-all duration-300"></div>
 
     <div class="p-6 flex-grow flex flex-col relative z-10">
         <!-- Header: Icon & Status -->
         <div class="flex justify-between items-start mb-6">
-             <div class="h-12 w-12 rounded-2xl bg-white border-2 border-slate-100 flex items-center justify-center text-slate-400 group-hover:border-primary/20 group-hover:text-primary group-hover:shadow-lg group-hover:shadow-primary/10 transition-all duration-300">
+             <div class="h-12 w-12 rounded-2xl bg-base-100 border-2 border-base-300 flex items-center justify-center text-base-content/65 group-hover:border-primary/20 group-hover:text-primary group-hover:shadow-lg group-hover:shadow-primary/10 transition-all duration-300">
                  <i class="fa-solid fa-chart-pie text-xl transform group-hover:scale-110 transition-transform duration-300"></i>
             </div>
             
              {% if survey.state == 'published' or survey.state == 'active' %}
-                <span class="badge badge-sm gap-1.5 bg-emerald-50 text-emerald-700 border border-emerald-100 font-bold px-3 py-2.5 rounded-full shadow-sm">
-                    <span class="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse"></span> {% trans "Active" %}
+                <span class="badge badge-sm gap-1.5 bg-success/15 text-success border border-success/15 font-bold px-3 py-2.5 rounded-full shadow-sm">
+                    <span class="h-1.5 w-1.5 rounded-full bg-success animate-pulse"></span> {% trans "Active" %}
                 </span>
             {% elif survey.state == 'draft' %}
-                 <span class="badge badge-sm gap-1.5 bg-amber-50 text-amber-700 border border-amber-100 font-bold px-3 py-2.5 rounded-full shadow-sm">
-                    <span class="h-1.5 w-1.5 rounded-full bg-amber-500"></span> {% trans "Draft" %}
+                 <span class="badge badge-sm gap-1.5 bg-warning/15 text-warning border border-warning/15 font-bold px-3 py-2.5 rounded-full shadow-sm">
+                    <span class="h-1.5 w-1.5 rounded-full bg-warning"></span> {% trans "Draft" %}
                  </span>
                  
              {% elif survey.state == 'archived'%}
-                    <span class="badge badge-sm gap-1.5 bg-slate-50 text-slate-500 border border-slate-100 font-bold px-3 py-2.5 rounded-full shadow-sm">
-                        <span class="h-1.5 w-1.5 rounded-full bg-red-200"></span> {% trans "Archived" %}
+                    <span class="badge badge-sm gap-1.5 bg-base-200 text-base-content/65 border border-base-300 font-bold px-3 py-2.5 rounded-full shadow-sm">
+                        <span class="h-1.5 w-1.5 rounded-full bg-error/15"></span> {% trans "Archived" %}
                     </span>
              {% endif %}
         </div>
 
         <!-- Content -->
         <div class="mb-6">
-            <h3 class="font-black text-slate-800 text-lg mb-2 line-clamp-1 group-hover:text-primary transition-colors leading-tight tracking-tight">
+            <h3 class="font-black text-base-content text-lg mb-2 line-clamp-1 group-hover:text-primary transition-colors leading-tight tracking-tight">
                 {{ survey.title }}
             </h3>
             
             {% if survey.description %}
-                <p class="text-sm text-slate-500 line-clamp-2 leading-relaxed h-10">
+                <p class="text-sm text-base-content/65 line-clamp-2 leading-relaxed h-10">
                     {{ survey.description }}
                 </p>
             {% else %}
-                <p class="text-sm text-slate-400 italic h-10 flex items-center">
+                <p class="text-sm text-base-content/65 italic h-10 flex items-center">
                     {% trans "No description available" %}
                 </p>
             {% endif %}
         </div>
 
         <!-- Footer / Stats -->
-        <div class="mt-auto pt-5 border-t border-slate-100 flex items-end justify-between group-hover:border-primary/10 transition-colors">
+        <div class="mt-auto pt-5 border-t border-base-300 flex items-end justify-between group-hover:border-primary/10 transition-colors">
             <div>
-                <p class="text-[10px] font-extrabold text-slate-400 uppercase tracking-widest mb-1">{% trans "Total Responses" %}</p>
+                <p class="text-[10px] font-extrabold text-base-content/65 uppercase tracking-widest mb-1">{% trans "Total Responses" %}</p>
                 <div class="flex items-baseline gap-1">
-                    <span class="text-3xl font-black text-slate-800 group-hover:text-primary transition-colors tracking-tighter">{{ survey.responses_count }}</span>
+                    <span class="text-3xl font-black text-base-content group-hover:text-primary transition-colors tracking-tighter">{{ survey.responses_count }}</span>
                 </div>
             </div>
             
-             <div class="h-9 px-4 rounded-full bg-indigo-50 flex items-center justify-center gap-2 text-indigo-600 border border-indigo-100 font-bold text-xs uppercase tracking-wide group-hover:bg-primary group-hover:text-white group-hover:border-primary group-hover:shadow-md group-hover:shadow-primary/20 transition-all duration-300">
+             <div class="h-9 px-4 rounded-full bg-primary/10 flex items-center justify-center gap-2 text-primary border border-primary/10 font-bold text-xs uppercase tracking-wide group-hover:bg-primary group-hover:text-white group-hover:border-primary group-hover:shadow-md group-hover:shadow-primary/20 transition-all duration-300">
                 <span>{% trans "View" %}</span>
                 <i class="fa-solid fa-arrow-right text-xs transform -rotate-45 rtl:rotate-55 group-hover:rotate-0 rtl:scale-x-[-1] transition-transform duration-300"></i>
             </div>

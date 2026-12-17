@@ -1,0 +1,16 @@
+{% load i18n %}
+<dialog id="type-modal" class="modal modal-bottom sm:modal-middle">
+    <div class="modal-box max-w-2xl">
+        <form method="dialog"><button class="btn btn-sm btn-circle btn-ghost absolute end-3 top-3" aria-label="{% trans 'Close' %}"><i class="fa-solid fa-xmark"></i></button></form>
+        <h3 class="text-lg font-bold mb-4">{% trans "Add New Question" %}</h3>
+        <div class="grid sm:grid-cols-2 gap-2">
+            {% for type in question_types %}
+            <button type="button" class="type-choice" data-add-type="{{ type.type_key }}" data-type="{{ type.type_key }}">
+                <span class="type-icon"><i class="fa-solid {{ type.icon }}"></i></span>
+                <span><b>{{ type.name }}</b><small>{{ type.description }}</small></span>
+            </button>
+            {% endfor %}
+        </div>
+    </div>
+    <form method="dialog" class="modal-backdrop"><button>{% trans "Close" %}</button></form>
+</dialog>

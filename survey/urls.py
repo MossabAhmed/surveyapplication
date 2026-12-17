@@ -9,12 +9,13 @@ urlpatterns = [
     path('accounts/', include('allauth.urls')),
     path('respondent/login/', views.RespondentLoginView.as_view(), name='respondent_login'),
     path('respondent/signup/', views.RespondentSignupView.as_view(), name='respondent_signup'),
-    # path('signup/', views.SignUpView.as_view(), name='signup'),
     path('Dashboard', views.Index, name='Dashboard'),
     path('Dashboard/<int:page_number>', views.Index, name='Dashboard_Page'),
     path('CreateSurvey', views.create_survey, name='CreateSurvey'),
     path('CreateSurvey/<uuid:uuid>/', views.edit_survey, name='EditSurvey'),
-    path('create-survey/add-question/', views.AddQuestionFormView.as_view(), name='add_question'),
+    path('create-survey/autosave/', views.autosave_survey, name='autosave_new_survey'),
+    path('create-survey/<uuid:uuid>/autosave/', views.autosave_survey, name='autosave_survey'),
+    path('create-survey/add-question/', views.add_question, name='add_question'),
     path('survey/<uuid:uuid>', views.survey_Start_View, name='survey_start'),
     path('survey/<uuid:uuid>/preview', views.survey_preview_view, name='SurveyPreview'),
     path("survey/<uuid:uuid>/copy", views.CopySurveyView, name="Copy"),
@@ -22,7 +23,6 @@ urlpatterns = [
     path("surveys/<uuid:uuid>/delete", views.DeleteSurvey, name="DeleteSurvey"),
     path('survey/<uuid:uuid>/submit', views.survey_submit, name='survey_submit'),
     
-    # the views need to be Change
     path('responses', views.Responses, name='Responses'),
     path('responses/<int:page_number>', views.Responses, name='Responses_Page'),
     path('responses/survey/<uuid:uuid>', views.SurveyResponseDetail, name='SurveyResponseDetail'),

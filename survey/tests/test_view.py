@@ -1,39 +1,9 @@
-from django.http import QueryDict
 import pytest
 from survey.tests.factories import (
     RatingQuestionFactory, ResponseFactory, SurveyFactory, SectionHeaderFactory, AnswerFactory, MatrixQuestionFactory, MultiChoiceQuestionFactory, LikertQuestionFactory, TextQuestionFactory)
-from survey.utility import (
-    get_dashboard_surveys,
-    normalize_formset_indexes, 
-    organize_survey_sections,
-    get_survey_export_data,
-    get_correlation_table,
-    get_survey_data_by_sections)
-
-def test_normalize_formset_indexes():
-    # Simulate a QueryDict with gaps (0 and 2 exist, 1 was deleted)
-    data = QueryDict(mutable=True)
-    data.update({
-        'questions-TOTAL_FORMS': '2',
-        'questions-0-title': 'First Question',
-        'questions-0-position': '1',
-        'questions-2-title': 'Second Question', # Note index skip from 0 to 2
-        'questions-2-position': '3',
-        'other-field': 'keep-me'
-    })
-
-    normalized = normalize_formset_indexes(data, 'questions')
-
-    # Assert indexes are continuous
-    assert normalized['questions-0-title'] == 'First Question'
-    assert normalized['questions-1-title'] == 'Second Question'
-    assert 'questions-2-title' not in normalized
-    
-    # Assert total forms is updated
-    assert normalized['questions-TOTAL_FORMS'] == 2
-    
-    # Assert non-prefixed data remains
-    assert normalized['other-field'] == 'keep-me'
+from survey.services.analytics import get_correlation_table, organize_survey_sections
+from survey.services.dashboard import get_dashboard_surveys
+from survey.services.export import get_survey_data_by_sections, get_survey_export_data
 
 @pytest.mark.django_db
 def test_get_dashboard_surveys_filtering(admin_user):
@@ -166,7 +136,7 @@ class TestGetCorrelationTable:
         
         # Create 3 responses to have enough data for a correlation
         data = [
-            (5, 5), (4, 4), (1, 2)
+            (5, 5), (4, 4), (1, 4)
         ]
         
         for s1, s2 in data:
@@ -174,12 +144,12 @@ class TestGetCorrelationTable:
             AnswerFactory(response=r, question=q1, answer_data=str(s1))
             AnswerFactory(response=r, question=q2, answer_data=str(s2))
         
-        # Returns (list of base64 PNG strings, legend)
         charts, legend = get_correlation_table(survey)
 
         assert len(charts) == 1
-        assert isinstance(charts[0], str)
-        assert len(charts[0]) > 100 # Ensure it's not an empty string
+        assert charts[0]['columns'] == ['Q1', 'Q2']
+        values = [[cell['value'] for cell in row['cells']] for row in charts[0]['rows']]
+        assert values == [['1.00', '0.69'], ['0.69', '1.00']]
         assert [item['code'] for item in legend] == ['Q1', 'Q2']
 
     def test_get_correlation_table_success(self):
@@ -205,8 +175,6 @@ class TestGetCorrelationTable:
         
         # Assertions
         assert len(charts) == 1
-        assert isinstance(charts[0], str)
-        assert len(charts[0]) > 500
         assert len(legend) == 2
 
     def test_get_correlation_table_incompatible_columns(self):
@@ -423,9 +391,9 @@ class TestSurveyDataBySections:
 def test_correlation_legend_only_lists_plotted_questions():
     """Text questions are dropped from the matrix, so they must not appear in the legend."""
     survey = SurveyFactory()
-    q1 = RatingQuestionFactory(survey=survey, label="A")
-    q2 = RatingQuestionFactory(survey=survey, label="B")
-    q3 = TextQuestionFactory(survey=survey, label="Comment")
+    q1 = RatingQuestionFactory(survey=survey, label="A", position=1)
+    q2 = RatingQuestionFactory(survey=survey, label="B", position=2)
+    q3 = TextQuestionFactory(survey=survey, label="Comment", position=3)
 
     for a, b in [("1", "2"), ("3", "3"), ("5", "4"), ("2", "2")]:
         resp = ResponseFactory(survey=survey)

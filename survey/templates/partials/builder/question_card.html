@@ -1,0 +1,75 @@
+{% load i18n survey_extras %}{% with spec=form.question_type.value|question_spec %}
+<article class="q-card{% if spec.type_key == 'section_header' %} q-section{% endif %}{% if form.errors %} has-errors{% endif %}"
+         data-type="{{ spec.type_key }}" data-prefix="{{ form.prefix }}"{% if form.has_answers %} data-has-answers{% endif %}>
+    {# Every hidden input lives inside the card, once: it moves with it. #}
+    <div hidden>
+        {% for field in form.hidden_fields %}{% if field.name != 'DELETE' %}{{ field }}{% endif %}{% endfor %}
+        {{ form.DELETE }}
+        {% if not form.id %}<input type="hidden" name="{{ form.prefix }}-id" value="">{% endif %}
+        <input type="hidden" name="{{ form.prefix }}-client_key" value="{{ client_key|default:'' }}">
+    </div>
+
+    <header class="q-row">
+        <span class="q-handle" title="{% trans 'Drag to reorder' %}" aria-hidden="true"><i class="fa-solid fa-grip-vertical"></i></span>
+        <button type="button" class="q-toggle" aria-expanded="false">
+            <span class="q-number"></span>
+            <span class="type-icon" title="{{ spec.name }}"><i class="fa-solid {{ spec.icon }}"></i></span>
+            <span class="q-summary"></span>
+            <span class="q-required badge badge-sm badge-soft badge-error" hidden>{% trans "Required" %}</span>
+            <span class="q-warning" title="{% trans 'Unfinished question' %}"><i class="fa-solid fa-triangle-exclamation"></i></span>
+        </button>
+        <span class="q-actions">
+            <button type="button" data-act="up" title="{% trans 'Move Up' %}" aria-label="{% trans 'Move Up' %}"><i class="fa-solid fa-arrow-up"></i></button>
+            <button type="button" data-act="down" title="{% trans 'Move Down' %}" aria-label="{% trans 'Move Down' %}"><i class="fa-solid fa-arrow-down"></i></button>
+            <button type="button" data-act="duplicate" title="{% trans 'Duplicate' %}" aria-label="{% trans 'Duplicate' %}"><i class="fa-regular fa-copy"></i></button>
+            <button type="button" data-act="delete" class="is-danger" title="{% trans 'Delete' %}" aria-label="{% trans 'Delete' %}"><i class="fa-regular fa-trash-can"></i></button>
+        </span>
+    </header>
+
+    <div class="q-body" hidden>
+        <div class="flex items-center gap-2">
+            {{ form.label }}
+            <button type="button" class="btn btn-sm btn-ghost lg:hidden" data-open-props><i class="fa-solid fa-sliders"></i> {% trans "Properties" %}</button>
+        </div>
+        {% if form.options %}
+            {% include "partials/builder/option_list.html" with field=form.options marker=spec.type_key heading=_("Answer Options") %}
+        {% elif form.rows %}
+            <div class="grid md:grid-cols-2 gap-5">
+                {% include "partials/builder/option_list.html" with field=form.rows marker="rank" heading=_("Row Items") %}
+                {% include "partials/builder/option_list.html" with field=form.columns marker="likert" heading=_("Scale") %}
+            </div>
+        {% elif form.range_min %}
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mt-4">
+                <label class="prop">{% trans "From" %}{{ form.range_min }}</label>
+                <label class="prop">{% trans "to" %}{{ form.range_max }}</label>
+                <label class="prop">{% trans "Minimum Label" %}{{ form.min_label }}</label>
+                <label class="prop">{% trans "Maximum Label" %}{{ form.max_label }}</label>
+            </div>
+            <div class="rating-preview" aria-hidden="true"></div>
+        {% elif spec.type_key == 'text' %}
+            <div class="text-preview" aria-hidden="true">{% trans "The respondent writes here" %}</div>
+        {% endif %}
+        <ul class="q-errors">{% for field in form %}{% for error in field.errors %}<li>{{ error }}</li>{% endfor %}{% endfor %}{% for error in form.non_field_errors %}<li>{{ error }}</li>{% endfor %}</ul>
+
+        {# Moved to the properties panel while the question is open. #}
+        <div class="q-props" data-type="{{ spec.type_key }}">
+            <p class="prop-type"><span class="type-icon"><i class="fa-solid {{ spec.icon }}"></i></span>{{ spec.name }}</p>
+            {% if form.required %}<label class="prop-switch">{% trans "Required" %}{{ form.required }}</label>{% endif %}
+            {% if form.allow_multiple %}
+                <label class="prop-switch">{% trans "Multiple answers" %}{{ form.allow_multiple }}</label>
+                <label class="prop-switch">{% trans "Randomize" %}{{ form.randomize_options }}</label>
+                <label class="prop" data-only-multiple>{% trans "Min. Selections" %}{{ form.the_minimum_number_of_options_to_be_selected }}</label>
+            {% endif %}
+            {% if form.is_long_answer %}
+                <label class="prop-switch">{% trans "Long Answer (Paragraph)" %}{{ form.is_long_answer }}</label>
+                <div class="grid grid-cols-2 gap-3">
+                    <label class="prop">{% trans "Min Length" %}{{ form.min_length }}</label>
+                    <label class="prop">{% trans "Max Length" %}{{ form.max_length }}</label>
+                </div>
+            {% endif %}
+            <label class="prop">{% if spec.type_key == 'section_header' %}{% trans "Subtitle (optional)" %}{% else %}{% trans "Help text" %}{% endif %}{{ form.helper_text }}</label>
+        </div>
+    </div>
+    <button type="button" class="q-insert" data-act="insert" title="{% trans 'Insert a question here' %}" aria-label="{% trans 'Insert a question here' %}"><i class="fa-solid fa-plus"></i></button>
+</article>
+{% endwith %}

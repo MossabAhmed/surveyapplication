@@ -2,7 +2,7 @@
 set -euo pipefail
 
 # Build frontend assets.
-npm install
+npm ci
 npm run build
 
 # Install Python dependencies before invoking Django commands.

@@ -1,8 +1,8 @@
 {% load i18n %}
 <!-- Table -->
 <div class="overflow-x-auto">
-  <table class="w-full text-sm text-left text-gray-500">
-    <thead class="text-xs text-gray-700 uppercase bg-gray-100 pb-7">
+  <table class="w-full text-sm text-left text-base-content/65">
+    <thead class="text-xs text-base-content uppercase bg-base-200 pb-7">
       <tr>
         <th scope="col" class="px-4 py-3 w-[18%] text-center">{% trans "Title" %}</th>
         <th scope="col" class="px-4 py-3 w-[32%] text-center">{% trans "Description" %}</th>
@@ -14,7 +14,7 @@
     </thead>
     <tbody
       id="responses-table-body"
-      class="responses-table-body divide-y divide-gray-200"
+      class="responses-table-body divide-y divide-base-300"
     >
       {% include "partials/Responses/responses_table_with_oob.html" %}
     </tbody>

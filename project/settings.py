@@ -13,8 +13,11 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 from pathlib import Path
 import dj_database_url
 
+import importlib.util
 import os
 import warnings
+
+from django.core.exceptions import ImproperlyConfigured
 
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -32,11 +35,11 @@ SECRET_KEY = os.environ.get('SECRET_KEY') or _INSECURE_DEV_SECRET_KEY
 DEBUG = os.environ.get('DEBUG', 'False') == 'True'
 
 if not DEBUG and SECRET_KEY == _INSECURE_DEV_SECRET_KEY:
-    warnings.warn(
-        "SECRET_KEY environment variable is not set: using the insecure development key. "
-        "Set a long random SECRET_KEY in your hosting environment.",
-        RuntimeWarning,
-    )
+    if os.environ.get('RENDER') == 'true' or os.environ.get('DATABASE_URL'):
+        raise ImproperlyConfigured(
+            "SECRET_KEY is not set. Add a long random SECRET_KEY to the environment variables of your host."
+        )
+    warnings.warn("SECRET_KEY is not set: using the insecure development key.", RuntimeWarning)
 
 # Hosts: everything is allowed in development; in production only the Render domains,
 # localhost and whatever is listed (comma separated) in the ALLOWED_HOSTS environment variable.
@@ -85,6 +88,9 @@ INSTALLED_APPS = [
 
 SITE_ID = 1
 
+# Product name shown in the pages.
+SITE_NAME = os.environ.get('SITE_NAME', 'koko Survey')
+
 SOCIALACCOUNT_PROVIDERS = {
     'google': {
         'SCOPE': [
@@ -117,8 +123,10 @@ MIDDLEWARE = [
 
 ]
 
-# Development-only tooling
-if DEBUG:
+# Development-only tooling (installed by requirements-dev.txt)
+DEBUG_TOOLBAR = DEBUG and importlib.util.find_spec('debug_toolbar') is not None
+DEBUG_TOOLBAR_CONFIG = {'SHOW_COLLAPSED': True}
+if DEBUG_TOOLBAR:
     INSTALLED_APPS.insert(0, "debug_toolbar")
     MIDDLEWARE.insert(0, "debug_toolbar.middleware.DebugToolbarMiddleware")
 
@@ -134,8 +142,7 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
-                # `allauth` needs this from django
-                'django.template.context_processors.request',
+                'survey.context_processors.site',
             ],
         },
     },

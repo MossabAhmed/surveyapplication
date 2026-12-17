@@ -1,0 +1,7 @@
+-r requirements.txt
+django-debug-toolbar==6.0.0
+djlint==1.36.4
+factory-boy==3.3.3
+polib==1.2.0
+pytest==8.4.2
+pytest-django==4.11.1

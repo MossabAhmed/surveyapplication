@@ -1,340 +1,116 @@
-{% load survey_extras %}
-{% load i18n %}
-{# Check for Question Type Translations #}
-{% trans "Multi-Choice Question" as multi_choice_question %}
-{% trans "Likert Question" as likert_question %}
-{% trans "Matrix Question" as matrix_question %}
-{% trans "Rating Question" as rating_question %}
-{% trans "Ranking Question" as ranking_question %}
-{% trans "Text Question" as text_question %}
-
-{% for section in questions|group_by_sections:survey.shuffle_questions %}
-<div x-data="surveySection"
-        x-show="page === {{ forloop.counter0 }}" 
-        class="space-y-8" 
-        x-transition:enter="transition ease-out duration-300 delay-100" 
-        x-transition:enter-start="opacity-0 translate-y-4" 
-        x-transition:enter-end="opacity-100 translate-y-0"
-        @change="validate"
-        @input.debounce.200ms="validate">
-    
-    <!-- Section Header Display -->
-    {% if section.title != "Section 1" or not forloop.first %}
-        <div class="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden mb-6">
-            <div class="h-1.5 bg-primary"></div>
-            <div class="p-6">
-                <div class="flex items-start justify-between gap-4">
-                    <div>
-                        <h2 class="text-2xl md:text-3xl font-extrabold text-slate-800 tracking-tight">
-                            {{ section.title }}
-                        </h2>
-                        {% if section.description %}
-                        <p class="mt-2 text-slate-500">{{ section.description }}</p>
-                        {% endif %}
-                    </div>
-                    <div class="hidden md:flex items-center gap-2 text-slate-400">
-                        <span class="badge badge-primary badge-outline badge-lg gap-2 text-xs font-bold uppercase tracking-widest pl-3">
-                            {% trans "Section" %} {{ forloop.counter }} {% trans "of" %} {{ questions|group_by_sections:survey.shuffle_questions|length }}
-                        </span>
-                    </div>
-                </div>
-            </div>
-        </div>
+{% load survey_extras i18n %}
+{# The screens of a survey; used by the real page and by the preview. Field names come from the question id. #}
+{% for screen in pages %}
+<div x-show="page === {{ forloop.counter0 }}" data-screen class="screen{% if one_by_one %} is-single-question{% endif %}" {% if not forloop.first %}x-cloak{% endif %}>
+    {% if screen.title %}
+    <header class="screen-head">
+        {% if section_count > 1 %}<p>{% blocktrans with n=screen.section_number %}Section {{ n }} of {{ section_count }}{% endblocktrans %}</p>{% endif %}
+        <h2>{{ screen.title }}</h2>
+        {% if screen.description %}<div>{{ screen.description }}</div>{% endif %}
+    </header>
     {% endif %}
 
-    <!-- Questions in this Section -->
-    {% for wrapped_q in section.questions %}
-    {% with q=wrapped_q.question visual_index=wrapped_q.visual_index %}
-    <div class="card bg-white shadow-sm border border-slate-200/60 rounded-2xl transition-all duration-300 hover:shadow-md hover:border-slate-300">
-        <div class="card-body p-6 md:p-8">
-            <!-- Header: Question Text & Badges -->
-            <div class="flex flex-col gap-3 mb-6">
-                <div class="flex items-start justify-between gap-4">
-                    <h3 class="text-xl md:text-2xl font-bold text-slate-800 leading-snug">
-                        <span class="text-slate-300 font-normal mr-2 text-lg">{% trans "Q" %}{{ visual_index }}</span> 
-                        {{ q.label|default:_("Question") }} 
-                    </h3>
-                    {% if q.required %}
-                        <div class="tooltip tooltip-left" data-tip="{% trans "Required" %}">
-                            <span class="w-2 h-2 rounded-full bg-red-500 block mt-2 shadow-[0_0_8px_rgba(239,68,68,0.6)]"></span>
-                        </div>
-                    {% endif %}
-                </div>
-                
-                {% if q.helper_text %}
-                    <p class="text-slate-500 text-sm font-medium pl-1 flex items-center gap-2">
-                        <i class="fa-regular fa-circle-question text-slate-400"></i>
-                        {{ q.helper_text }}
-                    </p>
-                {% endif %}
-            </div>
+    {% for q in screen.questions %}
+    <fieldset class="answer-card" data-question="{{ q.type_key }}" {% if q.required %}data-required{% endif %}
+        {% if q.type_key == 'multi_choice' and q.allow_multiple %}data-multiple="1" data-min="{{ q.the_minimum_number_of_options_to_be_selected }}"{% endif %}
+        {% if q.type_key == 'rank' %}x-data="rankingQuestion([{% for option in q.options %}'{{ option|escapejs }}'{% if not forloop.last %}, {% endif %}{% endfor %}])" :data-left="available.length" :data-ranked="ranked.length"{% endif %}>
+        <legend>
+            <span class="answer-number">{{ q.visual_index }}</span>
+            <span>{{ q.label }}{% if q.required %} <span class="text-error" title="{% trans 'Required' %}" aria-label="{% trans 'Required' %}">*</span>{% endif %}</span>
+        </legend>
+        {% if q.helper_text %}<p class="answer-help">{{ q.helper_text }}</p>{% endif %}
 
-            <!-- 1. MULTI-CHOICE -->
-            {% if q.NAME == multi_choice_question %}
-            <div x-data="{
-                    checkedCount: 0,
-                    minRequired: {{ q.the_minimum_number_of_options_to_be_selected|default:1 }},
-                    dirty: false,
-                    updateCount() {
-                        this.checkedCount = $el.querySelectorAll('input[type=checkbox]:checked').length;
-                    }
-                }"
-                x-init="updateCount()">
-                
-                <div>
-                    <div class="flex flex-col gap-3"
-                        @change="dirty = true; updateCount()"
-                        {% if q.allow_multiple and q.required %} data-required-checkbox-group{% endif %}
-                        {% if q.allow_multiple %}data-min-required="{{ q.the_minimum_number_of_options_to_be_selected }}"{% endif %}>
-                        {% for option in q.options|shuffle_if:q.randomize_options %}
-                        <label class="group relative flex items-center p-4 rounded-xl border border-slate-200 bg-slate-50/50 cursor-pointer transition-all duration-200 
-                                    hover:border-primary hover:bg-white hover:shadow-md hover:shadow-primary/5
-                                    has-[:checked]:border-primary has-[:checked]:bg-primary/5 has-[:checked]:shadow-md">
-                            {% if q.allow_multiple %}
-                                <input type="checkbox" :name="checkedCount >= minRequired ? 'question_{{ q.position }}' : ''" value="{{ option }}" class="peer toggle checkbox-primary checkbox-sm border-slate-300 rounded-md">
-                            {% else %}
-                                <input type="radio" name="question_{{ q.position }}" value="{{ option }}" class="peer radio radio-primary radio-sm border-slate-300" {% if q.required %}required{% endif %}>
-                            {% endif %}
-                            <span class="ml-4 text-base font-medium text-slate-600 transition-colors group-hover:text-slate-900 peer-checked:text-primary-focus peer-checked:font-bold">
-                                {{ option }}
-                            </span>
-                        </label>
-                        {% endfor %}
-                    </div>
-                </div>
-            
-                <p class="checkbox-group-error text-sm text-info mt-2"
-                    x-show="checkedCount < minRequired && (checkedCount > 0 || ({{ q.required|yesno:'true,false' }} && dirty))"
-                    x-transition
-                    style="display: none;">
-                    <span class="flex items-center gap-2">
-                        <i class="fa-solid fa-circle-exclamation"></i>
-                        {% trans "Please select at least" %} {{ q.the_minimum_number_of_options_to_be_selected }} {% trans "option(s)." %}
-                    </span>
-                </p>
-            </div>
-
-            <!-- 2. LIKERT -->
-            {% elif q.NAME == likert_question %}
-                <div class="mt-4">
-                    <div class="flex flex-wrap sm:flex-nowrap justify-between items-center gap-4 py-4 px-2">
-                        {% for option in q.options %}
-                        <label class="flex flex-col items-center gap-3 w-full sm:w-auto cursor-pointer group">
-                            <input type="radio" name="question_{{ q.position }}" value="{{ option }}" class="peer radio radio-primary radio-lg border-2 border-slate-300 group-hover:scale-110 group-hover:border-primary transition-all" {% if q.required %}required{% endif %}>
-                            <span class="text-xs font-semibold text-slate-500 text-center uppercase tracking-wide group-hover:text-primary peer-checked:text-primary peer-checked:font-bold transition-colors">
-                                {{ option }}
-                            </span>
-                        </label>
-                        {% endfor %}
-                    </div>
-                </div>
-            
-            <!-- 3. TEXT -->
-            {% elif q.NAME == text_question %}
-                <div class="form-control mt-2 group-focus-within:text-primary">
-                    {% if q.is_long_answer %}
-                        <textarea name="question_{{ q.position }}" class="textarea textarea-bordered textarea-lg w-full min-h-[120px] focus:border-primary focus:ring-4 focus:ring-primary/10 transition-all placeholder:text-slate-300 text-slate-700 leading-relaxed bg-slate-50 focus:bg-white" 
-                            placeholder="Type your detailed answer here..."
-                        {% if q.min_length %}minlength="{{ q.min_length }}"{% endif %}
-                        {% if q.max_length %}maxlength="{{ q.max_length }}"{% endif %}
-                        {% if q.required %}required{% endif %}></textarea>
-                    {% else %}
-                        <input type="text" name="question_{{ q.position }}" class="input input-bordered input-lg w-full focus:border-primary focus:ring-4 focus:ring-primary/10 transition-all placeholder:text-slate-300 bg-slate-50 focus:bg-white" 
-                            placeholder="Type your short answer..."
-                        {% if q.min_length %}minlength="{{ q.min_length }}"{% endif %}
-                        {% if q.max_length %}maxlength="{{ q.max_length }}"{% endif %}
-                        {% if q.required %}required{% endif %} />
-                    {% endif %}
-                </div>
-
-            <!-- 4. MATRIX -->
-            {% elif q.NAME == matrix_question %}
-                <div class="overflow-x-auto -mx-4 sm:mx-0 rounded-xl border border-slate-200 bg-slate-50/30">
-                    <table class="table w-full">
-                        <thead class="bg-slate-50/80 border-b border-slate-200">
-                            <tr>
-                                <th class="min-w-[150px] bg-transparent"></th> 
-                                {% for col in q.columns %}
-                                    <th class="text-center min-w-[80px] text-xs font-bold text-slate-400 uppercase tracking-wide p-4">{{ col }}</th>
-                                {% endfor %}
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {% for row in q.rows %}
-                            <tr class="hover:bg-white transition-colors border-b border-slate-100 last:border-0 group">
-                                <td class="font-medium text-slate-600 p-4 sticky left-0 sm:static group-hover:text-primary transition-colors">{{ row }}</td>
-                                {% for col in q.columns %}
-                                    <td class="text-center p-4">
-                                        <label class="cursor-pointer inline-flex items-center justify-center p-2 rounded-full hover:bg-primary/10 transition-colors">
-                                            <input type="radio" name="{{ row }}_row{{ forloop.parentloop.counter }}" value="{{ col }}" class="radio radio-primary radio-sm" {% if q.required %}required{% endif %}>
-                                        </label>
-                                    </td>
-                                {% endfor %}
-                            </tr>
-                            {% endfor %}
-                        </tbody>
-                    </table>
-                </div>
-
-            <!-- 5. RATING -->
-            {% elif q.NAME == rating_question %}
-                    <div class="mt-4 px-1" x-data="{ rating: null, hover: null }">
-                    <div class="flex justify-between items-end mb-4 px-1">
-                        <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">{{ q.min_label|default:'Low' }}</span>
-                        <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">{{ q.max_label|default:'High' }}</span>
-                    </div>
-                    <div class="flex flex-wrap justify-center gap-2 sm:gap-4" @mouseleave="hover = null">
-                        {% for i in q.range_min|get_range:q.range_max %}
-                        <label class="cursor-pointer group relative flex-1 min-w-[40px] max-w-[60px]" @mouseenter="hover = {{ i }}">
-                            <input type="radio" name="question_{{ q.position }}" value="{{ i }}" x-model="rating" class="sr-only" {% if q.required %}required{% endif %}>
-                            <div class="aspect-square w-full rounded-xl border-2 flex items-center justify-center text-lg font-bold shadow-sm transition-all duration-200"
-                                    :class="{'bg-primary border-primary text-white shadow-lg shadow-primary/30 -translate-y-2 scale-110': {{ i }} <= (hover || rating), 'bg-white border-slate-200 text-slate-400 group-hover:border-primary/30': {{ i }} > (hover || rating)}">
-                                {{ i }}
-                            </div>
-                        </label>
-                        {% endfor %}
-                    </div>
-                </div>
-
-            <!-- 6. RANKING -->
-            {% elif q.NAME == ranking_question %}
-            <div class="mt-4" 
-                 x-data="rankingQuestion([
-                    {% for option in q.options %}
-                        '{{ option|escapejs }}'{% if not forloop.last %},{% endif %}
-                    {% endfor %}
-                 ])">
-                
-                <!-- Hidden inputs for submission (only ranked items, and ONLY if all items are ranked) -->
-                <template x-if="available.length === 0">
-                    <div>
-                        <template x-for="option in ranked" :key="option">
-                            <input type="hidden" name="question_{{ q.position }}" :value="option">
-                        </template>
-                    </div>
-                </template>
-
-                <!-- Validation Input: Required if question is required and not all items ranked -->
-                {% if q.required %}
-                <input type="checkbox" class="sr-only" required 
-                       :checked="available.length === 0"
-                       @click.prevent> <!-- Prevent manual checking -->
-                {% endif %}
-
-                <div class="space-y-6">
-                    <!-- Ranked List (Destination) -->
-                    <div class="space-y-2">
-                         <h4 class="text-xs font-bold text-primary uppercase tracking-wider mb-2 flex items-center gap-2">
-                            <i class="fa-solid fa-list-ol"></i> {% trans "Your Ranking" %}
-                            <span class="text-xs font-normal text-slate-400 normal-case ml-auto" x-show="ranked.length > 0">
-                                <span x-text="ranked.length"></span> {% trans "item(s) ranked" %}
-                            </span>
-                         </h4>
-                         
-                         <div class="min-h-[60px] bg-slate-50 border-2 border-dashed border-primary/20 rounded-xl p-2 transition-all"
-                              :class="{'border-primary/50 bg-primary/5': ranked.length > 0, 'flex items-center justify-center': ranked.length === 0}"
-                              x-auto-animate>
-                            
-                            <div x-show="ranked.length === 0">
-                                <div class="text-slate-400 text-sm text-center italic">
-                                    {% trans "Tap options below to add them here in order" %}
-                                </div>
-                            </div>
-
-                            <template x-for="(option, index) in ranked" :key="option">
-                                <div class="flex items-center gap-3 p-3 bg-white border border-slate-200 rounded-lg shadow-sm group mb-2 last:mb-0">
-                                    <div class="flex-none w-6 h-6 rounded-full bg-primary text-white text-xs font-bold flex items-center justify-center shadow-sm" x-text="index + 1"></div>
-                                    <div class="flex-grow font-medium text-slate-700 leading-tight" x-text="option"></div>
-                                    
-                                    <!-- Controls -->
-                                    <div class="flex items-center gap-2 pl-2 border-l border-slate-100">
-                                        <div class="flex flex-col gap-0.5">
-                                            <button type="button" @click="move(index, -1)" :disabled="index === 0" 
-                                                class="w-6 h-6 flex items-center justify-center rounded hover:bg-slate-100 text-slate-400 hover:text-primary disabled:opacity-20 transition-colors" title="Move Up">
-                                                <i class="fa-solid fa-chevron-up text-[10px]"></i>
-                                            </button>
-                                            <button type="button" @click="move(index, 1)" :disabled="index === ranked.length - 1" 
-                                                class="w-6 h-6 flex items-center justify-center rounded hover:bg-slate-100 text-slate-400 hover:text-primary disabled:opacity-20 transition-colors" title="Move Down">
-                                                <i class="fa-solid fa-chevron-down text-[10px]"></i>
-                                            </button>
-                                        </div>
-                                        <button type="button" @click="unselect(index)" 
-                                            class="w-8 h-8 flex items-center justify-center rounded-lg text-slate-300 hover:text-red-500 hover:bg-red-50 transition-all" title="Remove from ranking">
-                                            <i class="fa-solid fa-trash-can sm:text-base"></i>
-                                        </button>
-                                    </div>
-                                </div>
-                            </template>
-                         </div>
-                    </div>
-
-                    <!-- Available List (Source) -->
-                    <div class="space-y-2" x-show="available.length > 0" x-transition>
-                         <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">{% trans "Available Options" %}</h4>
-                         <div class="flex flex-wrap gap-2" x-auto-animate>
-                            <template x-for="(option, index) in available" :key="option">
-                                <button type="button" @click="select(index)" 
-                                        class="text-left px-4 py-3 bg-white border border-slate-200 rounded-lg shadow-sm hover:border-primary hover:shadow-md hover:-translate-y-0.5 transition-all text-sm font-medium text-slate-600 group flex items-center gap-2">
-                                    <i class="fa-solid fa-plus text-primary/50 group-hover:text-primary transition-colors"></i>
-                                    <span x-text="option"></span>
-                                </button>
-                            </template>
-                         </div>
-                    </div>
-                    
-                    <!-- Error Message for Incomplete Ranking -->
-                    {% if q.required %}
-                    <p class="text-xs text-red-500 font-medium hidden mt-2" 
-                       :class="{'!flex items-center gap-2': available.length > 0 && ranked.length > 0}">
-                        <i class="fa-solid fa-circle-exclamation"></i>
-                        {% trans "Please rank all remaining options." %}
-                    </p>
-                    {% endif %}
-                </div>
-            </div>
+        {% if q.type_key == 'multi_choice' %}
+            {% if q.allow_multiple and q.the_minimum_number_of_options_to_be_selected > 1 %}
+            <p class="answer-help">{% blocktrans with n=q.the_minimum_number_of_options_to_be_selected %}Choose at least {{ n }}.{% endblocktrans %}</p>
             {% endif %}
-        </div>
-    </div>
-    {% endwith %}
+            <div class="choices">
+                {% for option in q.display_options %}
+                <label class="choice">
+                    <input type="{% if q.allow_multiple %}checkbox{% else %}radio{% endif %}" name="{{ q.field_name }}" value="{{ option }}" data-choice
+                           class="{% if q.allow_multiple %}checkbox checkbox-primary checkbox-sm{% else %}radio radio-primary radio-sm{% endif %}">
+                    <span>{{ option }}</span>
+                    {% if one_by_one and forloop.counter < 10 %}<kbd>{{ forloop.counter }}</kbd>{% endif %}
+                </label>
+                {% endfor %}
+            </div>
+
+        {% elif q.type_key == 'likert' %}
+            <div class="likert">
+                {% for option in q.options %}
+                <label class="choice">
+                    <input type="radio" name="{{ q.field_name }}" value="{{ option }}" data-choice class="radio radio-primary radio-sm">
+                    <span>{{ option }}</span>
+                </label>
+                {% endfor %}
+            </div>
+
+        {% elif q.type_key == 'rating' %}
+            <div class="rating-scale">
+                {% for i in q.range_min|get_range:q.range_max %}
+                <label><input type="radio" name="{{ q.field_name }}" value="{{ i }}" data-choice class="sr-only"><span>{{ i }}</span></label>
+                {% endfor %}
+            </div>
+            {% if q.min_label or q.max_label %}<div class="rating-labels"><span>{{ q.min_label|default:'' }}</span><span>{{ q.max_label|default:'' }}</span></div>{% endif %}
+
+        {% elif q.type_key == 'matrix' %}
+            {% with name=q.field_name columns=q.columns %}
+            <div class="matrix" style="--columns: {{ columns|length }}">
+                <div class="matrix-head" aria-hidden="true"><span></span>{% for column in columns %}<span>{{ column }}</span>{% endfor %}</div>
+                {% for row in q.rows %}
+                <div class="matrix-row" data-matrix-row role="radiogroup" aria-label="{{ row }}">
+                    <b>{{ row }}</b>
+                    {% with row_number=forloop.counter %}{% for column in columns %}
+                    <label><input type="radio" name="{{ name }}_row{{ row_number }}" value="{{ column }}" class="radio radio-primary radio-sm"><span>{{ column }}</span></label>
+                    {% endfor %}{% endwith %}
+                </div>
+                {% endfor %}
+            </div>
+            {% endwith %}
+
+        {% elif q.type_key == 'text' %}
+            {% if q.is_long_answer %}
+            <textarea name="{{ q.field_name }}" rows="5" class="textarea w-full text-base" aria-label="{{ q.label }}"
+                placeholder="{% trans 'Type your answer here...' %}" maxlength="{{ q.max_length|default:10000 }}" data-min="{{ q.min_length|default:0 }}"></textarea>
+            {% else %}
+            <input type="text" name="{{ q.field_name }}" class="input input-lg w-full text-base" aria-label="{{ q.label }}"
+                placeholder="{% trans 'Type your answer here...' %}" maxlength="{{ q.max_length|default:10000 }}" data-min="{{ q.min_length|default:0 }}">
+            {% endif %}
+            {% if q.min_length %}<p class="answer-help mt-2">{% blocktrans with n=q.min_length %}At least {{ n }} characters.{% endblocktrans %}</p>{% endif %}
+
+        {% elif q.type_key == 'rank' %}
+            {# Sent only once every option is ranked. #}
+            <template x-if="available.length === 0"><div hidden><template x-for="option in ranked" :key="option"><input type="hidden" name="{{ q.field_name }}" :value="option"></template></div></template>
+            <ol class="ranked" x-show="ranked.length">
+                <template x-for="(option, index) in ranked" :key="option">
+                    <li><b x-text="index + 1"></b><span x-text="option"></span>
+                        <button type="button" @click="move(index, -1)" :disabled="index === 0" aria-label="{% trans 'Move Up' %}"><i class="fa-solid fa-chevron-up"></i></button>
+                        <button type="button" @click="move(index, 1)" :disabled="index === ranked.length - 1" aria-label="{% trans 'Move Down' %}"><i class="fa-solid fa-chevron-down"></i></button>
+                        <button type="button" @click="unselect(index)" aria-label="{% trans 'Remove from ranking' %}"><i class="fa-solid fa-xmark"></i></button>
+                    </li>
+                </template>
+            </ol>
+            <p class="answer-help" x-show="available.length">{% trans "Tap the options in your order of preference, best first." %}</p>
+            <div class="flex flex-wrap gap-2">
+                <template x-for="(option, index) in available" :key="option">
+                    <button type="button" class="btn btn-soft h-auto min-h-11 py-2" data-choice @click="select(index)"><i class="fa-solid fa-plus text-xs"></i><span x-text="option"></span></button>
+                </template>
+            </div>
+        {% endif %}
+        <p class="answer-missing"><i class="fa-solid fa-circle-exclamation"></i> {% trans "Please complete this answer." %}</p>
+    </fieldset>
     {% endfor %}
 
-    <!-- Navigation Buttons -->
-    <div class="flex flex-col gap-4 pt-8 pb-12">
-        <!-- Global Error Message -->
-        <div x-show="!isValid" 
-             x-transition:enter="transition ease-out duration-300"
-             x-transition:enter-start="opacity-0 -translate-y-2"
-             x-transition:enter-end="opacity-100 translate-y-0"
-             class="bg-red-50 border border-red-200 rounded-lg p-3 flex items-start gap-3 w-full animate-pulse">
-            <i class="fa-solid fa-circle-exclamation text-red-500 mt-0.5"></i>
-            <div>
-                <h4 class="text-sm font-semibold text-red-700">{% trans "Incomplete Section" %}</h4>
-                <p class="text-xs text-red-600 mt-1">{% trans "Please answer all required questions marked with a red dot" %} <span class="w-1.5 h-1.5 rounded-full bg-red-500 inline-block align-middle mx-0.5"></span> {% trans "to proceed." %}</p>
-            </div>
-        </div>
-
-        <div class="flex justify-between items-center w-full">
-            <button type="button" class="btn btn-ghost hover:bg-slate-200 gap-2 text-slate-500" 
-                    x-show="page > 0" 
-                    @click="window.scrollTo({top: 0, behavior: 'smooth'}); page--">
-                <i class="fa-solid fa-arrow-left rtl:rotate-180"></i> {% trans "Previous" %}
-            </button>
-            
-            <button type="button" class="btn btn-primary btn-lg px-8 rounded-xl shadow-lg shadow-primary/25 hover:shadow-primary/40 gap-3 disabled:bg-slate-200 disabled:text-slate-400 disabled:shadow-none disabled:border-slate-200" 
-                    x-show="page < total - 1" 
-                    :disabled="!isValid"
-                    @click="window.scrollTo({top: 0, behavior: 'smooth'}); page++">
-                {% trans "Next Section" %} <i class="fa-solid fa-arrow-right rtl:rotate-180"></i>
-            </button>
-
-            <!-- Submit Button -->
-            <button type="submit" class="btn btn-primary btn-lg px-10 rounded-xl shadow-xl shadow-primary/30 hover:shadow-primary/50 hover:-translate-y-1 transition-all gap-3 bg-gradient-to-r from-primary to-primary-focus border-0 disabled:from-slate-300 disabled:to-slate-300 disabled:shadow-none disabled:text-slate-500" 
-                x-show="page === total - 1"
-                :disabled="!isValid">
-                {% trans "Submit Survey" %} <i class="fa-solid fa-paper-plane"></i>
-            </button>
-        </div>
-    </div>
-
+    <nav class="screen-nav">
+        <button type="button" class="btn btn-ghost" x-show="page > 0" @click="go(-1)"><i class="fa-solid fa-arrow-left rtl:rotate-180"></i> {% trans "Previous" %}</button>
+        {% if forloop.last %}
+        <button type="submit" class="btn btn-primary btn-lg ms-auto">{% trans "Submit Survey" %} <i class="fa-solid fa-paper-plane rtl:-scale-x-100"></i></button>
+        {% else %}
+        <button type="button" class="btn btn-primary btn-lg ms-auto" @click="go(1)">{% trans "Next" %} <i class="fa-solid fa-arrow-right rtl:rotate-180"></i></button>
+        {% endif %}
+        {% if one_by_one %}<span class="key-hint">{% trans "or press Enter" %}</span>{% endif %}
+    </nav>
 </div>
+{% empty %}
+<p class="text-center py-16 text-base-content/60">{% trans "This survey has no questions yet." %}</p>
 {% endfor %}

@@ -12,10 +12,10 @@
         {% elif data.type == "MatrixQuestion" %}
             {% include "partials/SurveyAnalytics/matrix_question_analytics.html" with data=data survey=survey total_responses=total_responses %}
         {% else %}
-            <div class="card bg-white shadow-lg border border-gray-200">
+            <div class="card bg-base-100 shadow-lg border border-base-300">
                 <div class="card-body">
                     <h3 class="text-xl font-semibold mb-4"><div class="badge badge-primary font-bold p-3">{{ data.question.NAME }}</div> {{ data.question.label }}</h3>
-                    <p class="text-gray-500">{% trans "Analystics not available for this question type" %} ({{ data.question.NAME }}).</p>
+                    <p class="text-base-content/65">{% trans "Analystics not available for this question type" %} ({{ data.question.NAME }}).</p>
                 </div>
             </div>
         {% endif %}

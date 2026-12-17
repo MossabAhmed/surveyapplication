@@ -10,6 +10,7 @@ from dataclasses import dataclass
 
 from django.conf import settings
 from django.utils import translation
+from django.utils.translation import gettext_lazy as _
 
 from . import forms, models
 
@@ -18,6 +19,12 @@ from . import forms, models
 class QuestionTypeSpec:
     model: type
     form: type
+    icon: str          # Font Awesome class shown in the editor
+    description: str   # One line shown in the "add question" dialog
+
+    @property
+    def name(self):
+        return self.model.NAME
 
     @property
     def type_key(self):
@@ -27,19 +34,25 @@ class QuestionTypeSpec:
     def english_name(self):
         return self.model.ENGLISH_NAME
 
-    @property
-    def partial_template(self):
-        return f"partials/Create_survey/Questions/{self.english_name.replace(' ', '_')}.html"
+
+EDITOR_CARD_TEMPLATE = "partials/builder/question_card.html"
 
 
 QUESTION_TYPES = [
-    QuestionTypeSpec(models.MultiChoiceQuestion, forms.MultiChoiceQuestionForm),
-    QuestionTypeSpec(models.LikertQuestion, forms.LikertQuestionForm),
-    QuestionTypeSpec(models.MatrixQuestion, forms.MatrixQuestionForm),
-    QuestionTypeSpec(models.RatingQuestion, forms.RatingQuestionForm),
-    QuestionTypeSpec(models.RankQuestion, forms.RankQuestionForm),
-    QuestionTypeSpec(models.TextQuestion, forms.TextQuestionForm),
-    QuestionTypeSpec(models.SectionHeader, forms.SectionHeaderForm),
+    QuestionTypeSpec(models.MultiChoiceQuestion, forms.MultiChoiceQuestionForm,
+                     "fa-list-check", _("Select one or more options from a predefined list.")),
+    QuestionTypeSpec(models.LikertQuestion, forms.LikertQuestionForm,
+                     "fa-face-smile", _("Measure agreement or feelings on a detailed scale.")),
+    QuestionTypeSpec(models.MatrixQuestion, forms.MatrixQuestionForm,
+                     "fa-table-cells", _("Evaluate multiple items using the same set of column choices.")),
+    QuestionTypeSpec(models.RatingQuestion, forms.RatingQuestionForm,
+                     "fa-star", _("Rate items using stars, numbers, or other icons.")),
+    QuestionTypeSpec(models.RankQuestion, forms.RankQuestionForm,
+                     "fa-arrow-down-wide-short", _("Rank items in order of preference.")),
+    QuestionTypeSpec(models.TextQuestion, forms.TextQuestionForm,
+                     "fa-pen", _("Allow respondents to enter open-ended text answers.")),
+    QuestionTypeSpec(models.SectionHeader, forms.SectionHeaderForm,
+                     "fa-heading", _("Add a header to organize your survey logic or sections.")),
 ]
 
 

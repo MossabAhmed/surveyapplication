@@ -4,14 +4,14 @@ any 'recently_viewed': recently_viewed, # list of recently viewed items }
 {%endcomment %}
 <div class="w-full">
   <!-- Start coding here -->
-  <div class="bg-white shadow-sm hover:shadow-md transition-shadow duration-300 border border-slate-200 relative sm:rounded-xl overflow-hidden w-full">
+  <div class="bg-base-100 shadow-sm hover:shadow-md transition-shadow duration-300 border border-base-300 relative sm:rounded-xl overflow-hidden w-full">
     <!-- header bar -->
     {% url 'Dashboard' as dashboard_url %}
     {% include "partials/table_filters.html" with filter_url=dashboard_url filter_target=".survey-table-body" filter_form_id="dashboard-filter-form" show_dashboard_actions=True %}
     <!-- Table Content-->
     <div class="overflow-x-auto min-h-[400px] pb-60">
-      <table class="w-full text-sm text-left text-gray-500">
-        <thead class="text-xs text-gray-700 uppercase bg-gray-100 pb-7">
+      <table class="w-full text-sm text-left text-base-content/65">
+        <thead class="text-xs text-base-content uppercase bg-base-200 pb-7">
           <tr>
             <th scope="col" class="px-8 py-3 w-[18%] text-center">{% trans "Title" %}</th>
             <th scope="col" class="px-8 py-3 w-[32%] text-center">{% trans "Description" %}</th>
@@ -29,16 +29,13 @@ any 'recently_viewed': recently_viewed, # list of recently viewed items }
             {%include "partials/Dashboard/tableRow.html" with survey=survey %} 
           {% empty %}
             <tr>
-                <td colspan="6" class="px-6 py-10 text-center text-gray-500 bg-white">
+                <td colspan="6" class="px-6 py-10 text-center text-base-content/65 bg-base-100">
                     <div class="flex flex-col items-center justify-center">
-                        <svg class="h-12 w-12 text-gray-300 mb-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <svg class="h-12 w-12 text-base-content/45 mb-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                         </svg>
-                        <h3 class="text-lg font-medium text-gray-900">{% trans "No surveys yet" %}</h3>
-                        <p class="mt-1 text-sm text-gray-500">{% trans "Get started by creating your first survey." %}</p>
-                        <a href="{% url 'CreateSurvey' %}" class="btn btn-primary btn-sm mt-4 gap-2">
-                            <i class="fa-solid fa-plus"></i> {% trans "Create New Survey" %}
-                        </a>
+                        <h3 class="text-lg font-medium text-base-content">{% trans "No surveys match" %}</h3>
+                        <p class="mt-1 text-sm text-base-content/65">{% trans "Change the search or the filters." %}</p>
                     </div>
                 </td>
             </tr>
@@ -57,5 +54,4 @@ any 'recently_viewed': recently_viewed, # list of recently viewed items }
       {% endif %}
     </nav>
   </div>
-  <div id="koko" class="w-full h-fit"></div>
 </div>

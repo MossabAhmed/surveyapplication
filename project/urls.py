@@ -15,6 +15,6 @@ urlpatterns = [
 ]
 
 # The debug toolbar is a development-only tool.
-if settings.DEBUG:
+if settings.DEBUG_TOOLBAR:
     from debug_toolbar.toolbar import debug_toolbar_urls
     urlpatterns += debug_toolbar_urls()
