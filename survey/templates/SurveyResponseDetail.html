@@ -2,14 +2,14 @@
 {% load i18n %}{% block title %}{% trans "Responses" %} · {{ survey.title }}{% endblock %}
 {% block content %}
 {% load i18n %}
-<div class="container mx-auto sm:px-6 py-8">
-  <div class="space-y-12 w-full animate-fade-in-up">
+<div class="container mx-auto px-4 sm:px-6 py-8">
+  <div class="space-y-12 w-full">
   <!-- Header Section -->
   <div>
     <!-- Breadcrumb / Back Navigation -->
     <nav class="flex mb-6" aria-label="Breadcrumb">
       <a href="{% url 'Responses' %}" 
-         class="group inline-flex items-center px-6 py-3 text-base font-semibold text-base-content bg-base-100 border border-base-300 rounded-full hover:bg-primary/10 hover:text-primary hover:border-primary/10 transition-all duration-300 shadow-sm hover:shadow-md">
+         class="group inline-flex items-center px-6 py-3 text-base font-semibold text-base-content bg-base-100 border border-base-300 rounded-full hover:bg-primary/10 hover:text-primary-ink hover:border-primary/10 transition-all duration-300 shadow-sm hover:shadow-md">
         <svg class="w-5 h-5 rtl:-scale-x-100 mr-2.5 transition-transform duration-300 ltr:group-hover:-translate-x-1 rtl:group-hover:translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16l-4-4m0 0l4-4m-4 4h18"></path>
         </svg>&nbsp;
@@ -18,8 +18,8 @@
     </nav>
 
     <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-6">
-      <div class="space-y-4 max-w-4xl">
-        <h1 class="text-4xl md:text-5xl font-black text-base-content tracking-tight leading-tight">
+      <div class="space-y-4 max-w-4xl min-w-0">
+        <h1 class="text-3xl md:text-4xl font-black break-words text-base-content tracking-tight leading-tight">
           {{ survey.title }}
         </h1>
         {% if survey.description %}
@@ -29,17 +29,17 @@
         {% endif %}
       </div>
 
-      <div class="flex items-center gap-3 shrink-0">
+      <div class="flex flex-wrap items-center gap-3 lg:shrink-0">
         <!-- View Data Grid Button -->
-        <a href="{% url 'SurveyDataGrid' survey.uuid %}" class="btn bg-base-100 border-base-300 text-base-content hover:bg-base-200 hover:border-primary/10 hover:text-primary gap-4 normal-case text-base px-6 h-12 rounded-xl shadow-sm hover:shadow-lg hover:shadow-primary/10 hover:-translate-y-0.5 transition-all duration-300">
+        <a href="{% url 'SurveyDataGrid' survey.uuid %}" class="btn bg-base-100 border-base-300 text-base-content hover:bg-base-200 hover:border-primary/10 hover:text-primary-ink gap-4 normal-case text-base px-6 h-12 rounded-xl shadow-sm hover:shadow-lg hover:shadow-primary/10 transition-all duration-300">
             <i class="fa-solid fa-table"></i>
               <div>
               <p class="font-semibold">{% trans "View Data Grid" %}</p>
-              <p class="text-xs text-base-content/65 group-hover:text-primary">{% trans "Preview & Export" %}</p>
+              <p class="text-xs text-base-content/65 group-hover:text-primary-ink">{% trans "Preview & Export" %}</p>
             </div>
         </a>
 
-         <a href="{% url 'SurveyAnalytics' survey.uuid %}" class="btn btn-primary gap-2 normal-case text-base px-6 h-12 rounded-xl shadow-lg shadow-primary/30 hover:shadow-primary/50 hover:-translate-y-0.5 transition-all duration-300">
+         <a href="{% url 'SurveyAnalytics' survey.uuid %}" class="btn btn-primary gap-2 normal-case text-base px-6 h-12 rounded-xl shadow-lg shadow-primary/30 hover:shadow-primary/50 transition-all duration-300">
           <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
           </svg>
@@ -68,7 +68,7 @@
         </p>
       </div>
       <div
-        class="w-16 h-16 rounded-2xl bg-primary/10 flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-white transition-all duration-300 shadow-sm transform group-hover:scale-110"
+        class="w-16 h-16 rounded-2xl bg-primary/10 flex items-center justify-center text-primary-ink group-hover:bg-primary group-hover:text-primary-content transition-all duration-300 shadow-sm transform"
       >
         <svg class="w-8 h-8" fill="currentColor" viewBox="0 0 20 20">
           <path d="M9 2a1 1 0 000 2h2a1 1 0 100-2H9z" />
@@ -96,7 +96,7 @@
         </p>
       </div>
       <div
-        class="w-16 h-16 rounded-2xl bg-success/15 flex items-center justify-center text-success group-hover:bg-success group-hover:text-white transition-all duration-300 shadow-sm transform group-hover:scale-110"
+        class="w-16 h-16 rounded-2xl bg-success/15 flex items-center justify-center text-success group-hover:bg-success group-hover:text-primary-content transition-all duration-300 shadow-sm transform"
       >
         <svg class="w-8 h-8" fill="currentColor" viewBox="0 0 20 20">
           <path
@@ -127,7 +127,7 @@
         </div>
       </div>
       <div
-        class="w-16 h-16 rounded-2xl bg-warning/15 flex items-center justify-center text-warning group-hover:bg-warning group-hover:text-white transition-all duration-300 shadow-sm transform group-hover:scale-110"
+        class="w-16 h-16 rounded-2xl bg-warning/15 flex items-center justify-center text-warning group-hover:bg-warning group-hover:text-primary-content transition-all duration-300 shadow-sm transform"
       >
         <svg class="w-8 h-8" fill="currentColor" viewBox="0 0 20 20">
           <path

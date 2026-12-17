@@ -1,141 +1,20 @@
-{% extends "base.html" %}
+{% extends "account/shell.html" %}
 {% load i18n %}
-{% block title %}{% trans "Login" %}{% endblock %}
-{% load account socialaccount %}
-
-{% if not is_respondent %}
-  {% block navbar %}
-  <div class="navbar bg-base-100 backdrop-blur-md border-b border-base-300 sticky top-0 z-50 justify-center h-16" x-data="{ scrolled: false }" @scroll.window="scrolled = (window.pageYOffset > 20)">
-   <div class="flex items-center gap-2 transition-all duration-300" :class="{ 'scale-90': scrolled }">
-       <!-- Clean Logo / Brand -->
-       <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-primary to-primary flex items-center justify-center text-white font-bold shadow-lg shadow-primary/30">
-           <i class="fa-solid fa-square-check"></i>
-       </div>
-       <span class="text-xl font-bold text-base-content tracking-tight">{{ SITE_NAME }}</span>
-    </div>
-  </div>  
-  {% endblock navbar %}
-{% endif %}
-
-{% block content %}
-{% get_providers as socialaccount_providers %}
-<div class="min-h-screen bg-base-200 flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
-  <div class="card w-full max-w-md bg-base-100 shadow-xl">
-    <div class="card-body p-8">
-      <div class="text-center mb-6">
-        <h2 class="text-3xl font-bold text-base-content">
-            {% if is_respondent %}
-              {% trans "Welcome Back" %}
-            {% else %}
-              <span class="text-primary">Surveyor</span> Login
-            {% endif %}
-        </h2>
-        <p class="mt-2 text-sm text-base-content/70">
-            {% if is_respondent %}
-              {% trans "Login to continue to the survey" %}
-            {% else %}
-              {% trans "Manage your surveys and responses" %}
-            {% endif %}
-        </p>
-      </div>
-      
-      <!-- The Action URL must be account_login -->
-      <form class="space-y-4" method="POST" action="{{ request.path }}">
-        {% csrf_token %}
-        
-        {% if redirect_field_value %}
-        <input type="hidden" name="{{ redirect_field_name }}" value="{{ redirect_field_value }}" />
-        {% endif %}
-        
-        <!-- Errors -->
-        {% if form.errors %}
-        <div class="alert alert-error shadow-lg text-sm">
-            <svg xmlns="http://www.w3.org/2000/svg" class="stroke-current shrink-0 h-6 w-6" fill="none" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
-            <span>{{ form.non_field_errors|default:"Please verify your credentials." }}</span>
-        </div>
-        {% endif %}
-
-        <!-- Username / Email Field -->
-        <div class="form-control w-full">
-          <label class="label"><span class="label-text font-medium">{% trans "Login" %}</span></label>
-          <input type="text" name="login" placeholder="{% trans 'Username or Email' %}" 
-                 class="input input-bordered w-full focus:input-primary transition-all" required autofocus />
-        </div>
-
-        <!-- Password Field -->
-        <div class="form-control w-full" x-data="{ showPassword: false }">
-            <label class="label">
-                <span class="label-text font-medium">{% trans "Password" %}</span>
-            </label>
-            
-            <div class="relative w-full">
-                <input :type="showPassword ? 'text' : 'password'" 
-                      name="password" 
-                      placeholder="{% trans 'Password' %}" 
-                      class="input input-bordered w-full ps-10 focus:input-primary transition-all" 
-                      required />
-                
-                <button type="button" 
-                        @click="showPassword = !showPassword"
-                        class="absolute inset-y-0 start-0 ps-3 flex items-center text-base-content/65 hover:text-primary transition-colors focus:outline-none">
-                    
-                    <svg x-show="!showPassword" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" />
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                    </svg>
-
-                    <svg x-show="showPassword" x-cloak xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M3.98 8.223A10.477 10.477 0 001.934 12C3.226 16.338 7.244 19.5 12 19.5c.993 0 1.953-.138 2.863-.395M6.228 6.228L3 3m3.228 3.228l3.65 3.65m7.894 7.894L21 21m-3.228-3.228l-3.65-3.65m0 0a3 3 0 10-4.243-4.243m4.242 4.242L9.88 9.88" />
-                    </svg>
-                </button>
-            </div>
-
-            <label class="label">
-                <a href="{% url 'account_reset_password' %}" class="label-text-alt link link-hover text-primary">{% trans "Forgot password?" %}</a>
-            </label>
-        </div>
-
-        <!-- Button -->
-        <div class="mt-6">
-          <button type="submit" class="btn btn-primary w-full shadow-lg">{% trans "Sign In" %}</button>
-        </div>
-      </form>
-
-      {% for provider in socialaccount_providers %}
-      {% if provider.id == "google" %}
-      <div class="divider text-base-content/50 text-sm">{% trans "OR" %}</div>
-
-      <div class="mb-4 text-center">
-      <a href="{% provider_login_url "google" process="login" next=redirect_field_value %}"
-        class="btn btn-outline btn-block flex items-center gap-2 hover:bg-base-200 hover:border-base-300 transition-colors">
-
-        <!-- Google SVG icon -->
-        <span class="w-5 h-5 flex items-center justify-center">
-          <svg viewBox="0 0 48 48" class="w-5 h-5">
-            <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.61l6.85-6.85C35.9 2.38 30.47 0 24 0 14.6 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
-            <path fill="#4285F4" d="M46.1 24.5c0-1.63-.15-3.2-.43-4.73H24v9.01h12.43c-.54 2.9-2.16 5.36-4.6 7.04l7.1 5.51c4.16-3.84 6.17-9.5 6.17-16.83z"/>
-            <path fill="#FBBC05" d="M10.54 28.41c-.48-1.43-.76-2.96-.76-4.41s.27-2.98.76-4.41l-7.98-6.19C.92 16.46 0 20.12 0 24s.92 7.54 2.56 10.59l7.98-6.18z"/>
-            <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.9-5.81l-7.1-5.51c-1.97 1.32-4.49 2.1-8.8 2.1-6.26 0-11.57-4.22-13.46-9.91l-7.98 6.18C6.51 42.62 14.6 48 24 48z"/>
-          </svg>
-        </span>
-
-        <!-- Text -->
-        <span class="normal-case">{% trans "Continue with Google" %}</span>
-      </a>
-      </div>
-      {% endif %}
-      {% endfor %}
-
-      <div class="mt-6 text-center text-sm">
-        {% if is_respondent %}
-            <span class="text-base-content/70">{% trans "Don't have an account?" %}</span>
-            <a href="{% url 'respondent_signup' %}{% if redirect_field_value %}?{{ redirect_field_name }}={{ redirect_field_value }}{% endif %}" class="link link-primary font-semibold ml-1">{% trans "Sign Up" %}</a>
-        {% else %}
-            <div class="divider"></div>
-            <a href="{% url 'account_signup' %}" class="btn btn-outline btn-sm w-full">{% trans "Create New Surveyor Account" %}</a>
-        {% endif %}
-      </div>
-    </div>
-  </div>
-</div>
+{% block title %}{% trans "Login" %} · {{ SITE_NAME }}{% endblock %}
+{% block form %}
+<h1>{% trans "Welcome Back" %}</h1>
+<p class="text-base-content/70 mb-8">{% if is_respondent %}{% trans "Login to continue to the survey" %}{% else %}{% trans "Manage your surveys and responses" %}{% endif %}</p>
+<form method="post" action="{{ request.path }}">
+    {% csrf_token %}
+    {% if redirect_field_value %}<input type="hidden" name="{{ redirect_field_name }}" value="{{ redirect_field_value }}">{% endif %}
+    {% for error in form.non_field_errors %}<p class="field-error mb-4 p-3 rounded-field bg-error/10" role="alert">{{ error }}</p>{% endfor %}
+    {% trans "Username or Email" as login_label %}
+    {% include "partials/form_field.html" with field=form.login label=login_label autofocus=True %}
+    {% include "partials/form_field.html" with field=form.password hide_help=True %}
+    <p class="-mt-1 mb-6 text-sm"><a href="{% url 'account_reset_password' %}" class="text-primary-ink font-medium hover:underline">{% trans "Forgot password?" %}</a></p>
+    <button type="submit" class="btn btn-primary btn-block btn-lg">{% trans "Sign In" %}</button>
+</form>
+{% include "partials/google_button.html" %}
+<p class="mt-8 text-center">{% trans "Don't have an account?" %}
+    <a class="text-primary-ink font-semibold hover:underline" href="{% if is_respondent %}{% url 'respondent_signup' %}{% else %}{% url 'account_signup' %}{% endif %}{% if redirect_field_value %}?{{ redirect_field_name }}={{ redirect_field_value|urlencode }}{% endif %}">{% trans "Sign Up" %}</a></p>
 {% endblock %}

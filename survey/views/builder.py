@@ -3,6 +3,7 @@ import secrets
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.contrib.messages import constants
 from django.db import transaction
 from django.forms import BooleanField, HiddenInput
 from django.http import HttpResponse, JsonResponse
@@ -35,6 +36,34 @@ def _position_of(form):
         return int(form['position'].value() or 0)
     except (TypeError, ValueError):
         return 0
+
+
+def _form_errors(form):
+    return [str(error) for errors in form.errors.values() for error in errors]
+
+
+def _survey_errors(form):
+    return {name: [str(error) for error in errors] for name, errors in form.errors.items()}
+
+
+def _editor_urls(survey):
+    return {
+        'edit_url': reverse('EditSurvey', args=[survey.uuid]),
+        'autosave_url': reverse('autosave_survey', args=[survey.uuid]) if survey.state == 'draft' else '',
+        'preview_url': reverse('SurveyPreview', args=[survey.uuid]),
+    }
+
+
+def _remember_ids(request, survey, ids):
+    """Remember what was created, in case the browser never receives the answer."""
+    keys = request.session.get(SESSION_KEYS, {})
+    created = {request.POST.get(f'questions-{index}-client_key'): pk for index, pk in ids.items()}
+    created[request.POST.get('draft_key')] = str(survey.uuid)
+    for key, value in created.items():
+        if key:
+            keys.pop(key, None)
+            keys[key] = value
+    request.session[SESSION_KEYS] = dict(list(keys.items())[-MAX_SESSION_KEYS:])
 
 
 def _render_editor(request, survey, form, formset, status=200):
@@ -81,17 +110,28 @@ def _handle_save(request, survey=None):
     Only "publish" changes the state of a survey. In particular, saving a
     published survey keeps it online, so its content must stay publishable.
     """
-    data, _indexes = prepare_builder_data(request.POST, survey, request.session.get(SESSION_KEYS))
+    # The page saves in the background; without JavaScript the form is posted as usual.
+    background = request.headers.get('Accept') == 'application/json'
+    data, indexes = prepare_builder_data(request.POST, survey, request.session.get(SESSION_KEYS))
     form = SurveyForm(data, request.FILES, instance=survey, user=request.user)
     state = survey.state if survey else 'draft'
     formset = QuestionFormSet(
         data, instance=form.instance,
         queryset=survey.questions.all() if survey else Question.objects.none())
 
+    def refuse(text):
+        if background:
+            return JsonResponse({
+                'status': 'refused', 'message': text, 'survey_errors': _survey_errors(form),
+                'question_errors': {
+                    index: _form_errors(f) for index, f in zip(indexes, formset.forms) if f.errors},
+            })
+        messages.error(request, text)
+        return _render_editor(request, survey, form, formset)
+
     form_ok, formset_ok = form.is_valid(), formset.is_valid()
     if not (form_ok and formset_ok):
-        messages.error(request, _("Not saved yet: please fix the highlighted fields."))
-        return _render_editor(request, survey, form, formset)
+        return refuse(_("Not saved yet: please fix the highlighted fields."))
 
     action = request.POST.get('action')
     forms_list = [f for f in formset.forms if not f.cleaned_data.get('DELETE', False)]
@@ -100,31 +140,47 @@ def _handle_save(request, survey=None):
         (isinstance(f.instance, SectionHeader), f.cleaned_data.get('label')) for f in forms_list)
 
     if state == 'published' and problem:
-        messages.error(request, _("Not saved, because this survey is online.") + ' ' + _structure_error(problem))
-        return _render_editor(request, survey, form, formset)
+        return refuse(_("Not saved, because this survey is online.") + ' ' + _structure_error(problem))
 
     publishing = action == 'publish' and not problem
     survey = _save_survey(request, form, formset, 'published' if publishing else state)
     editor_url = reverse('EditSurvey', args=[survey.uuid])
 
+    notices = []
     if action == 'publish' and problem:
-        messages.warning(request, _("Survey saved, but not published.") + ' ' + _structure_error(problem))
+        notices.append((constants.WARNING, _("Survey saved, but not published.") + ' ' + _structure_error(problem)))
     elif publishing and state != 'published':
-        messages.success(request, _("Survey published successfully."))
+        notices.append((constants.SUCCESS, _("Survey published successfully.")))
     elif action != 'preview':
-        messages.success(
-            request, _("Changes saved. The survey is still online.") if state == 'published' else _("Survey saved."))
+        notices.append((constants.SUCCESS, _("Changes saved. The survey is still online.")
+                        if state == 'published' else _("Survey saved.")))
 
     orphaned = count_orphaned_answers(survey)
     if orphaned:
-        messages.warning(request, _(
+        notices.append((constants.WARNING, _(
             "%(count)d existing response(s) contain answers that no longer match the current options. "
             "Those answers are kept but will not be counted in the charts."
-        ) % {'count': orphaned})
+        ) % {'count': orphaned}))
 
+    next_url = ''
     if action == 'preview':
-        return redirect(f"{reverse('SurveyPreview', args=[survey.uuid])}?back_url={editor_url}")
-    return redirect(f"{editor_url}#share" if publishing else editor_url)
+        next_url = f"{reverse('SurveyPreview', args=[survey.uuid])}?back_url={editor_url}"
+    elif publishing:
+        next_url = f"{editor_url}#share"
+
+    if background and not next_url:
+        ids = {index: f.instance.pk for index, f in zip(indexes, formset.forms) if f.instance.pk and f in forms_list}
+        _remember_ids(request, survey, ids)
+        return JsonResponse({
+            'status': 'saved', **_editor_urls(survey), 'ids': ids, 'survey_errors': {}, 'question_errors': {},
+            'logo': survey.logo if request.FILES.get('logo_file') else None,
+            'messages': [{'type': constants.DEFAULT_TAGS[level], 'text': text} for level, text in notices],
+        })
+    for level, text in notices:
+        messages.add_message(request, level, text)
+    if background:
+        return JsonResponse({'status': 'redirect', 'url': next_url})
+    return redirect(next_url or editor_url)
 
 
 @login_required
@@ -158,8 +214,7 @@ def autosave_survey(request, uuid=None):
     are refused: what respondents see only changes on an explicit save.
     """
     keys = request.session.get(SESSION_KEYS, {})
-    draft_key = request.POST.get('draft_key', '')
-    uuid = uuid or keys.get(draft_key)
+    uuid = uuid or keys.get(request.POST.get('draft_key'))
     survey = get_object_or_404(Survey, uuid=uuid, created_by=request.user) if uuid else None
     if survey and survey.state != 'draft':
         return JsonResponse({'status': 'refused'}, status=409)
@@ -167,7 +222,7 @@ def autosave_survey(request, uuid=None):
     data, indexes = prepare_builder_data(request.POST, survey, keys)
     form = SurveyForm(data, request.FILES, instance=survey or Survey(created_by=request.user), user=request.user)
     form.is_valid()  # applies the valid fields to form.instance, whatever the others are
-    survey_errors = {name: list(errors) for name, errors in form.errors.items() if name != 'title' or data.get('title')}
+    survey_errors = {name: e for name, e in _survey_errors(form).items() if name != 'title' or data.get('title')}
     ids, question_errors = {}, {}
 
     with transaction.atomic():
@@ -193,7 +248,7 @@ def autosave_survey(request, uuid=None):
                     question = question_form.save()
                 ids[index] = question.pk
             else:
-                question_errors[index] = [str(e) for errors in question_form.errors.values() for e in errors]
+                question_errors[index] = _form_errors(question_form)
                 if question.pk:
                     ids[index] = question.pk
                     Question.objects.filter(pk=question.pk).update(position=_position_of(question_form))
@@ -201,20 +256,10 @@ def autosave_survey(request, uuid=None):
         survey.question_count = survey.real_question_count
         survey.save(update_fields=['question_count'])
 
-    for index, pk in ids.items():
-        client_key = request.POST.get(f'questions-{index}-client_key')
-        if client_key:
-            keys.pop(client_key, None)
-            keys[client_key] = pk
-    if draft_key:
-        keys.pop(draft_key, None)
-        keys[draft_key] = str(survey.uuid)
-    request.session[SESSION_KEYS] = dict(list(keys.items())[-MAX_SESSION_KEYS:])
-
+    _remember_ids(request, survey, ids)
     return JsonResponse({
         'status': 'incomplete' if survey_errors or question_errors else 'saved',
-        'edit_url': reverse('EditSurvey', args=[survey.uuid]),
-        'autosave_url': reverse('autosave_survey', args=[survey.uuid]),
+        **_editor_urls(survey),
         'ids': ids,
         'survey_errors': survey_errors,
         'question_errors': question_errors,

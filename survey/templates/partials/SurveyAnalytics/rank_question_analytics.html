@@ -10,7 +10,7 @@
             </div>
             <div class="print:hidden">
                 <label class="group flex items-center gap-2 p-2 rounded-lg border border-transparent hover:border-base-300 hover:bg-base-200 cursor-pointer transition-all duration-200" title="{% trans "Include in correlation analysis" %}">
-                    <span class="text-sm font-medium text-base-content/65 group-hover:text-primary transition-colors">{% trans "Include in correlation analysis" %}</span>
+                    <span class="text-sm font-medium text-base-content/65 group-hover:text-primary-ink transition-colors">{% trans "Include in correlation analysis" %}</span>
                     <input type="checkbox" name="correlation_question" value="{{ data.question.id }}" class="toggle toggle-primary toggle-sm" />
                 </label>
             </div>
@@ -19,13 +19,13 @@
         {% if data.total_question_answers > 0 %}
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
             <div class="text-center p-3 bg-primary/10 rounded-xl border border-primary/10">
-                <div class="text-[14px] text-primary uppercase font-bold tracking-wider mb-1">{% trans "Responses" %}</div>
-                <div class="text-2xl font-bold text-primary">{{ data.total_question_answers }}</div>
+                <div class="text-[14px] text-primary-ink uppercase font-bold tracking-wider mb-1">{% trans "Responses" %}</div>
+                <div class="text-2xl font-bold text-primary-ink">{{ data.total_question_answers }}</div>
             </div>
 
             <div class="text-center p-3 bg-primary/10 rounded-xl border border-primary/10">
-                <div class="text-[14px] text-primary uppercase font-bold tracking-wider mb-1">{% trans "Percentage of Question Respondents" %}</div>
-                <div class="text-2xl font-bold text-primary">{% widthratio data.total_question_answers total_responses 100 %} %</div>
+                <div class="text-[14px] text-primary-ink uppercase font-bold tracking-wider mb-1">{% trans "Percentage of Question Respondents" %}</div>
+                <div class="text-2xl font-bold text-primary-ink">{% widthratio data.total_question_answers total_responses 100 %} %</div>
             </div>
         </div>
         {% endif %}
@@ -63,7 +63,7 @@
 
                         <!-- Option Name -->
                         <div class="flex-grow min-w-0">
-                            <div class="font-semibold text-base-content truncate group-hover:text-primary transition-colors">
+                            <div class="font-semibold text-base-content truncate group-hover:text-primary-ink transition-colors">
                                 {{ option }}
                             </div>
                             {% if forloop.counter == 1 %}

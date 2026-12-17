@@ -10,7 +10,7 @@
                 hx-push-url="true"
                 hx-disabled-elt="this"
                 class="cursor-pointer inline-flex items-center px-8 py-3 text-sm font-bold rounded-full transition-all duration-300 gap-3 group
-                {% if view_mode == 'individual' or not view_mode %}bg-base-100 text-primary shadow-md transform scale-105{% else %}text-base-content/65 hover:text-primary hover:bg-base-100 hover:shadow-sm{% endif %}"
+                {% if view_mode == 'individual' or not view_mode %}bg-base-100 text-primary-ink shadow-md{% else %}text-base-content/65 hover:text-primary-ink hover:bg-base-100 hover:shadow-sm{% endif %}"
             >
                 <span class="loading loading-spinner loading-xs hidden group-[.htmx-request]:inline-block"></span>
                 <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -25,7 +25,7 @@
                 hx-push-url="true"
                 hx-disabled-elt="this"
                 class="cursor-pointer inline-flex items-center px-8 py-3 text-sm font-bold rounded-full transition-all duration-300 gap-3 group
-                {% if view_mode == 'overview' %}bg-base-100 text-primary shadow-md transform scale-105{% else %}text-base-content/65 hover:text-primary hover:bg-base-100 hover:shadow-sm{% endif %}"
+                {% if view_mode == 'overview' %}bg-base-100 text-primary-ink shadow-md{% else %}text-base-content/65 hover:text-primary-ink hover:bg-base-100 hover:shadow-sm{% endif %}"
             >
                 <span class="loading loading-spinner loading-xs hidden group-[.htmx-request]:inline-block"></span>
                 <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -52,7 +52,7 @@
                 <table class="table w-full border-collapse">
                     <thead class="bg-base-200 backdrop-blur-sm border-b border-base-300 sticky top-0 z-10">
                         <tr>
-                            <th class="px-6 py-5 text-center text-xs font-extrabold text-base-content/65 uppercase tracking-wider group cursor-pointer hover:text-primary transition-colors">
+                            <th class="px-6 py-5 text-center text-xs font-extrabold text-base-content/65 uppercase tracking-wider group cursor-pointer hover:text-primary-ink transition-colors">
                                 #
                             </th>
                             <th class="px-6 py-5 rtl:text-right ltr:text-left text-xs font-extrabold text-base-content/65 uppercase tracking-wider">
@@ -73,7 +73,7 @@
                         {% for response in responses %}
                             <tr class="group hover:bg-base-200 transition-all duration-200 ease-in-out border-l-4 rtl:border-l-0 rtl:border-r-4 ltr:border-l-transparent rtl:border-r-transparent ltr:hover:border-l-primary rtl:hover:border-r-primary hover:shadow-sm relative">
                                 <!-- Index -->
-                                <td class="px-6 py-5 min-w-[180px] whitespace-nowrap text-center text-sm font-bold text-base-content/65 group-hover:text-primary transition-colors">
+                                <td class="px-6 py-5 min-w-[180px] whitespace-nowrap text-center text-sm font-bold text-base-content/65 group-hover:text-primary-ink transition-colors">
                                     {{ forloop.counter | add:responses.start_index | add:-1 }}
                                 </td>
                                 
@@ -83,9 +83,9 @@
                                         {% if response.respondent %}
                                             {% with social=response.respondent.socialaccount_set.first %}
                                                 {% if social and social.get_avatar_url %}
-                                                    <img src="{{ social.get_avatar_url }}" alt="{{ response.respondent.username }}" class="h-11 w-11 rounded-2xl object-cover shadow-lg shadow-primary/20 ring-2 ring-white group-hover:scale-105 transition-transform duration-300">
+                                                    <img src="{{ social.get_avatar_url }}" alt="{{ response.respondent.username }}" class="h-11 w-11 rounded-2xl object-cover shadow-lg shadow-primary/20 ring-2 ring-white transition-transform duration-300">
                                                 {% else %}
-                                                    <div class="h-11 w-11 rounded-2xl bg-gradient-to-br from-primary to-primary text-white flex items-center justify-center font-bold text-lg shadow-lg shadow-primary/20 ring-2 ring-white group-hover:scale-105 transition-transform duration-300">
+                                                    <div class="h-11 w-11 rounded-2xl bg-gradient-to-br from-primary to-primary text-white flex items-center justify-center font-bold text-lg shadow-lg shadow-primary/20 ring-2 ring-white transition-transform duration-300">
                                                         {{ response.respondent.username|slice:":1"|upper }}
                                                     </div>
                                                 {% endif %}
@@ -143,7 +143,7 @@
                                 <!-- Actions -->
                                 <td class="px-6 py-5 text-center">
                                     <button
-                                        class="btn btn-sm btn-ghost btn-circle text-base-content/65 hover:text-primary hover:bg-primary/10 transition-all duration-200 tooltip ltr:tooltip-left rtl:tooltip-right font-normal"
+                                        class="btn btn-sm btn-ghost btn-circle text-base-content/65 hover:text-primary-ink hover:bg-primary/10 transition-all duration-200 tooltip ltr:tooltip-left rtl:tooltip-right font-normal"
                                         data-tip="{% trans "View Details" %}"
                                         hx-get="{% url 'GetResponseDetail' response.id %}"
                                         hx-target="#response_detail_modal"
@@ -252,7 +252,7 @@
                             {% for question in questions %}
                                 <th class="px-4 py-5 text-center min-w-[80px]" title="{{ question.label }}">
                                     <div class="flex flex-col items-center justify-center group/th cursor-help">
-                                        <span class="text-primary/80 font-extrabold text-sm group-hover/th:text-primary transition-colors">
+                                        <span class="text-primary-ink/80 font-extrabold text-sm group-hover/th:text-primary-ink transition-colors">
                                             {% trans "Q" %}{{ forloop.counter }}
                                         </span>
                                         <span class="text-[10px] text-base-content/65 font-normal mt-0.5 max-w-[120px] truncate">{{ question.label }}</span>
@@ -264,7 +264,7 @@
                     <tbody class="divide-y divide-base-300 bg-base-100">
                         {% for row in table_data %}
                             <tr class="group hover:bg-base-200 transition-all duration-200 ease-in-out border-l-4 rtl:border-l-0 rtl:border-r-4 ltr:border-l-transparent rtl:border-r-transparent ltr:hover:border-l-primary rtl:hover:border-r-primary hover:shadow-sm">
-                                <td class="px-6 py-4 font-bold text-base-content/65 group-hover:text-primary transition-colors text-sm">
+                                <td class="px-6 py-4 font-bold text-base-content/65 group-hover:text-primary-ink transition-colors text-sm">
                                     {{ page_obj.start_index|add:forloop.counter0 }}
                                 </td>
                                 <td class="px-6 py-5 text-center">
@@ -272,9 +272,9 @@
                                         {% if row.response.respondent %}
                                             {% with social=row.response.respondent.socialaccount_set.first %}
                                                 {% if social and social.get_avatar_url %}
-                                                    <img src="{{ social.get_avatar_url }}" alt="{{ row.response.respondent.username }}" class="h-11 w-11 rounded-2xl object-cover shadow-lg shadow-primary/20 ring-2 ring-white group-hover:scale-105 transition-transform duration-300">
+                                                    <img src="{{ social.get_avatar_url }}" alt="{{ row.response.respondent.username }}" class="h-11 w-11 rounded-2xl object-cover shadow-lg shadow-primary/20 ring-2 ring-white transition-transform duration-300">
                                                 {% else %}
-                                                    <div class="h-11 w-11 rounded-2xl bg-gradient-to-br from-primary to-primary text-white flex items-center justify-center font-bold text-lg shadow-lg shadow-primary/20 ring-2 ring-white group-hover:scale-105 transition-transform duration-300">
+                                                    <div class="h-11 w-11 rounded-2xl bg-gradient-to-br from-primary to-primary text-white flex items-center justify-center font-bold text-lg shadow-lg shadow-primary/20 ring-2 ring-white transition-transform duration-300">
                                                         {{ row.response.respondent.username|slice:":1"|upper }}
                                                     </div>
                                                 {% endif %}
@@ -300,7 +300,7 @@
                                 </td>
                                 {% for cell in row.cells %}
                                     <td class="p-3 align-top">
-                                        {% if cell != "-" %}
+                                        {% if cell %}
                                             <div class="min-w-[140px] max-w-[400px] p-2 rounded-lg text-xs leading-relaxed bg-base-100 border border-base-300 text-base-content shadow-sm whitespace-normal break-words text-left mx-auto">
                                                 {{ cell }}
                                             </div>

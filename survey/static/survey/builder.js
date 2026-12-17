@@ -15,8 +15,8 @@
   const propsSlot = document.getElementById("props-slot");
   const propsEmpty = document.getElementById("props-empty");
   const modal = document.getElementById("type-modal");
+  const previewButton = document.getElementById("preview-button");
   const statusBox = document.getElementById("save-status");
-  const undoToast = document.getElementById("undo-toast");
   const text = JSON.parse(document.getElementById("builder-text").textContent);
   const totalForms = form.elements["questions-TOTAL_FORMS"];
   const csrf = form.elements.csrfmiddlewaretoken.value;
@@ -24,7 +24,7 @@
 
   let openCard = null; // the card being edited
   let insertAfter; // where the type dialog adds its question
-  let toastTimer;
+  let closeUndo = () => {};
 
   // ---------------------------------------------------------------- helpers
   const cards = () => [...list.querySelectorAll(".q-card")].filter((c) => !c.hidden);
@@ -58,14 +58,13 @@
         const repeated = key !== "" && seen.has(key);
         seen.add(key);
         input.classList.toggle("is-repeated", repeated);
-        input.title = repeated ? text.duplicate : "";
         input.placeholder = `${text.option} ${i + 1}`;
       });
       const many = box.querySelector('[data-tip="many"]');
       const even = box.querySelector('[data-tip="even"]');
       if (many) many.hidden = filled.length <= 8;
       if (even) even.hidden = filled.length === 0 || filled.length % 2 === 1;
-      if (changed) markDirty();
+      if (changed) { recheck(box.closest(".q-card")); markDirty(); }
     }
 
     function addRow(value = "", after = null) {
@@ -184,36 +183,184 @@
     refreshSummary(card);
   }
 
+  // ------------------------------------------------------------- validation
+  // The same rules as survey/forms.py, checked while typing. A question is never
+  // blamed while it is being written for the first time: its problems show once it
+  // has been left, or after "save"; from then on they follow every keystroke.
+  const listOf = (card, name) => {
+    try { return JSON.parse(field(card, name).value || "[]"); } catch { return []; }
+  };
+  const number = (card, name) => {
+    const value = field(card, name).value.trim();
+    return value === "" ? null : Number(value);
+  };
+
+  function problemsOf(card, strict = false) {
+    const found = []; // [message, name of the faulty field]
+    const isSection = card.dataset.type === "section_header";
+    const label = field(card, "label").value.trim();
+    if (!label) found.push([isSection ? text.needTitle : text.needLabel, "label"]);
+
+    const checkList = (name, message) => {
+      const items = listOf(card, name);
+      if (items.length < 2) found.push([message]);
+      const seen = new Set();
+      const repeated = items.find((item) => {
+        const key = item.toLocaleLowerCase();
+        return seen.has(key) || !seen.add(key);
+      });
+      if (repeated) found.push([text.repeated.replace("{x}", repeated)]);
+      return items;
+    };
+    if (field(card, "options")) {
+      const options = checkList("options", text.needOptions);
+      const multiple = field(card, "allow_multiple");
+      if (multiple && multiple.checked && options.length > 1) {
+        const name = "the_minimum_number_of_options_to_be_selected";
+        const least = number(card, name);
+        if (!(Number.isInteger(least) && least >= 1 && least <= options.length)) {
+          found.push([text.badMinimum.replace("{x}", options.length), name]);
+        }
+      }
+    }
+    if (field(card, "rows")) {
+      checkList("rows", text.needRows);
+      checkList("columns", text.needColumns);
+    }
+    if (field(card, "range_min")) {
+      const min = number(card, "range_min"), max = number(card, "range_max");
+      if (!(Number.isInteger(min) && Number.isInteger(max) && min >= 0 && max > min && max - min <= 20)) {
+        found.push([text.badRange, "range_max"]);
+      }
+    }
+    if (field(card, "min_length")) {
+      const min = number(card, "min_length"), max = number(card, "max_length");
+      const bad = (n) => n !== null && !(Number.isInteger(n) && n >= 0);
+      if (bad(min) || bad(max) || max === 0 || (min !== null && max !== null && min > max)) {
+        found.push([text.badLength, "max_length"]);
+      }
+    }
+
+    // What only matters to respondents is checked when they can see it.
+    if (strict || form.dataset.state === "published") {
+      const all = cards();
+      if (isSection) {
+        const next = all[all.indexOf(card) + 1];
+        if (!next || next.dataset.type === "section_header") found.push([text.emptySection]);
+      } else if (label) {
+        const same = all.find((other) => other !== card && other.dataset.type !== "section_header"
+          && field(other, "label").value.trim().toLocaleLowerCase() === label.toLocaleLowerCase());
+        if (same) found.push([text.sameQuestion.replace("{x}", numberOf(same)), "label"]);
+      }
+    }
+    return found;
+  }
+
+  const numberOf = (card) => card.querySelector(".q-number").textContent;
+
+  function showProblems(card, found) {
+    card.classList.toggle("has-errors", found.length > 0);
+    card.querySelector(".q-errors").replaceChildren(...found.map(([message]) => {
+      const item = el("li");
+      item.textContent = message;
+      return item;
+    }));
+    const faulty = found.map(([, name]) => name);
+    for (const name of ["label", "the_minimum_number_of_options_to_be_selected", "range_max", "max_length"]) {
+      field(card, name)?.classList.toggle("is-invalid", faulty.includes(name));
+    }
+  }
+
+  /** Refresh the alerts of the cards that may already be blamed. */
+  function recheck(card, strict = false) {
+    if (strict) card.dataset.strict = "1";
+    if (card.dataset.checked) showProblems(card, problemsOf(card, Boolean(card.dataset.strict)));
+  }
+  function recheckAll() { cards().forEach((card) => recheck(card)); }
+
+  /** Check everything, as "save" does. Returns the faulty cards. */
+  function checkAll(strict) {
+    return cards().filter((card) => {
+      card.dataset.checked = "1";
+      if (!strict) delete card.dataset.strict;
+      recheck(card, strict);
+      return card.classList.contains("has-errors");
+    });
+  }
+
+  /** "Questions 2, 5 need your attention." */
+  function blame(faulty) {
+    const numbers = faulty.map(numberOf).filter(Boolean);
+    const message = !numbers.length ? text.fixSection : numbers.length === 1 ? text.fixOne : text.fixMany;
+    notify(message.replace("{x}", numbers.join(text.and)), "error");
+    showTab("questions");
+    open(faulty[0]);
+    faulty[0].scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }
+
   function renumber() {
     let number = 0;
     cards().forEach((card, index) => {
       field(card, "position").value = index + 1;
       if (card.dataset.type !== "section_header") card.querySelector(".q-number").textContent = ++number;
     });
+    recheckAll(); // "same text as question 3" follows the numbers
   }
 
-  function closeCard() {
+  const isExpanded = (card) => !card.querySelector(".q-body").hidden;
+  function expand(card, on) {
+    card.querySelector(".q-body").hidden = !on;
+    card.querySelector(".q-toggle").setAttribute("aria-expanded", on);
+  }
+
+  /** Stop editing the current card: its properties go back inside it. */
+  function release() {
     if (!openCard) return;
+    openCard.dataset.checked = "1"; // left: its problems may be shown now
+    recheck(openCard);
     openCard.querySelector(".q-body").append(openCard.propsNode);
-    openCard.querySelector(".q-body").hidden = true;
-    openCard.querySelector(".q-toggle").setAttribute("aria-expanded", "false");
     openCard.classList.remove("is-open");
     openCard = null;
     propsEmpty.hidden = false;
     closeSheet();
   }
 
+  function closeCard() {
+    const card = openCard;
+    release();
+    if (card) expand(card, false);
+  }
+
+  /**
+   * Fold the cards that are no longer edited, without moving what is on screen.
+   * A card above the anchor shortens the page: the scroll position makes up for
+   * it. Too close to the top for that, the card stays unfolded for now.
+   */
+  function foldOthers(anchor) {
+    for (const card of cards()) {
+      if (card === openCard || !isExpanded(card)) continue;
+      const above = card.compareDocumentPosition(anchor) & Node.DOCUMENT_POSITION_FOLLOWING;
+      const height = card.querySelector(".q-body").offsetHeight;
+      if (above && window.scrollY < height) continue;
+      const room = document.documentElement.scrollHeight - window.innerHeight - window.scrollY;
+      if (!above && room < height) continue; // the page would end too soon and slide down
+      const before = anchor.getBoundingClientRect().top;
+      expand(card, false);
+      const moved = anchor.getBoundingClientRect().top - before;
+      if (moved) window.scrollBy({ top: moved, behavior: "instant" });
+    }
+  }
+
   function open(card, focus = true) {
     if (openCard === card) return;
-    closeCard();
+    release();
     openCard = card;
     card.classList.add("is-open");
-    card.querySelector(".q-body").hidden = false;
-    card.querySelector(".q-toggle").setAttribute("aria-expanded", "true");
+    expand(card, true);
     propsSlot.append(card.propsNode);
     propsEmpty.hidden = true;
+    foldOthers(card);
     if (focus) field(card, "label").focus({ preventScroll: true });
-    card.scrollIntoView({ block: "nearest", behavior: "smooth" });
   }
 
   const openSheet = () => document.body.classList.add("props-open");
@@ -239,9 +386,10 @@
       if (prepare) prepare(card);
       renumber();
       open(card);
+      card.scrollIntoView({ block: "nearest", behavior: "smooth" });
       markDirty();
     } catch {
-      alert(text.addFailed);
+      notify(text.addFailed, "error");
       return false;
     }
     return true;
@@ -269,7 +417,15 @@
   }
 
   function remove(card) {
-    if (card.hasAttribute("data-has-answers") && !confirm(text.hasAnswers)) return;
+    if (card.hasAttribute("data-has-answers")) {
+      const dialog = document.getElementById("confirm-delete");
+      dialog.returnValue = "";
+      dialog.addEventListener("close", () => { if (dialog.returnValue === "yes") discard(card); }, { once: true });
+      dialog.showModal();
+    } else discard(card);
+  }
+
+  function discard(card) {
     if (openCard === card) closeCard();
     const flag = field(card, "DELETE");
     card.hidden = true;
@@ -277,17 +433,17 @@
     flag.value = "on";
     renumber();
     markDirty();
-    undoToast.hidden = false;
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => { undoToast.hidden = true; }, 7000);
-    undoToast.querySelector("button").onclick = () => {
-      card.hidden = false;
-      if (flag.type === "checkbox") flag.checked = false;
-      else flag.value = "";
-      undoToast.hidden = true;
-      renumber();
-      markDirty();
-    };
+    closeUndo();
+    closeUndo = notify(text.deleted, "info", {
+      label: text.undo,
+      run: () => {
+        card.hidden = false;
+        if (flag.type === "checkbox") flag.checked = false;
+        else flag.value = "";
+        renumber();
+        markDirty();
+      },
+    });
   }
 
   function move(card, step) {
@@ -347,7 +503,11 @@
     animation: 180,
     ghostClass: "is-ghost",
     scrollSensitivity: 90,
-    onStart: closeCard,
+    onChoose: ({ item }) => { // short rows are easier to sort; the grabbed one stays under the pointer
+      release();
+      expand(item, false);
+      foldOthers(item);
+    },
     onUpdate: () => { renumber(); markDirty(); },
     onAdd: async (event) => {
       const placeholder = event.item;
@@ -450,6 +610,31 @@
     return running;
   }
 
+  /** Show on the page what the server answered, without reloading it. */
+  function applyReply(reply, sentLogo) {
+    // From now on this page edits the saved survey.
+    if (reply.edit_url) {
+      previewButton.dataset.url = reply.preview_url;
+      form.dataset.autosave = reply.autosave_url;
+      form.setAttribute("action", reply.edit_url); // form.action is the buttons named "action"
+      if (location.pathname !== reply.edit_url) history.replaceState(null, "", reply.edit_url + location.hash);
+    }
+    if (reply.logo && logoInput.files[0] === sentLogo) { logoInput.value = ""; showLogo(reply.logo); }
+
+    list.querySelectorAll(".q-card").forEach((card) => {
+      const index = card.dataset.prefix.split("-")[1];
+      if (reply.ids && reply.ids[index]) field(card, "id").value = reply.ids[index];
+      // Normally the page has already found the problem; otherwise show the answer of the server.
+      const errors = reply.question_errors[index] || [];
+      if (errors.length && card.dataset.checked && !problemsOf(card, true).length) {
+        showProblems(card, errors.map((message) => [message]));
+      }
+    });
+    document.querySelectorAll("[data-survey-error]").forEach((p) => {
+      p.textContent = (reply.survey_errors[p.dataset.surveyError] || [""])[0];
+    });
+  }
+
   async function send() {
     const sentVersion = version;
     const sentLogo = logoInput.files[0];
@@ -467,38 +652,23 @@
       return;
     }
 
-    // From now on this page edits the saved survey.
-    form.dataset.autosave = reply.autosave_url;
-    form.action = reply.edit_url;
-    if (location.pathname !== reply.edit_url) history.replaceState(null, "", reply.edit_url + location.hash);
-    if (reply.logo && logoInput.files[0] === sentLogo) { logoInput.value = ""; showLogo(reply.logo); }
-
-    list.querySelectorAll(".q-card").forEach((card) => {
-      const index = card.dataset.prefix.split("-")[1];
-      if (reply.ids[index]) field(card, "id").value = reply.ids[index];
-      const errors = reply.question_errors[index] || [];
-      card.classList.toggle("is-unfinished", errors.length > 0);
-      card.querySelector(".q-warning").title = errors.join("\n");
-      // Errors are spelled out only for cards the user has left.
-      card.classList.remove("has-errors");
-      const items = card === openCard ? [] : errors.map((e) => { const li = el("li"); li.textContent = e; return li; });
-      card.querySelector(".q-errors").replaceChildren(...items);
-    });
-    document.querySelectorAll("[data-survey-error]").forEach((p) => {
-      p.textContent = (reply.survey_errors[p.dataset.surveyError] || [""])[0];
-    });
-
+    applyReply(reply, sentLogo);
     savedVersion = sentVersion;
     allSaved = reply.status === "saved";
     if (version !== sentVersion) { setStatus("dirty"); schedule(1500); }
-    else setStatus(allSaved ? "saved" : "incomplete");
+    else setStatus(allSaved ? "saved" : Object.keys(reply.question_errors).length ? "incomplete" : "titleProblem");
   }
 
   form.addEventListener("input", (event) => {
     if (event.target.closest(".opt-items")) return; // handled by the list itself
     if (event.target === form.elements.title) showTitle();
     if (event.target === description) fit();
-    if (openCard) refreshSummary(openCard);
+    if (openCard) {
+      refreshSummary(openCard);
+      // A changed text can also settle the alert of the question it repeated.
+      if (event.target.classList.contains("q-label")) recheckAll();
+      else recheck(openCard);
+    }
     markDirty();
   });
   form.addEventListener("keydown", (event) => {
@@ -506,18 +676,77 @@
     if (event.key === "Enter" && event.target.tagName === "INPUT") event.preventDefault();
   });
 
+  // Save, preview and publish also go through the background: the page stays still.
   form.addEventListener("submit", async (event) => {
-    clearTimeout(timer);
-    if (running) { // let the autosave finish, then submit with the ids it returned
-      event.preventDefault();
-      const button = event.submitter;
-      await running;
-      clearTimeout(timer);
-      form.requestSubmit(button);
+    event.preventDefault();
+    if (submitting) return;
+    const button = event.submitter;
+    const publishing = button?.value === "publish";
+    if (publishing && !cards().some((card) => card.dataset.type !== "section_header")) {
+      notify(text.noQuestions, "error");
+      showTab("questions");
       return;
     }
-    if (submitting) { event.preventDefault(); return; }
+    const faulty = checkAll(publishing);
+    if (faulty.length) {
+      blame(faulty);
+      autosave(); // a draft keeps what is complete
+      return;
+    }
     submitting = true;
+    clearTimeout(timer);
+    const body = () => {
+      const data = new FormData(form);
+      if (button) data.set(button.name, button.value);
+      return data;
+    };
+    button?.setAttribute("aria-busy", "true");
+    if (running) await running; // it returns ids this save needs
+    clearTimeout(timer);
+    const sentVersion = version;
+    const sentLogo = logoInput.files[0];
+    setStatus("saving");
+    let leaving = false;
+    try {
+      const response = await fetch(form.getAttribute("action"), {
+        method: "POST", body: body(), headers: { "X-CSRFToken": csrf, Accept: "application/json" },
+      });
+      if (!response.ok || response.redirected) throw new Error(response.status);
+      const reply = await response.json();
+      if (reply.status === "redirect") {
+        leaving = true;
+        savedVersion = version;
+        allSaved = true;
+        const here = location.href.split("#")[0];
+        const target = new URL(reply.url, location.href);
+        location.href = target;
+        if (target.href.split("#")[0] === here) location.reload();
+        return;
+      }
+      applyReply(reply, sentLogo);
+      if (reply.status === "refused") {
+        notify(reply.message, "error");
+        allSaved = false;
+        setStatus("dirty");
+        const broken = list.querySelector(".q-card.has-errors:not([hidden])");
+        if (broken) { showTab("questions"); open(broken); broken.scrollIntoView({ block: "nearest", behavior: "smooth" }); }
+        else if (reply.survey_errors.title) { showTab("questions"); form.elements.title.focus(); }
+        else if (Object.keys(reply.survey_errors).length) showTab("settings");
+      } else {
+        closeUndo();
+        savedVersion = sentVersion;
+        allSaved = true;
+        setStatus(version === sentVersion ? "saved" : "dirty");
+        if (version !== sentVersion) schedule(1500);
+        reply.messages.forEach((m) => notify(m.text, m.type));
+      }
+    } catch {
+      setStatus("error");
+      notify(document.body.dataset.failed, "error");
+    } finally {
+      button?.removeAttribute("aria-busy");
+      if (!leaving) submitting = false;
+    }
   });
   window.addEventListener("pageshow", (event) => { if (event.persisted) location.reload(); });
   window.addEventListener("beforeunload", (event) => {
@@ -529,8 +758,22 @@
     if (document.visibilityState === "hidden" && version !== savedVersion) autosave();
   });
 
+  // ----------------------------------------------------------------- preview
+  // A draft is saved first; a published survey shows what respondents see now.
+  previewButton.addEventListener("click", async () => {
+    if (!cards().length) return notify(text.noQuestions, "error");
+    if (form.dataset.autosave) {
+      if (running) await running;
+      await autosave();
+      if (statusBox.dataset.state === "error") return notify(document.body.dataset.failed, "error");
+      if (!allSaved) notify(text.partialPreview, "warning");
+    } else if (version !== savedVersion) notify(text.savedVersion, "warning");
+    if (previewButton.dataset.url) openPreview(previewButton.dataset.url);
+  });
+
   // ------------------------------------------------------------------- start
-  cards().forEach(setupCard);
+  cards().forEach((card) => { setupCard(card); card.dataset.checked = "1"; }); // what is stored is complete
+  list.classList.remove("invisible");
   renumber();
   paintColors();
   fit();

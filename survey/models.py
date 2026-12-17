@@ -9,8 +9,22 @@ from django.utils.translation import gettext_lazy as _
 
 import uuid
 
+def readable_on(color):
+    """Dark or white, whichever is readable on top of a "#rrggbb" colour."""
+    channels = [int(color[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+    linear = [c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in channels]
+    luminance = 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2]
+    # White text is preferred until it gets hard to read.
+    return "#111827" if luminance > 0.3 else "#ffffff"
+
+
 class CustomUser(AbstractUser):
-    pass
+
+    def delete(self, *args, **kwargs):
+        with transaction.atomic():
+            for survey in Survey.objects.filter(created_by=self):
+                survey.delete()  # see Survey.delete
+            return super().delete(*args, **kwargs)
 
 
 STATE_CHOICES = [
@@ -65,13 +79,7 @@ class Survey(models.Model):
 
     @property
     def brand_content_color(self):
-        """Black or white, whichever is readable on top of ``brand_color``."""
-        if not self.brand_color:
-            return ""
-        channels = [int(self.brand_color[i:i + 2], 16) / 255 for i in (1, 3, 5)]
-        linear = [c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in channels]
-        luminance = 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2]
-        return "#111827" if luminance > 0.179 else "#ffffff"
+        return readable_on(self.brand_color) if self.brand_color else ""
 
     @property
     def estimated_minutes(self):

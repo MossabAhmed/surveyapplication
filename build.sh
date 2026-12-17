@@ -1,15 +1,6 @@
 #!/usr/bin/env bash
+# Build command for hosts that deploy from git (Render, Railway...).
+# The styles are built on your computer (npm run build) and sent with the code.
 set -euo pipefail
-
-# Build frontend assets.
-npm ci
-npm run build
-
-# Install Python dependencies before invoking Django commands.
 python -m pip install -r requirements.txt
-
-# Apply schema migrations first. The Sites app creates its default row after
-# migrations complete, so deployment data setup must run afterwards.
-python manage.py migrate --noinput
-python manage.py bootstrap_deployment
-python manage.py collectstatic --no-input
+python manage.py deploy

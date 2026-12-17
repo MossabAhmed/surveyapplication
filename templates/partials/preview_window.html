@@ -1,0 +1,13 @@
+{% load i18n %}
+{# One window for every preview: opened over the page, so nothing is left behind or opened twice. #}
+<dialog id="preview-window" aria-label="{% trans 'Survey Preview' %}">
+    <header>
+        <button type="button" class="btn btn-sm btn-ghost !text-inherit hover:!bg-white/15" data-preview-close><i class="fa-solid fa-xmark"></i> {% trans "Close the preview" %}</button>
+        <span class="hidden md:block mx-auto text-sm opacity-85">{% trans "Preview Mode: Responses will not be saved." %}</span>
+        <span class="ms-auto md:ms-0 flex gap-1">
+            <button type="button" class="btn btn-sm btn-ghost btn-square !text-inherit" data-preview-size="desktop" aria-pressed="true" title="{% trans 'Computer' %}" aria-label="{% trans 'Computer' %}"><i class="fa-solid fa-desktop"></i></button>
+            <button type="button" class="btn btn-sm btn-ghost btn-square !text-inherit" data-preview-size="phone" aria-pressed="false" title="{% trans 'Phone' %}" aria-label="{% trans 'Phone' %}"><i class="fa-solid fa-mobile-screen"></i></button>
+        </span>
+    </header>
+    <div class="stage"></div>
+</dialog>

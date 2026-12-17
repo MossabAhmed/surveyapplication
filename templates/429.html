@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Too many attempts" %} · {{ SITE_NAME }}{% endblock %}
+{% block navbar %}{% endblock %}
+{% block content %}
+<div class="welcome min-h-screen flex flex-col items-center justify-center">
+    <p class="text-7xl font-bold text-primary-ink !mt-0">429</p>
+    <h1 class="!text-2xl mt-4">{% trans "Too many attempts" %}</h1>
+    <p>{% trans "Wait a minute, then try again." %}</p>
+    <a class="btn btn-primary mt-8" href="/">{% trans "Back to the home page" %}</a>
+</div>
+{% endblock %}

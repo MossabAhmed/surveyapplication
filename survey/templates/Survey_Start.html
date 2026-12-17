@@ -2,6 +2,8 @@
 {% load i18n %}
 {% block title %}{{ survey.title }}{% endblock %}
 {% block head %}{% include "partials/brand_style.html" %}{% endblock %}
+{% block meta %}<meta name="robots" content="noindex">
+        <meta property="og:title" content="{{ survey.title }}"><meta property="og:description" content="{{ survey.description|truncatechars:160 }}"><meta property="og:site_name" content="{{ SITE_NAME }}"><meta property="og:type" content="website">{% endblock %}
 {% block navbar %}{% endblock %}
 
 {% block content %}
@@ -25,11 +27,11 @@
     </section>
 
     <form method="POST" action="{% url 'survey_submit' survey.uuid %}" class="screens" x-show="started" x-cloak
-          @submit="check() || $event.preventDefault()" @change="clearError($event)" @input="clearError($event)"
+          @submit="submit($event)" @pageshow.window="sending = false" @change="clearError($event)" @input="clearError($event)"
           @keydown.enter="['TEXTAREA', 'BUTTON'].includes($event.target.tagName) || $event.preventDefault()">
         {% csrf_token %}
         {% include "partials/survey_questions_display.html" %}
     </form>
-    <footer class="powered">{% trans "Powered by" %} {{ SITE_NAME }}</footer>
+    <footer class="powered">{% trans "Powered by" %} {{ SITE_NAME }} · <a class="hover:underline" href="{% url 'privacy' %}">{% trans "Privacy" %}</a></footer>
 </div>
 {% endblock %}

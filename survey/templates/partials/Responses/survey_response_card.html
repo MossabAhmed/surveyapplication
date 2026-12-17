@@ -1,5 +1,5 @@
 {% load i18n %}
-<a href="{% url 'SurveyResponseDetail' survey.uuid %}" class="group relative flex flex-col h-full bg-base-100 rounded-3xl border border-base-300 shadow-sm transition-all duration-300 hover:shadow-xl hover:-translate-y-1.5 overflow-hidden hover:border-primary/30">
+<a href="{% url 'SurveyResponseDetail' survey.uuid %}" class="group relative flex flex-col h-full bg-base-100 rounded-3xl border border-base-300 shadow-sm transition-all duration-300 hover:shadow-xl overflow-hidden hover:border-primary/30">
     <!-- Decorative hover gradient background -->
     <div class="absolute inset-0 bg-gradient-to-br from-primary/0 via-primary/0 to-primary/5 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none"></div>
 
@@ -9,8 +9,8 @@
     <div class="p-6 flex-grow flex flex-col relative z-10">
         <!-- Header: Icon & Status -->
         <div class="flex justify-between items-start mb-6">
-             <div class="h-12 w-12 rounded-2xl bg-base-100 border-2 border-base-300 flex items-center justify-center text-base-content/65 group-hover:border-primary/20 group-hover:text-primary group-hover:shadow-lg group-hover:shadow-primary/10 transition-all duration-300">
-                 <i class="fa-solid fa-chart-pie text-xl transform group-hover:scale-110 transition-transform duration-300"></i>
+             <div class="h-12 w-12 rounded-2xl bg-base-100 border-2 border-base-300 flex items-center justify-center text-base-content/65 group-hover:border-primary/20 group-hover:text-primary-ink group-hover:shadow-lg group-hover:shadow-primary/10 transition-all duration-300">
+                 <i class="fa-solid fa-chart-pie text-xl transform transition-transform duration-300"></i>
             </div>
             
              {% if survey.state == 'published' or survey.state == 'active' %}
@@ -31,7 +31,7 @@
 
         <!-- Content -->
         <div class="mb-6">
-            <h3 class="font-black text-base-content text-lg mb-2 line-clamp-1 group-hover:text-primary transition-colors leading-tight tracking-tight">
+            <h3 class="font-black text-base-content text-lg mb-2 line-clamp-1 group-hover:text-primary-ink transition-colors leading-tight tracking-tight">
                 {{ survey.title }}
             </h3>
             
@@ -51,13 +51,13 @@
             <div>
                 <p class="text-[10px] font-extrabold text-base-content/65 uppercase tracking-widest mb-1">{% trans "Total Responses" %}</p>
                 <div class="flex items-baseline gap-1">
-                    <span class="text-3xl font-black text-base-content group-hover:text-primary transition-colors tracking-tighter">{{ survey.responses_count }}</span>
+                    <span class="text-3xl font-black text-base-content group-hover:text-primary-ink transition-colors tracking-tighter">{{ survey.responses_count }}</span>
                 </div>
             </div>
             
-             <div class="h-9 px-4 rounded-full bg-primary/10 flex items-center justify-center gap-2 text-primary border border-primary/10 font-bold text-xs uppercase tracking-wide group-hover:bg-primary group-hover:text-white group-hover:border-primary group-hover:shadow-md group-hover:shadow-primary/20 transition-all duration-300">
+             <div class="h-9 px-4 rounded-full bg-primary/10 flex items-center justify-center gap-2 text-primary-ink border border-primary/10 font-bold text-xs uppercase tracking-wide group-hover:bg-primary group-hover:text-primary-content group-hover:border-primary group-hover:shadow-md group-hover:shadow-primary/20 transition-all duration-300">
                 <span>{% trans "View" %}</span>
-                <i class="fa-solid fa-arrow-right text-xs transform -rotate-45 rtl:rotate-55 group-hover:rotate-0 rtl:scale-x-[-1] transition-transform duration-300"></i>
+                <i class="fa-solid fa-arrow-right text-xs transform -rotate-45 rtl:rotate-55 rtl:scale-x-[-1] transition-transform duration-300"></i>
             </div>
         </div>
     </div>

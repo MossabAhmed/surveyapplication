@@ -10,11 +10,12 @@ myenv/
 venv/
 .venv/
 node_modules/
-survey/static/survey/output.css
 # Django stuff
 *.log
 db.sqlite3
 /media/
+/backups/
+*.sqlite3-journal
 staticfiles/
 
 # IDEs & editors

@@ -1,28 +1,28 @@
 {% load i18n %}
-<div id="survey-grid-container" class="container mx-auto sm:px-6 py-8 w-full">
+<div id="survey-grid-container" class="container mx-auto px-4 sm:px-6 py-8 w-full">
 <form method="POST" action="{% url 'export_survey_data' survey.uuid %}" id="survey-grid-form">
     {% csrf_token %}
     <input type="hidden" name="format" value="{{ format_type }}">
     <input type="hidden" name="view" value="{{ view_mode }}">
   <!-- Header -->
   <div class="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-8">
-    <div>
+    <div class="min-w-0">
         <nav class="flex mb-4" aria-label="Breadcrumb">
             <a href="{% url 'SurveyResponseDetail' survey.uuid %}" 
-            class="group inline-flex items-center px-5 py-2 text-base font-semibold text-base-content bg-base-100 border border-base-300 rounded-full hover:bg-primary/10 hover:text-primary hover:border-primary/10 transition-all duration-300 shadow-sm hover:shadow-md">
+            class="group inline-flex items-center px-5 py-2 text-base font-semibold text-base-content bg-base-100 border border-base-300 rounded-full hover:bg-primary/10 hover:text-primary-ink hover:border-primary/10 transition-all duration-300 shadow-sm hover:shadow-md">
                 <svg class="w-5 h-5 rtl:-scale-x-100 mr-2.5 transition-transform duration-300 ltr:group-hover:-translate-x-1 rtl:group-hover:translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16l-4-4m0 0l4-4m-4 4h18"></path>
                 </svg>&nbsp;
                 {% trans "Back to Details" %}
             </a>
         </nav>
-        <h1 class="text-3xl font-extrabold text-base-content tracking-tight">{% trans "Data Grid" %}: {{ survey.title }}</h1>
+        <h1 class="text-2xl sm:text-3xl font-extrabold text-base-content tracking-tight break-words">{% trans "Data Grid" %}: {{ survey.title }}</h1>
         <p class="mt-2 text-sm text-base-content/65">
             {% trans "View and export all responses in tabular format." %}
         </p>
     </div>
 
-    <div class="flex flex-col sm:flex-row gap-3">
+    <div class="flex flex-col sm:flex-row gap-3 shrink-0">
         {% if has_sections %}
         <!-- View Toggle (Flat vs Sections) -->
         <div class="inline-flex rounded-lg shadow-sm">
@@ -31,8 +31,8 @@
                hx-swap="outerHTML"
                hx-push-url="true"
                hx-disabled-elt="this"
-               class="cursor-pointer px-5 py-2.5 text-sm font-medium border border-base-300 rounded-s-lg hover:bg-base-200 focus:z-10 focus:ring-2 focus:ring-indigo-500 transition-colors group
-               {% if view_mode == 'flat' %}bg-primary/10 text-primary border-primary/10{% else %}bg-base-100 text-base-content{% endif %}">
+               class="cursor-pointer px-5 py-2.5 text-sm font-medium border border-base-300 rounded-s-lg hover:bg-base-200 focus:z-10 focus:ring-2 focus:ring-primary transition-colors group
+               {% if view_mode == 'flat' %}bg-primary/10 text-primary-ink border-primary/10{% else %}bg-base-100 text-base-content{% endif %}">
                <span class="loading loading-spinner loading-xs hidden group-[.htmx-request]:inline-block"></span>
                {% trans "All" %}
             </a>
@@ -41,8 +41,8 @@
                hx-swap="outerHTML"
                hx-push-url="true"
                hx-disabled-elt="this"
-               class="cursor-pointer px-5 py-2.5 text-sm font-medium border-t border-b border-r border-base-300 rounded-e-lg hover:bg-base-200 focus:z-10 focus:ring-2 focus:ring-indigo-500 transition-colors group
-               {% if view_mode == 'sections' %}bg-primary/10 text-primary border-primary/10{% else %}bg-base-100 text-base-content{% endif %}">
+               class="cursor-pointer px-5 py-2.5 text-sm font-medium border-t border-b border-r border-base-300 rounded-e-lg hover:bg-base-200 focus:z-10 focus:ring-2 focus:ring-primary transition-colors group
+               {% if view_mode == 'sections' %}bg-primary/10 text-primary-ink border-primary/10{% else %}bg-base-100 text-base-content{% endif %}">
                <span class="loading loading-spinner loading-xs hidden group-[.htmx-request]:inline-block"></span>
                {% trans "By Section" %}
             </a>
@@ -56,8 +56,8 @@
                hx-swap="outerHTML"
                hx-push-url="true"
                hx-disabled-elt="this"
-               class="cursor-pointer px-5 py-2.5 text-sm font-medium border border-base-300 rounded-s-lg hover:bg-base-200 focus:z-10 focus:ring-2 focus:ring-indigo-500 transition-colors group
-               {% if format_type == 'raw' %}bg-primary/10 text-primary border-primary/10{% else %}bg-base-100 text-base-content{% endif %}">
+               class="cursor-pointer px-5 py-2.5 text-sm font-medium border border-base-300 rounded-s-lg hover:bg-base-200 focus:z-10 focus:ring-2 focus:ring-primary transition-colors group
+               {% if format_type == 'raw' %}bg-primary/10 text-primary-ink border-primary/10{% else %}bg-base-100 text-base-content{% endif %}">
                <span class="loading loading-spinner loading-xs hidden group-[.htmx-request]:inline-block"></span>
                {% trans "Raw Data" %}
             </a>
@@ -66,8 +66,8 @@
                hx-swap="outerHTML"
                hx-push-url="true"
                hx-disabled-elt="this"
-               class="cursor-pointer px-5 py-2.5 text-sm font-medium border-t border-b border-r border-base-300 rounded-e-lg hover:bg-base-200 focus:z-10 focus:ring-2 focus:ring-indigo-500 transition-colors group
-               {% if format_type == 'numeric' %}bg-primary/10 text-primary border-primary/10{% else %}bg-base-100 text-base-content{% endif %}">
+               class="cursor-pointer px-5 py-2.5 text-sm font-medium border-t border-b border-r border-base-300 rounded-e-lg hover:bg-base-200 focus:z-10 focus:ring-2 focus:ring-primary transition-colors group
+               {% if format_type == 'numeric' %}bg-primary/10 text-primary-ink border-primary/10{% else %}bg-base-100 text-base-content{% endif %}">
                <span class="loading loading-spinner loading-xs hidden group-[.htmx-request]:inline-block"></span>
                {% trans "Numeric Data" %}
             </a>
@@ -254,7 +254,7 @@
             </li>
         </ul>
         <div class="mt-2 px-4 py-1.5 text-xs font-medium text-base-content bg-base-100 rounded-full border border-base-300 shadow-sm hover:shadow-md transition-shadow duration-200">
-            {% trans "Showing" %} <span class="text-primary font-bold">{{ page_obj.start_index }}</span> - <span class="text-primary font-bold">{{ page_obj.end_index }}</span> {% trans "of" %} <span class="text-base-content font-bold">{{ page_obj.paginator.count }}</span> {% trans "responses" %}
+            {% trans "Showing" %} <span class="text-primary-ink font-bold">{{ page_obj.start_index }}</span> - <span class="text-primary-ink font-bold">{{ page_obj.end_index }}</span> {% trans "of" %} <span class="text-base-content font-bold">{{ page_obj.paginator.count }}</span> {% trans "responses" %}
         </div>
     </nav>
     {% endif %}

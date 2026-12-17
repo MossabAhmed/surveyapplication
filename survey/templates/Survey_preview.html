@@ -3,11 +3,11 @@
 {% block title %}{% trans "Survey Preview" %} · {{ survey.title }}{% endblock %}
 {% block head %}{% include "partials/brand_style.html" %}{% endblock %}
 {% block navbar %}
-<div class="respondent-bar">
+{% if not embedded %}<div class="respondent-bar">
     <a href="{{ back_url }}" class="btn btn-sm btn-ghost"><i class="fa-solid fa-arrow-left rtl:rotate-180"></i> {% trans "Go Back" %}</a>
     <span class="mx-auto text-sm text-center"><i class="fa-solid fa-eye"></i> {% trans "Preview Mode: Responses will not be saved." %}</span>
     {% include "partials/theme_toggle.html" %}
-</div>
+</div>{% endif %}
 {% endblock %}
 
 {% block content %}

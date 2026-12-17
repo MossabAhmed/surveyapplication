@@ -16,7 +16,7 @@
             <span class="type-icon" title="{{ spec.name }}"><i class="fa-solid {{ spec.icon }}"></i></span>
             <span class="q-summary"></span>
             <span class="q-required badge badge-sm badge-soft badge-error" hidden>{% trans "Required" %}</span>
-            <span class="q-warning" title="{% trans 'Unfinished question' %}"><i class="fa-solid fa-triangle-exclamation"></i></span>
+            <span class="q-warning"><i class="fa-solid fa-circle-exclamation"></i><span class="hidden sm:inline">{% trans "Unfinished" %}</span></span>
         </button>
         <span class="q-actions">
             <button type="button" data-act="up" title="{% trans 'Move Up' %}" aria-label="{% trans 'Move Up' %}"><i class="fa-solid fa-arrow-up"></i></button>

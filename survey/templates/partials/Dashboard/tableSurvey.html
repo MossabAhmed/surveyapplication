@@ -4,21 +4,21 @@ any 'recently_viewed': recently_viewed, # list of recently viewed items }
 {%endcomment %}
 <div class="w-full">
   <!-- Start coding here -->
-  <div class="bg-base-100 shadow-sm hover:shadow-md transition-shadow duration-300 border border-base-300 relative sm:rounded-xl overflow-hidden w-full">
+  <div class="bg-base-100 shadow-sm border border-base-300 relative sm:rounded-xl overflow-hidden w-full">
     <!-- header bar -->
     {% url 'Dashboard' as dashboard_url %}
     {% include "partials/table_filters.html" with filter_url=dashboard_url filter_target=".survey-table-body" filter_form_id="dashboard-filter-form" show_dashboard_actions=True %}
     <!-- Table Content-->
-    <div class="overflow-x-auto min-h-[400px] pb-60">
-      <table class="w-full text-sm text-left text-base-content/65">
+    <div class="overflow-x-auto ">
+      <table class="w-full min-w-[60rem] table-fixed text-sm text-left text-base-content/65">
         <thead class="text-xs text-base-content uppercase bg-base-200 pb-7">
           <tr>
             <th scope="col" class="px-8 py-3 w-[18%] text-center">{% trans "Title" %}</th>
-            <th scope="col" class="px-8 py-3 w-[32%] text-center">{% trans "Description" %}</th>
-            <th scope="col" class="px-8 py-3 w-[10%] text-center">{% trans "Status" %}</th>
-            <th scope="col" class="px-8 py-3 w-[10%] text-center">{% trans "Responses" %}</th>
+            <th scope="col" class="px-8 py-3 w-[26%] text-center">{% trans "Description" %}</th>
+            <th scope="col" class="px-8 py-3 w-[14%] text-center">{% trans "Status" %}</th>
+            <th scope="col" class="px-8 py-3 w-[16%] text-center">{% trans "Responses" %}</th>
             <th scope="col" class="px-8 py-3 w-[15%] text-center">{% trans "Last Updated" %}</th>
-            <th scope="col" class="px-8 py-3 text-center">{% trans "Actions" %}</th>
+            <th scope="col" class="px-8 py-3 w-[11%] text-center">{% trans "Actions" %}</th>
           </tr>
         </thead>
         <tbody id="htmx-spinner survey-table-body" class="survey-table-body">

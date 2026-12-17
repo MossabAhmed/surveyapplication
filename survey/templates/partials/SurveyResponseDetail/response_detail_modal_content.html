@@ -7,7 +7,7 @@
                 <h3 class="font-bold text-xl text-base-content">{% trans "Response Details" %}</h3>
                 <p class="text-xs text-base-content/65 mt-0.5">
                     {% if response.respondent %}
-                        {% trans "by" %} <span class="text-primary font-semibold">{{ response.respondent.username }}</span>
+                        {% trans "by" %} <span class="text-primary-ink font-semibold">{{ response.respondent.username }}</span>
                     {% else %}
                         {% trans "Anonymous" %}
                     {% endif %}
@@ -29,7 +29,7 @@
                 {% if answer.is_section %}
                 <div class="bg-base-200 p-4 rounded-xl border border-base-300 mt-2">
                     <h3 class="font-bold text-lg text-base-content flex items-center gap-2">
-                        <i class="fa-solid fa-layer-group text-primary"></i>
+                        <i class="fa-solid fa-layer-group text-primary-ink"></i>
                         {{ answer.question.label }}
                     </h3>
                 </div>
@@ -38,7 +38,7 @@
                     <div class="absolute left-0 rtl:left-auto rtl:right-0 top-0 bottom-0 w-1 bg-base-200 group-hover/card:bg-primary transition-colors"></div>
                     
                     <h4 class="font-bold text-base-content mb-3 text-sm flex items-start gap-3">
-                        <span class="inline-flex items-center justify-center h-6 w-6 rounded bg-base-200 text-base-content/65 text-xs font-bold shrink-0 mt-0.5 group-hover/card:bg-primary/10 group-hover/card:text-primary transition-colors">
+                        <span class="inline-flex items-center justify-center h-6 w-6 rounded bg-base-200 text-base-content/65 text-xs font-bold shrink-0 mt-0.5 group-hover/card:bg-primary/10 group-hover/card:text-primary-ink transition-colors">
                             {{ answer.real_position }}
                         </span>
                         <div class="flex flex-col">

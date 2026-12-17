@@ -1,6 +1,7 @@
 from django.contrib.auth.decorators import login_required
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, render
+from django.utils.translation import gettext as _
 
 from survey.models import (
     LikertQuestion, MatrixQuestion, MultiChoiceQuestion, Question, RankQuestion, RatingQuestion, Survey,
@@ -19,7 +20,7 @@ def SurveyAnalytics(request, uuid):
     # 2. Handle Filtering
     selected_section_id = request.GET.get('section', 'all')
     questions_to_analyze = []
-    current_section_label = "All Sections"
+    current_section_label = _("All Sections")
 
     if selected_section_id == 'all':
         # Flatten all questions from all sections
@@ -114,7 +115,7 @@ def GetChartData(request, uuid, question_id):
 @login_required
 def correlation_table(request, uuid):
     survey = get_object_or_404(Survey, uuid=uuid, created_by=request.user)
-    questions_id = request.GET.getlist('correlation_question', None)
+    questions_id = [pk for pk in request.GET.getlist('correlation_question') if pk.isdigit()]
     split_count = request.GET.get('split', 1)
 
     if not questions_id:

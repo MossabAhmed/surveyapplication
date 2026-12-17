@@ -43,7 +43,7 @@ def test_organize_survey_sections():
     # 1. General/Intro (Default) containing Q1
     # 2. Demographics containing Q2
     assert len(sections) == 2
-    assert sections[0]['label'] == 'General / Introduction'
+    assert sections[0]['label'] == 'Introduction'
     assert sections[0]['questions'][0].label == "Q1"
     
     assert sections[1]['label'] == 'Demographics'
@@ -245,10 +245,10 @@ class TestSurveyDataBySections:
         results = get_survey_data_by_sections(survey, format_type='raw')
         
         assert len(results) == 2
-        assert results[0]['title'] == "User Research / Start"
+        assert results[0]['title'] == "Introduction"
         assert "Q1" in results[0]['header']
         
-        assert results[1]['title'] == "User Research / Personal Info"
+        assert results[1]['title'] == "Personal Info"
         assert "Q2" in results[1]['header']
 
     def test_numeric_expansion_in_sections(self):
@@ -354,8 +354,8 @@ class TestSurveyDataBySections:
 
         # --- CHECK SECTION 1 ---
         row_data1 = results[0]['rows'][0][2]
-        # Expecting a string like "Row A: 'Col 1' | Row B: 'Col 2'"
-        assert "Row A: 'Col 1'" in row_data1
+        # Expecting a string like "Row A: Col 1 | Row B: 'Col 2'"
+        assert "Row A: Col 1" in row_data1
         assert "|" in row_data1
 
         # --- CHECK SECTION 2 ---

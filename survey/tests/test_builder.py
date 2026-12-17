@@ -262,3 +262,72 @@ class DataTests(EditorCase):
         with self.assertNumQueries(len(few)):
             response = self.client.get(url)
         self.assertEqual(response.context["analytics_data"][0]["distribution"], {"a": 32, "b": 0})
+
+
+class BackgroundSaveTests(EditorCase):
+    """Buttons of the editor save with fetch(): the answer is JSON and the page stays."""
+
+    def send(self, survey, action="save", **changes):
+        data = self.form_of(survey).as_post()
+        data.update(changes, action=action)
+        return self.client.post(
+            reverse("EditSurvey", args=[survey.uuid]), data, headers={"Accept": "application/json"}).json()
+
+    def test_save_and_refuse(self):
+        survey = self.make_survey("published")
+        reply = self.send(survey, **{"questions-0-label": "New text"})
+        self.assertEqual((reply["status"], reply["autosave_url"], reply["messages"][0]["type"]), ("saved", "", "success"))
+        self.assertIn("New text", self.labels(survey))
+        reply = self.send(survey, **{"questions-1-options": "[]"})
+        self.assertEqual((reply["status"], list(reply["question_errors"])), ("refused", ["1"]))
+
+    def test_publish_redirects_to_the_link(self):
+        survey = self.make_survey()
+        reply = self.send(survey, action="publish")
+        self.assertEqual((reply["status"], reply["url"][-6:]), ("redirect", "#share"))
+
+
+class ProductionTests(EditorCase):
+    def test_htmx_answers_carry_their_messages(self):
+        survey = self.make_survey()
+        url = reverse("ToggleSurveyStatus", args=[survey.uuid])
+        self.assertIn('"success"', self.client.post(url, headers={"HX-Request": "true"})["HX-Trigger"])
+        self.assertNotContains(self.client.get(reverse("Dashboard")), "pageMessages")
+
+    def test_public_pages(self):
+        self.client.logout()
+        for name in ("healthz", "robots", "privacy", "account_login", "account_signup", "account_reset_password"):
+            self.assertEqual(self.client.get(reverse(name)).status_code, 200, name)
+        self.assertEqual(self.client.get("/nothing-here").status_code, 404)
+
+    def test_account_pages(self):
+        for name in ("account", "account_email", "account_change_password"):
+            self.assertEqual(self.client.get(reverse(name)).status_code, 200, name)
+
+    def test_delete_account_needs_the_password(self):
+        self.user.set_password("pw-Test-123")
+        self.user.save()
+        self.client.force_login(self.user)
+        survey = self.make_survey(count=1)
+        TextQuestion.objects.create(survey=survey, label="t", position=2)
+        self.client.post(reverse("delete_account"), {"confirmation": "wrong"})
+        self.assertEqual(Survey.objects.count(), 1)
+        self.client.post(reverse("delete_account"), {"confirmation": "pw-Test-123"})
+        self.assertEqual((Survey.objects.count(), type(self.user).objects.filter(pk=self.user.pk).count()), (0, 0))
+
+    def test_backup_can_be_restored(self):
+        import tempfile
+        from pathlib import Path
+
+        from django.core.management import call_command
+
+        survey = self.make_survey(count=1)
+        RankQuestion.objects.create(survey=survey, label="k", options=["a", "b"], position=2)
+        answer = Answer.objects.create(
+            response=Response.objects.create(survey=survey), question=survey.questions.first(), answer_data="a")
+        with tempfile.TemporaryDirectory() as folder:
+            call_command("backup", dir=folder, stdout=io.StringIO())
+            self.user.delete()
+            call_command("loaddata", str(next(Path(folder).glob("*.json.gz"))), verbosity=0)
+        self.assertEqual([type(q) for q in Question.objects.order_by("position")], [LikertQuestion, RankQuestion])
+        self.assertEqual(Answer.objects.get(pk=answer.pk).question.options, ["a", "b"])

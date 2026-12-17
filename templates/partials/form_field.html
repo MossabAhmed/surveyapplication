@@ -1,0 +1,14 @@
+{% load i18n %}
+<div class="field">
+    <label for="{{ field.id_for_label }}">{{ label|default:field.label }}</label>
+    {% if field.field.widget.input_type == "password" %}
+    <div class="relative" x-data="{ shown: false }">
+        <input :type="shown ? 'text' : 'password'" type="password" name="{{ field.html_name }}" id="{{ field.id_for_label }}" required autocomplete="{{ field.field.widget.attrs.autocomplete|default:'current-password' }}" class="input w-full pe-12{% if field.errors %} input-error{% endif %}">
+        <button type="button" @click="shown = !shown" class="absolute inset-y-0 end-0 grid place-items-center w-12 text-base-content/65 z-1" :aria-pressed="shown" aria-label="{% trans 'Show password' %}"><i class="fa-regular" :class="shown ? 'fa-eye-slash' : 'fa-eye'"></i></button>
+    </div>
+    {% else %}
+    <input type="{{ field.field.widget.input_type }}" name="{{ field.html_name }}" id="{{ field.id_for_label }}" value="{{ field.value|default_if_none:'' }}" {% if field.field.required %}required{% endif %} {% if autofocus %}autofocus{% endif %} autocomplete="{{ field.field.widget.attrs.autocomplete|default:'on' }}" class="input w-full{% if field.errors %} input-error{% endif %}">
+    {% endif %}
+    {% for error in field.errors %}<p class="field-error mt-1.5">{{ error }}</p>{% endfor %}
+    {% if field.help_text and not hide_help %}<small>{{ field.help_text }}</small>{% endif %}
+</div>

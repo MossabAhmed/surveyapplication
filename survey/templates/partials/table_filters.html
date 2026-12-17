@@ -16,7 +16,7 @@
         type="text" 
         name="search" 
         value="{{ query|default:'' }}" 
-        class="bg-base-200 border border-base-300 text-base-content text-sm rounded-lg focus:ring-primary-500 focus:border-primary-500 block w-full ps-10 p-2" 
+        class="bg-base-200 border border-base-300 text-base-content text-sm rounded-lg focus:border-primary block w-full ps-10 p-2" 
         placeholder="{% trans 'Search surveys...' %}" 
         hx-get="{% if filter_url %}{{ filter_url }}{% else %}{% url 'Responses' %}{% endif %}" 
         hx-target="{{ filter_target|default:'#responses-table-and-pagination-container' }}" 
@@ -34,7 +34,7 @@
     <!-- State Filter -->
     <select 
       name="state_filter" 
-      class="bg-base-200 border border-base-300 text-base-content text-sm rounded-lg focus:ring-primary-500 focus:border-primary-500 block w-full md:w-48 p-2.5 pe-8" 
+      class="bg-base-200 border border-base-300 text-base-content text-sm rounded-lg focus:border-primary block w-full md:w-48 p-2.5 pe-8" 
       hx-get="{% if filter_url %}{{ filter_url }}{% else %}{% url 'Responses' %}{% endif %}" 
       hx-target="{{ filter_target|default:'#responses-table-and-pagination-container' }}" 
       hx-swap="innerHTML" 
@@ -52,7 +52,7 @@
     <!-- Responses Filter -->
     <select 
       name="responses_filter" 
-      class="bg-base-200 border border-base-300 text-base-content text-sm rounded-lg focus:ring-primary-500 focus:border-primary-500 block w-full md:w-48 p-2.5 pe-8" 
+      class="bg-base-200 border border-base-300 text-base-content text-sm rounded-lg focus:border-primary block w-full md:w-48 p-2.5 pe-8" 
       hx-get="{% if filter_url %}{{ filter_url }}{% else %}{% url 'Responses' %}{% endif %}" 
       hx-target="{{ filter_target|default:'#responses-table-and-pagination-container' }}" 
       hx-swap="innerHTML" 
@@ -75,7 +75,7 @@
             id="start_date"
             name="start_date" 
             value="{{ start_date|default:'' }}" 
-            class="bg-base-200 border border-base-300 text-base-content text-sm rounded-lg focus:ring-primary-500 focus:border-primary-500 block p-2.5" 
+            class="bg-base-200 border border-base-300 text-base-content text-sm rounded-lg focus:border-primary block p-2.5" 
             hx-get="{% if filter_url %}{{ filter_url }}{% else %}{% url 'Responses' %}{% endif %}" 
             hx-target="{{ filter_target|default:'#responses-table-and-pagination-container' }}" 
             hx-swap="innerHTML" 
@@ -93,7 +93,7 @@
             id="end_date" 
             name="end_date" 
             value="{{ end_date|default:'' }}" 
-            class="bg-base-200 border border-base-300 text-base-content text-sm rounded-lg focus:ring-primary-500 focus:border-primary-500 block p-2.5" 
+            class="bg-base-200 border border-base-300 text-base-content text-sm rounded-lg focus:border-primary block p-2.5" 
             hx-get="{% if filter_url %}{{ filter_url }}{% else %}{% url 'Responses' %}{% endif %}" 
             hx-target="{{ filter_target|default:'#responses-table-and-pagination-container' }}" 
             hx-swap="innerHTML" 
@@ -106,6 +106,6 @@
     </div>
     
     <!-- Spinner -->
-    <span id="htmx-spinner" class="htmx-indicator loading loading-spinner text-primary loading-md"></span>
+    <span id="htmx-spinner" class="htmx-indicator loading loading-spinner text-primary-ink loading-md"></span>
   </div>
 </form>

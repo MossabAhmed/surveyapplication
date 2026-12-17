@@ -1,0 +1,16 @@
+{% load i18n %}
+<dialog class="modal" open aria-labelledby="share-title">
+    <div class="modal-box max-w-2xl p-6 sm:p-8">
+        <form method="dialog"><button class="btn btn-sm btn-circle btn-ghost absolute end-4 top-4" aria-label="{% trans 'Close' %}"><i class="fa-solid fa-xmark"></i></button></form>
+        <h3 id="share-title" class="text-xl font-bold pe-10">{% trans "Share the survey" %}</h3>
+        <p class="text-base-content/70 mb-6 truncate">{{ survey.title }}</p>
+        {% if survey.state == 'published' %}
+            {% include "partials/share_box.html" %}
+        {% else %}
+            <p class="mb-6">{% if survey.state == 'draft' %}{% trans "This survey is a draft. Publish it first to get a link and a code." %}{% else %}{% trans "This survey is closed and accepts no answers. Restore it, then publish it to share it." %}{% endif %}</p>
+            <button type="button" class="btn btn-primary" hx-post="{% url 'ToggleSurveyStatusConfirm' survey.uuid %}" hx-target="#modal-container" hx-swap="innerHTML">
+                {% if survey.state == 'draft' %}<i class="fa-solid fa-paper-plane rtl:-scale-x-100"></i> {% trans "Publish" %}{% else %}<i class="fa-solid fa-rotate-left"></i> {% trans "Restore" %}{% endif %}</button>
+        {% endif %}
+    </div>
+    <form method="dialog" class="modal-backdrop"><button>{% trans "Close" %}</button></form>
+</dialog>

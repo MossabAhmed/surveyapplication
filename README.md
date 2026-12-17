@@ -17,14 +17,35 @@ python manage.py runserver
 
 ثم افتح http://127.0.0.1:8000
 
+## بيانات تجريبية
+
+```
+python manage.py demo_data
+```
+
+ينشئ حساباً منفصلاً باسم `demo` وكلمة المرور `demo12345`، فيه 26 استبياناً وآلاف الردود. لا يمس حساباتك.
+
+- `python manage.py demo_data --responses 3000` لعدد أكبر من الردود.
+- `python manage.py demo_data --clear` لحذف كل ما أنشأه الأمر.
+- الأمر مرفوض على الموقع المنشور لأن كلمة المرور معروفة، إلا مع `--force`.
+
+## تغيير لون الموقع
+
+ضع اللون في ملف `.env` ثم أعد تشغيل الموقع، دون `npm run build`:
+
+```
+SITE_COLOR=#1f6fb2
+```
+
 ## تعديل التصميم
 
-بعد تعديل القوالب أو `survey/static/survey/input.css` أعد بناء ملف التنسيق:
+ملف التصميم هو `frontend/input.css`، والناتج `survey/static/survey/output.css`. بعد تعديل القوالب أو ملف التصميم:
 
 ```bash
-npm ci
 npm run build      # أو npm run watch أثناء العمل
 ```
+
+يحتاج Node 18 أو أحدث، ويثبّت حزمه بنفسه في أول مرة.
 
 ## الاختبارات
 
@@ -42,7 +63,6 @@ python -m pytest
 | `survey/static/survey/builder.js` | المحرر: السحب والإفلات والحفظ التلقائي |
 | `survey/static/vendor/` | المكتبات والخطوط بإصدارات ثابتة |
 
-## النشر على Render
+## النشر
 
-أمر البناء `./build.sh` وأمر التشغيل `gunicorn project.wsgi`.
-متغيرات البيئة: `SECRET_KEY` (إلزامي)، `DATABASE_URL`، و`GOOGLE_CLIENT_ID` و`GOOGLE_CLIENT_SECRET` لتسجيل الدخول بحساب Google.
+انظر [DEPLOY.md](DEPLOY.md).

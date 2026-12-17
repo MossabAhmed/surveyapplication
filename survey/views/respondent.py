@@ -1,5 +1,6 @@
 """Public side: opening, previewing and submitting a survey."""
 import logging
+import re
 
 from django.conf import settings
 from django.contrib import messages
@@ -8,12 +9,11 @@ from django.contrib.auth.decorators import login_required
 from django.core.cache import cache
 from django.db import transaction
 from django.db.models import F
-from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
-from django.utils.translation import gettext as _
+from django.views.decorators.clickjacking import xframe_options_sameorigin
 
 from survey.models import Answer, Response, Survey
 from survey.services.respondent import page_context
@@ -38,11 +38,15 @@ def survey_Start_View(request, uuid):
         next_url = request.path
         return redirect(f"{login_url}?next={next_url}")
         
-    # Increment view count atomically; update() does not touch the auto_now `last_updated`.
-    Survey.objects.filter(pk=survey.pk).update(view_count=F('view_count') + 1)
+    # One view per visitor: not the author, not a reload, not the robots that fetch a link
+    # to draw its card in a chat. update() does not touch the auto_now `last_updated`.
+    started_key = f'survey_started_{survey.uuid}'
+    robot = re.search(r'bot|crawl|spider|preview|whatsapp|facebookexternalhit|telegram', request.META.get('HTTP_USER_AGENT', ''), re.I)
+    if started_key not in request.session and request.user != survey.created_by and not robot:
+        Survey.objects.filter(pk=survey.pk).update(view_count=F('view_count') + 1)
 
     # Remember when the respondent opened the survey (used for completion time).
-    request.session[f'survey_started_{survey.uuid}'] = int(timezone.now().timestamp())
+    request.session[started_key] = int(timezone.now().timestamp())
 
     if _already_responded(request, survey):
         return render(request, 'Thanks.html', {'survey': survey, 'already_responded': True})
@@ -51,6 +55,7 @@ def survey_Start_View(request, uuid):
 
 
 @login_required
+@xframe_options_sameorigin
 def survey_preview_view(request, uuid):
     """Read-only preview of a saved survey (owner only)"""
     survey = get_object_or_404(Survey, uuid=uuid, created_by=request.user)
@@ -64,6 +69,7 @@ def survey_preview_view(request, uuid):
     return render(request, 'Survey_preview.html', {
         **page_context(survey),
         'back_url': back_url,
+        'embedded': 'embedded' in request.GET,
     })
 
 
@@ -103,7 +109,7 @@ def survey_submit(request, uuid):
         return redirect(f"{reverse('respondent_login')}?next={next_url}")
 
     if _is_rate_limited(request, survey):
-        return HttpResponse(_("Too many submissions. Please try again later."), status=429)
+        return render(request, '429.html', status=429)
 
     if _already_responded(request, survey):
         return render(request, 'Thanks.html', {'survey': survey, 'already_responded': True})
@@ -137,7 +143,7 @@ def survey_submit(request, uuid):
             ])
     except Exception:
         logger.exception("Could not save a response for survey %s", survey.pk)
-        return HttpResponse(_("An error occurred while submitting the survey."), status=500)
+        return render(request, '500.html', status=500)
 
     request.session.pop(started_key, None)
     if survey.limit_one_response:

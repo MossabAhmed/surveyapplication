@@ -7,7 +7,208 @@ function toggleTheme() {
   document.dispatchEvent(new CustomEvent("themechange"));
 }
 
+/*
+ * Notifications: one fixed corner, never in the flow of the page.
+ * notify("text", "success" | "error" | "warning" | "info", { label, run })
+ */
+function notify(text, type = "info", action = null) {
+  const box = document.getElementById("notices");
+  const icons = { success: "fa-circle-check", error: "fa-circle-exclamation", warning: "fa-triangle-exclamation" };
+  const notice = document.createElement("div");
+  notice.className = "notice";
+  notice.dataset.type = type;
+  const icon = document.createElement("i");
+  icon.className = `fa-solid ${icons[type] || "fa-circle-info"}`;
+  const body = document.createElement("p");
+  body.textContent = text;
+  notice.append(icon, body);
+
+  let timer;
+  const close = () => {
+    clearTimeout(timer);
+    notice.classList.add("is-leaving");
+    setTimeout(() => notice.remove(), 200);
+  };
+  const button = (className, label, content, run) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = className;
+    b.setAttribute("aria-label", label);
+    b.append(content);
+    b.addEventListener("click", () => { if (run) run(); close(); });
+    notice.append(b);
+  };
+  if (action) button("notice-action", action.label, action.label, action.run);
+  const cross = document.createElement("i");
+  cross.className = "fa-solid fa-xmark";
+  button("", box.dataset.close, cross);
+
+  // Errors stay longer; reading (hover) pauses the countdown.
+  const wait = () => { timer = setTimeout(close, type === "error" || type === "warning" ? 10000 : action ? 7000 : 4000); };
+  notice.addEventListener("mouseenter", () => clearTimeout(timer));
+  notice.addEventListener("mouseleave", wait);
+  // The same message twice replaces the first; three at most.
+  for (const other of [...box.children]) if (other.querySelector("p").textContent === text) other.remove();
+  while (box.children.length >= 3) box.firstElementChild.remove();
+  box.append(notice);
+  if (box.showPopover) { // above open dialogs too
+    if (box.matches(":popover-open")) box.hidePopover();
+    box.showPopover();
+  }
+  wait();
+  return close;
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  (window.pageMessages || []).forEach((m) => notify(m.text, m.type));
+  document.body.addEventListener("notify", (event) => event.detail.messages.forEach((m) => notify(m.text, m.type)));
+
+  drawQrCodes();
+
+  if (!window.htmx) return;
+  // A part of the page being replaced keeps its height until the new content is in.
+  document.body.addEventListener("htmx:beforeSwap", ({ detail }) => {
+    const parent = detail.target?.parentElement;
+    if (!parent || detail.target.closest("dialog, #modal-container")) return;
+    parent.style.minHeight = `${parent.offsetHeight}px`;
+    setTimeout(() => { parent.style.minHeight = ""; }, 400);
+  });
+  // Dialogs sent by the server: open them properly (focus, Escape key).
+  document.body.addEventListener("htmx:afterSwap", () => {
+    const dialog = document.querySelector("#modal-container dialog[open]");
+    if (!dialog || dialog.matches(":modal")) return;
+    dialog.removeAttribute("open");
+    dialog.showModal();
+    drawQrCodes(dialog);
+    dialog.addEventListener("close", () => dialog.remove());
+  });
+  const failed = () => notify(document.body.dataset.failed, "error");
+  document.body.addEventListener("htmx:responseError", failed);
+  document.body.addEventListener("htmx:sendError", failed);
+});
+
+function copyText(text) {
+  if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text);
+  const area = document.createElement("textarea"); // plain http
+  area.value = text;
+  area.style.position = "fixed";
+  (document.querySelector("dialog[open]") || document.body).append(area);
+  area.select();
+  document.execCommand("copy");
+  area.remove();
+  return Promise.resolve();
+}
+
+/* ---------------------------------------------------------------- Preview */
+/** Show a survey over the current page. The back button and Escape close it. */
+function openPreview(url) {
+  const box = document.getElementById("preview-window");
+  const frame = document.createElement("iframe");
+  frame.title = box.getAttribute("aria-label");
+  const target = new URL(url, location.href);
+  target.searchParams.set("embedded", "1");
+  frame.src = target;
+  box.querySelector(".stage").replaceChildren(frame);
+  box.showModal();
+  history.pushState({ preview: true }, "");
+}
+function previewBox() { return document.getElementById("preview-window"); }
+// The entry added by openPreview is removed quietly: without this, htmx would
+// take "back" for a page change and draw the whole page again.
+let leavingPreview = false;
+window.addEventListener("popstate", (event) => {
+  const box = previewBox();
+  if (!leavingPreview && !box?.open) return;
+  event.stopImmediatePropagation();
+  leavingPreview = false;
+  if (box?.open) box.close();
+}, true);
+document.addEventListener("close", (event) => {
+  if (event.target.id !== "preview-window") return;
+  event.target.querySelector(".stage").replaceChildren();
+  if (history.state?.preview) { leavingPreview = true; history.back(); }
+}, true);
+document.addEventListener("click", (event) => {
+  if (event.target.closest("[data-preview-close]")) previewBox().close();
+  const size = event.target.closest("[data-preview-size]");
+  if (size) {
+    previewBox().classList.toggle("is-phone", size.dataset.previewSize === "phone");
+    previewBox().querySelectorAll("[data-preview-size]").forEach((b) => b.setAttribute("aria-pressed", b === size));
+  }
+  const link = event.target.closest("a[data-preview]");
+  if (!link || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  event.preventDefault();
+  openPreview(link.href);
+});
+
+/* ------------------------------------------------------ Link and QR code */
+function makeQr(url) {
+  const code = qrcode(0, "M");
+  code.addData(url);
+  code.make();
+  return code;
+}
+function drawQrCodes(root = document) {
+  root.querySelectorAll("[data-qr]:empty").forEach((box) => {
+    box.innerHTML = makeQr(box.dataset.qr).createSvgTag({ scalable: true, margin: 0 });
+  });
+}
+document.addEventListener("click", (event) => {
+  const copy = event.target.closest("[data-copy]");
+  if (copy) copyText(copy.dataset.copy).then(() => notify(copy.dataset.copied, "success"));
+  const download = event.target.closest("[data-qr-download]");
+  if (!download) return;
+  const code = makeQr(download.parentElement.querySelector("[data-qr]").dataset.qr);
+  const cell = 16, margin = 4, size = (code.getModuleCount() + margin * 2) * cell;
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = size;
+  const context = canvas.getContext("2d");
+  context.fillStyle = "#fff";
+  context.fillRect(0, 0, size, size);
+  context.translate(margin * cell, margin * cell);
+  code.renderTo2dContext(context, cell);
+  const link = document.createElement("a");
+  link.download = `${download.dataset.qrDownload}.png`;
+  link.href = canvas.toDataURL("image/png");
+  link.click();
+});
+
 document.addEventListener("alpine:init", () => {
+  /** A menu placed next to its button, above everything: opening it never stretches the table. */
+  Alpine.data("rowMenu", () => ({
+    open: false,
+    toggle() {
+      this.open = !this.open;
+      if (!this.open) return;
+      this.$refs.menu.style.visibility = "hidden"; // until it is in place
+      this.$nextTick(() => {
+        const button = this.$refs.button.getBoundingClientRect();
+        const menu = this.$refs.menu;
+        const rtl = document.documentElement.dir === "rtl";
+        const width = menu.offsetWidth, height = menu.offsetHeight;
+        const left = rtl ? button.left : button.right - width;
+        const below = button.bottom + 6 + height <= innerHeight;
+        menu.style.left = `${Math.max(8, Math.min(left, document.documentElement.clientWidth - width - 8))}px`;
+        menu.style.top = `${below ? button.bottom + 6 : Math.max(8, button.top - height - 6)}px`;
+        menu.style.visibility = "";
+      });
+    },
+  }));
+
+  /** Dashboard chart: a day can be picked, and a survey card shows its share of the bars. */
+  Alpine.data("activity", (days) => ({
+    days,
+    day: null,
+    share: null,
+    get top() { return Math.max(1, ...this.days.map((d) => d.n)); },
+    get caption() {
+      if (this.day !== null) return { n: this.days[this.day].n, label: this.days[this.day].label };
+      const list = this.share ? this.share.values : this.days.map((d) => d.n);
+      return { n: list.reduce((a, b) => a + b, 0), label: this.share ? this.share.title : "" };
+    },
+    height(n) { return `${(n * 100) / this.top}%`; },
+  }));
+
   // Respondent screens: one page at a time, checked before moving on.
   Alpine.data("surveyFlow", (total, started, oneByOne) => ({
     started,
@@ -68,6 +269,13 @@ document.addEventListener("alpine:init", () => {
       if (!box) return;
       box.classList.remove("is-missing");
       this.showError = false;
+    },
+
+    /** The survey is sent once, even on a double click. */
+    sending: false,
+    submit(event) {
+      if (this.sending || !this.check()) return event.preventDefault();
+      this.sending = true;
     },
 
     /** One-question mode: 1-9 choose, Enter goes on. */

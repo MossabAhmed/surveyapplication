@@ -1,10 +1,11 @@
 """Numbers shown on the analytics page."""
 import math
 
-from django.utils.translation import get_language
+from django.utils.translation import get_language, gettext as _
 
 from survey.models import (
-    LikertQuestion, MatrixQuestion, MultiChoiceQuestion, RankQuestion, RatingQuestion, SectionHeader,
+    Answer, LikertQuestion, MatrixQuestion, MultiChoiceQuestion, RankQuestion, RatingQuestion, SectionHeader,
+    TextQuestion,
 )
 from .export import get_survey_export_data
 
@@ -17,7 +18,7 @@ def organize_survey_sections(survey):
     all_questions = survey.questions.all().order_by('position')
     sections = []
     # Create a default "General" or first section
-    current_section = {'id': 'initial', 'label': 'General / Introduction', 'questions': []}
+    current_section = {'id': 'initial', 'label': _("Introduction"), 'questions': []}
     sections.append(current_section)
     
     for q in all_questions:
@@ -71,6 +72,10 @@ def get_question_analytics(question):
         data['distribution'] = question.get_average_ranks()
         data['chart_type'] = 'bar'
         
+    elif isinstance(question, TextQuestion):
+        answers = Answer.objects.filter(question=question).exclude(answer_data='').order_by('-response__created_at')
+        data['latest_texts'] = list(answers.values_list('answer_data', 'response__created_at')[:8])
+
     elif isinstance(question, MatrixQuestion):
         # Override total_question_answers for MatrixQuestion to exclude empty submissions
         # (Matrix answers are saved as dicts with empty strings, so generic exclude fails)

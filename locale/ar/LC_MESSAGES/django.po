@@ -1863,3 +1863,330 @@ msgstr[2] "ردّان"
 msgstr[3] "%(n)s ردود"
 msgstr[4] "%(n)s رداً"
 msgstr[5] "%(n)s رد"
+
+msgid "responses in the last 14 days"
+msgstr "رداً في آخر 14 يوماً"
+
+#, python-format
+msgid "Hello %(name)s"
+msgstr "مرحباً %(name)s"
+
+msgid "Privacy"
+msgstr "الخصوصية"
+
+msgid "Send this link to your respondents, or print the code."
+msgstr "أرسل هذا الرابط إلى المشاركين، أو اطبع الرمز."
+
+msgid "WhatsApp"
+msgstr "واتساب"
+
+msgid "Telegram"
+msgstr "تيليغرام"
+
+msgid "survey-code"
+msgstr "رمز-الاستبيان"
+
+msgid "Download the code"
+msgstr "تنزيل الرمز"
+
+msgid "This page does not exist"
+msgstr "هذه الصفحة غير موجودة"
+
+msgid "The link may be wrong, or the survey is closed."
+msgstr "قد يكون الرابط خاطئاً، أو أن الاستبيان أُغلق."
+
+msgid "Back to the home page"
+msgstr "العودة إلى الصفحة الرئيسية"
+
+msgid "This page has expired"
+msgstr "انتهت صلاحية هذه الصفحة"
+
+msgid "You cannot open this page"
+msgstr "لا يمكنك فتح هذه الصفحة"
+
+msgid "Go back, reload the page and try again."
+msgstr "ارجع إلى الصفحة السابقة، وأعد تحميلها، ثم حاول مرة أخرى."
+
+msgid "Log in with the right account and try again."
+msgstr "سجّل الدخول بالحساب الصحيح ثم حاول مرة أخرى."
+
+msgid "If you answer a survey"
+msgstr "إذا أجبت عن استبيان"
+
+msgid ""
+"We store your answers, the date, and the time you took. The author of the "
+"survey can see them. When a survey asks you to log in, your account is "
+"linked to your answers."
+msgstr ""
+"نحفظ إجاباتك وتاريخها والوقت الذي استغرقته، ويستطيع صاحب الاستبيان رؤيتها. "
+"وإذا طلب الاستبيان تسجيل الدخول، يُربط حسابك بإجاباتك."
+
+msgid "If you create surveys"
+msgstr "إذا أنشأت استبيانات"
+
+msgid ""
+"We store your username, your email address, your encrypted password and your"
+" surveys. If you use Google to log in, we receive your name and your email "
+"address from Google."
+msgstr ""
+"نحفظ اسم المستخدم والبريد الإلكتروني وكلمة المرور مشفرة واستبياناتك. وإذا "
+"سجلت الدخول بحساب Google، نستلم منه اسمك وبريدك الإلكتروني."
+
+msgid "Cookies"
+msgstr "ملفات تعريف الارتباط"
+
+msgid ""
+"Only the cookies needed to keep you logged in and to protect the forms. No "
+"advertising and no tracking."
+msgstr ""
+"نستخدم فقط ما يلزم لإبقائك مسجلاً ولحماية النماذج. لا إعلانات ولا تتبّع."
+
+msgid "Your internet address"
+msgstr "عنوانك على الإنترنت"
+
+msgid ""
+"It is kept for a few minutes at most, to block floods of answers. It is not "
+"stored with your answers. The hosting company may keep its own technical "
+"logs."
+msgstr ""
+"يُحفظ لبضع دقائق على الأكثر لمنع الإرسال المتكرر، ولا يُخزَّن مع إجاباتك. "
+"وقد تحتفظ شركة الاستضافة بسجلاتها التقنية."
+
+msgid "Deleting your data"
+msgstr "حذف بياناتك"
+
+msgid ""
+"You can delete your account with its surveys from the My account page. To "
+"delete an answer you gave, contact the author of the survey."
+msgstr ""
+"يمكنك حذف حسابك واستبياناته من صفحة حسابي. ولحذف إجابة قدمتها، تواصل مع صاحب"
+" الاستبيان."
+
+msgid "Contact"
+msgstr "التواصل"
+
+msgid "Something went wrong. Check your connection and try again."
+msgstr "حدث خطأ. تحقق من اتصالك ثم حاول مرة أخرى."
+
+msgid "Too many attempts"
+msgstr "محاولات كثيرة"
+
+msgid "Wait a minute, then try again."
+msgstr "انتظر دقيقة ثم حاول مرة أخرى."
+
+msgid "Menu"
+msgstr "القائمة"
+
+msgid "My account"
+msgstr "حسابي"
+
+msgid "Show password"
+msgstr "إظهار كلمة المرور"
+
+msgid "What matters most to you in a survey?"
+msgstr "ما أهم شيء في الاستبيان برأيك؟"
+
+msgid "Easy to answer"
+msgstr "سهولة الإجابة"
+
+msgid "Beautiful design"
+msgstr "جمال التصميم"
+
+msgid "Clear results"
+msgstr "وضوح النتائج"
+
+msgid "Try it: choose an answer."
+msgstr "جرّب: اختر إجابة."
+
+msgid "An example with sample numbers. Your surveys work the same way."
+msgstr "مثال بأرقام تجريبية. هكذا تعمل استبياناتك."
+
+msgid "How your data is used"
+msgstr "كيف تُستخدم بياناتك"
+
+msgid "Username"
+msgstr "اسم المستخدم"
+
+msgid "Change"
+msgstr "تغيير"
+
+msgid "Set a password"
+msgstr "تعيين كلمة مرور"
+
+msgid "Delete my account"
+msgstr "حذف حسابي"
+
+msgid ""
+"Deletes your account, your surveys and all their answers. This cannot be "
+"undone."
+msgstr "يحذف حسابك واستبياناتك وكل إجاباتها، ولا يمكن التراجع عن ذلك."
+
+msgid "Enter your password to confirm"
+msgstr "أدخل كلمة المرور للتأكيد"
+
+msgid "Delete permanently"
+msgstr "حذف نهائي"
+
+#, python-format
+msgid "Type %(name)s to confirm"
+msgstr "اكتب %(name)s للتأكيد"
+
+msgid "Your account and your surveys were deleted."
+msgstr "حُذف حسابك واستبياناتك."
+
+msgid "Not deleted: the confirmation is not correct."
+msgstr "لم يُحذف الحساب: التأكيد غير صحيح."
+
+msgid "Administrator accounts can only be deleted from the admin site."
+msgstr "لا تُحذف حسابات المديرين إلا من لوحة الإدارة."
+
+msgid "The survey is online. You can share its link."
+msgstr "الاستبيان منشور الآن. يمكنك مشاركة رابطه."
+
+msgid "The survey is closed. Its answers are kept."
+msgstr "أُغلق الاستبيان، وإجاباته محفوظة."
+
+msgid "The survey is a draft again."
+msgstr "عاد الاستبيان إلى مسودة."
+
+#, python-format
+msgid "%(n)s survey is collecting answers now."
+msgid_plural "%(n)s surveys are collecting answers now."
+msgstr[0] "لا يوجد استبيان يستقبل الردود الآن."
+msgstr[1] "استبيان واحد يستقبل الردود الآن."
+msgstr[2] "استبيانان يستقبلان الردود الآن."
+msgstr[3] "%(n)s استبيانات تستقبل الردود الآن."
+msgstr[4] "%(n)s استبياناً يستقبل الردود الآن."
+msgstr[5] "%(n)s استبيان يستقبل الردود الآن."
+
+msgid "Delete the question"
+msgstr "حذف السؤال"
+
+msgid "This question has answers. They will be deleted with it when you save."
+msgstr "لهذا السؤال إجابات، وستُحذف معه عند الحفظ."
+
+msgid "Unfinished questions are saved once completed"
+msgstr "تُحفظ الأسئلة الناقصة عند إكمالها"
+
+msgid "The title needs your attention"
+msgstr "راجع عنوان الاستبيان"
+
+msgid "Write the text of the question."
+msgstr "اكتب نص السؤال."
+
+msgid "Write the title of the section."
+msgstr "اكتب عنوان القسم."
+
+msgid "Add at least two options."
+msgstr "أضف خيارين على الأقل."
+
+msgid "Add at least two items to evaluate."
+msgstr "أضف عنصرين على الأقل للتقييم."
+
+msgid "Add at least two steps to the scale."
+msgstr "أضف درجتين على الأقل للمقياس."
+
+msgid "This choice is repeated: {x}"
+msgstr "هذا الخيار مكرر: {x}"
+
+msgid "The minimum number of choices must be between 1 and {x}."
+msgstr "أقل عدد من الاختيارات يجب أن يكون بين 1 و{x}."
+
+msgid ""
+"The scale must go from a small number to a larger one, with 20 steps at "
+"most."
+msgstr ""
+"يجب أن يبدأ المقياس برقم أصغر وينتهي برقم أكبر، وبفارق لا يزيد على 20."
+
+msgid "Check the minimum and maximum length of the answer."
+msgstr "راجع الحد الأدنى والأقصى لطول الإجابة."
+
+msgid "Same text as question {x}. Change one of them."
+msgstr "نص السؤال مطابق للسؤال {x}. غيّر أحدهما."
+
+msgid "This section has no questions. Add one or delete the section."
+msgstr "هذا القسم بلا أسئلة. أضف سؤالاً أو احذف القسم."
+
+msgid "Add a question first."
+msgstr "أضف سؤالاً أولاً."
+
+msgid "Question {x} needs your attention."
+msgstr "راجع السؤال {x}."
+
+msgid "Questions {x} need your attention."
+msgstr "راجع الأسئلة {x}."
+
+msgid "A section needs your attention."
+msgstr "راجع القسم المفتوح."
+
+msgid ", "
+msgstr "، "
+
+msgid "This is the last saved version, without your new changes."
+msgstr "هذه آخر نسخة محفوظة، دون تعديلاتك الجديدة."
+
+msgid "Unfinished questions are not in the preview."
+msgstr "الأسئلة الناقصة لا تظهر في المعاينة."
+
+msgid "Survey link"
+msgstr "رابط الاستبيان"
+
+msgid "The link is copied."
+msgstr "نُسخ الرابط."
+
+msgid "Facebook"
+msgstr "فيسبوك"
+
+msgid "QR code"
+msgstr "رمز QR"
+
+msgid "Unfinished"
+msgstr "غير مكتمل"
+
+msgid "Share the survey"
+msgstr "مشاركة الاستبيان"
+
+msgid "This survey is a draft. Publish it first to get a link and a code."
+msgstr "هذا الاستبيان مسودة. انشره أولاً لتحصل على الرابط والرمز."
+
+msgid ""
+"This survey is closed and accepts no answers. Restore it, then publish it to"
+" share it."
+msgstr ""
+"هذا الاستبيان مغلق ولا يستقبل إجابات. أعده ثم انشره لتتمكن من مشاركته."
+
+msgid "Make a copy"
+msgstr "إنشاء نسخة"
+
+msgid "Close the preview"
+msgstr "إغلاق المعاينة"
+
+msgid "Computer"
+msgstr "حاسوب"
+
+msgid "Phone"
+msgstr "هاتف"
+
+msgid "Copy of %s"
+msgstr "نسخة من %s"
+
+msgid "Introduction"
+msgstr "مقدمة"
+
+msgid "All Sections"
+msgstr "كل الأقسام"
+
+msgid "You can choose several answers."
+msgstr "يمكنك اختيار أكثر من إجابة."
+
+msgid "Latest answers"
+msgstr "أحدث الإجابات"
+
+msgid "in total"
+msgstr "في المجموع"
+
+msgid "Show all the answers"
+msgstr "عرض كل الإجابات"
+
+msgid "No text answers yet."
+msgstr "لا توجد إجابات نصية بعد."

@@ -6,6 +6,11 @@ from . import views
 
 urlpatterns = [
     path('', RedirectView.as_view(pattern_name='Dashboard'), name='home'),
+    path('healthz', views.healthz, name='healthz'),
+    path('robots.txt', views.robots, name='robots'),
+    path('privacy', views.privacy, name='privacy'),
+    path('account', views.account, name='account'),
+    path('account/delete', views.delete_account, name='delete_account'),
     path('accounts/', include('allauth.urls')),
     path('respondent/login/', views.RespondentLoginView.as_view(), name='respondent_login'),
     path('respondent/signup/', views.RespondentSignupView.as_view(), name='respondent_signup'),
@@ -21,6 +26,7 @@ urlpatterns = [
     path("survey/<uuid:uuid>/copy", views.CopySurveyView, name="Copy"),
     path('surveys/<uuid:uuid>/delete-confirm', views.delete_survey_confirm, name='DeleteSurveyConfirmModal'),
     path("surveys/<uuid:uuid>/delete", views.DeleteSurvey, name="DeleteSurvey"),
+    path('surveys/<uuid:uuid>/share', views.share_survey, name='share_survey'),
     path('survey/<uuid:uuid>/submit', views.survey_submit, name='survey_submit'),
     
     path('responses', views.Responses, name='Responses'),

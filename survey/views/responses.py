@@ -5,6 +5,7 @@ from django.shortcuts import get_object_or_404, render
 
 from survey.models import Answer, Question, Response, SectionHeader, Survey
 from survey.services.dashboard import get_dashboard_surveys
+from survey.services.export import readable
 from .dashboard import _restore_or_save_list_state
 
 
@@ -47,7 +48,7 @@ def SurveyResponseDetail(request, uuid):
     if view_mode == 'overview':
         # --- Overview Logic ---
         questions = survey.questions.instance_of(Question).not_instance_of(SectionHeader).order_by('position')
-        responses_list = Response.objects.filter(survey=survey).prefetch_related('answers').order_by('-created_at')
+        responses_list = Response.objects.filter(survey=survey).select_related('respondent').prefetch_related('answers').order_by('-created_at')
         
         paginator = Paginator(responses_list, 20)
         page_obj = paginator.get_page(page_number)
@@ -58,12 +59,7 @@ def SurveyResponseDetail(request, uuid):
             response_answers = {a.question_id: a for a in response.answers.all()}
             for question in questions:
                 answer = response_answers.get(question.id)
-                val = answer.answer_data if answer else None
-                # Check for empty/None values
-                if val is not None and val != "":
-                     row['cells'].append(val)
-                else:
-                     row['cells'].append("N/A")
+                row['cells'].append(readable(answer.answer_data) if answer else '')
             table_data.append(row)
             
         context.update({
@@ -75,7 +71,7 @@ def SurveyResponseDetail(request, uuid):
         
     else:
         # --- Individual Responses Logic ---
-        responses = Response.objects.filter(survey=survey).order_by('-created_at')
+        responses = Response.objects.filter(survey=survey).select_related('respondent').order_by('-created_at')
         total_responses = responses.count()
         
         paginator = Paginator(responses, 20)

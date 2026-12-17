@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% if expired %}{% trans "This page has expired" %}{% else %}{% trans "You cannot open this page" %}{% endif %} · {{ SITE_NAME }}{% endblock %}
+{% block navbar %}{% endblock %}
+{% block content %}
+<div class="welcome min-h-screen flex flex-col items-center justify-center">
+    <p class="text-7xl font-bold text-primary-ink !mt-0">403</p>
+    <h1 class="!text-2xl mt-4">{% if expired %}{% trans "This page has expired" %}{% else %}{% trans "You cannot open this page" %}{% endif %}</h1>
+    <p>{% if expired %}{% trans "Go back, reload the page and try again." %}{% else %}{% trans "Log in with the right account and try again." %}{% endif %}</p>
+    <a class="btn btn-primary mt-8" href="/">{% trans "Back to the home page" %}</a>
+</div>
+{% endblock %}

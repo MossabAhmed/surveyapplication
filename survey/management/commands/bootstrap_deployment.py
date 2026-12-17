@@ -20,7 +20,7 @@ class Command(BaseCommand):
         with transaction.atomic():
             site, _ = Site.objects.update_or_create(
                 pk=site_id,
-                defaults={"domain": domain, "name": "Koko Survey"},
+                defaults={"domain": domain, "name": settings.SITE_NAME[:50]},
             )
             self.stdout.write(f"Configured Django Site id={site.pk} domain={site.domain}.")
             self._configure_google_app(site)
@@ -28,13 +28,12 @@ class Command(BaseCommand):
 
     @staticmethod
     def _get_domain():
-        domain = (
-            os.environ.get("SITE_DOMAIN")
-            or os.environ.get("RENDER_EXTERNAL_HOSTNAME")
-            or "koko-survey.onrender.com"
-        ).strip().lower()
-        domain = domain.removeprefix("https://").removeprefix("http://").rstrip("/")
-        if not domain or "/" in domain:
+        domain = settings.SITE_DOMAIN
+        if not domain:
+            if not settings.DEBUG:
+                raise CommandError("Set SITE_DOMAIN to the address of the site, for example mysite.example.com")
+            domain = "localhost:8000"
+        if "/" in domain:
             raise CommandError("SITE_DOMAIN must be a hostname without a URL path.")
         return domain
 

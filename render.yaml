@@ -1,0 +1,18 @@
+# Render blueprint. The database is elsewhere (Neon): the free one of Render expires after 30 days.
+services:
+  - type: web
+    name: koko-survey
+    runtime: python
+    plan: free
+    buildCommand: ./build.sh
+    startCommand: gunicorn project.wsgi
+    healthCheckPath: /healthz
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false

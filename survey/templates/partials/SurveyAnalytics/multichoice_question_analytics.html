@@ -10,7 +10,7 @@
             </div>
             <div class="print:hidden">
                 <label class="group flex items-center gap-2 p-2 rounded-lg border border-transparent hover:border-base-300 hover:bg-base-200 cursor-pointer transition-all duration-200" title="{% trans "Include in correlation analysis" %}">
-                    <span class="text-sm font-medium text-base-content/65 group-hover:text-primary transition-colors">{% trans "Include in correlation analysis" %}</span>
+                    <span class="text-sm font-medium text-base-content/65 group-hover:text-primary-ink transition-colors">{% trans "Include in correlation analysis" %}</span>
                     <input type="checkbox" name="correlation_question" value="{{ data.question.id }}" class="toggle toggle-primary toggle-sm" />
                 </label>
             </div>
@@ -40,10 +40,10 @@
                                 {% widthratio count data.total_question_answers 100 as percentage %}
                                 <tr class="group hover:bg-base-200 transition-colors duration-200">
                                     <td class="px-6 py-4">
-                                        <div class="font-medium text-base-content ltr:text-left rtl:text-right group-hover:text-primary transition-colors">{{ option }}</div>
+                                        <div class="font-medium text-base-content ltr:text-left rtl:text-right group-hover:text-primary-ink transition-colors">{{ option }}</div>
                                     </td>
                                     <td class="px-6 py-4 text-center">
-                                        <span class="inline-flex items-center justify-center min-w-[2.5rem] px-2.5 py-1 rounded-md text-xs font-medium bg-base-200 text-base-content group-hover:bg-primary/10 group-hover:text-primary transition-colors">
+                                        <span class="inline-flex items-center justify-center min-w-[2.5rem] px-2.5 py-1 rounded-md text-xs font-medium bg-base-200 text-base-content group-hover:bg-primary/10 group-hover:text-primary-ink transition-colors">
                                             {{ count }}
                                         </span>
                                     </td>

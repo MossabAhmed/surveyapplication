@@ -3,12 +3,10 @@
     context = {'survey': survey}
 {% endcomment %}
 <tr class="bg-base-100 hover:bg-base-200 border-b border-base-300" id="survey-row-{{ survey.uuid }}">
-    <td class="px-8 py-4 rtl:text-right font-medium text-base-content max-w-[200px]">
-        <div class="truncate" title="{{ survey.title }}">
-             {{ survey.title }}
-        </div>
+    <td class="px-8 py-4 rtl:text-right font-medium text-base-content">
+        <a href="{% url 'EditSurvey' survey.uuid %}" class="block truncate hover:underline" title="{{ survey.title }}">{{ survey.title }}</a>
     </td>
-    <td class="px-8 py-4 rtl:text-right text-base-content max-w-[300px]">
+    <td class="px-8 py-4 rtl:text-right text-base-content ">
         <div class="line-clamp-2 text-ellipsis overflow-hidden" title="{{ survey.description }}">
             {{ survey.description }}
         </div>
@@ -18,66 +16,22 @@
     </td>
     <td class="px-8 py-4 text-center text-base-content font-medium"><div class="flex items-center justify-center gap-3"><span>{{ survey.responses_count }}</span>{% sparkline survey.sparkline %}</div></td>
     <td class="px-8 py-4 text-center text-base-content/65">{{ survey.last_updated|date:"M d, Y" }}</td>
-    <!-- Dropdown menu -->
-    <td class="px-8 py-4 text-center" x-data="{ open: false }">
-        <div class="dropdown dropdown-left">
-            <!-- 2. The trigger button needs a tabindex -->
-            <div tabindex="0"
-                 role="button"
-                 class="inline-flex items-center p-2 text-sm font-medium text-center text-base-content/65 hover:text-base-content bg-base-200 hover:bg-base-300 rounded-full focus:outline-none transition-colors">
-                <svg class="w-5 h-5"
-                     aria-hidden="true"
-                     fill="currentColor"
-                     viewbox="0 0 20 20"
-                     xmlns="http://www.w3.org/2000/svg">
-                    <path d="M6 10a2 2 0 11-4 0 2 2 0 014 0zM12 10a2 2 0 11-4 0 2 2 0 014 0zM16 12a2 2 0 100-4 2 2 0 000 4z" />
-                </svg>
+    <td class="px-8 py-4 text-center">
+        <div x-data="rowMenu" @keydown.escape="open = false" @scroll.window="open = false" @resize.window="open = false">
+            <button type="button" x-ref="button" @click="toggle()" :aria-expanded="open" aria-haspopup="true" aria-label="{% trans 'Actions' %}" class="btn btn-sm btn-ghost btn-square"><i class="fa-solid fa-ellipsis"></i></button>
+            <div x-ref="menu" x-show="open" x-cloak @click="open = false" @click.outside="$refs.button.contains($event.target) || (open = false)" class="row-menu" role="menu">
+                <a role="menuitem" href="{% url 'EditSurvey' survey.uuid %}"><i class="fa-solid fa-pen"></i> {% trans "Edit" %}</a>
+                <a role="menuitem" href="{% url 'SurveyPreview' survey.uuid %}" data-preview><i class="fa-solid fa-eye"></i> {% trans "Preview" %}</a>
+                <a role="menuitem" href="{% url 'SurveyResponseDetail' survey.uuid %}"><i class="fa-solid fa-inbox"></i> {% trans "Show Responses" %}</a>
+                <hr>
+                <button role="menuitem" type="button" hx-get="{% url 'share_survey' survey.uuid %}" hx-target="#modal-container" hx-swap="innerHTML"><i class="fa-solid fa-share-nodes"></i> {% trans "Share the survey" %}</button>
+                <button role="menuitem" type="submit" form="copy-{{ survey.uuid }}"><i class="fa-regular fa-clone"></i> {% trans "Make a copy" %}</button>
+                <hr>
+                <button role="menuitem" type="button" hx-post="{% url 'ToggleSurveyStatusConfirm' survey.uuid %}" hx-target="#modal-container" hx-swap="innerHTML">
+                    {% if survey.state == 'published' %}<i class="fa-solid fa-circle-stop"></i> {% trans "End Survey" %}{% elif survey.state == 'archived' %}<i class="fa-solid fa-rotate-left"></i> {% trans "Restore" %}{% else %}<i class="fa-solid fa-paper-plane rtl:-scale-x-100"></i> {% trans "Publish" %}{% endif %}</button>
+                <button role="menuitem" type="button" class="is-danger" hx-get="{% url 'DeleteSurveyConfirmModal' survey.uuid %}" hx-target="#modal-container" hx-swap="innerHTML"><i class="fa-regular fa-trash-can"></i> {% trans "Delete" %}</button>
             </div>
-            <!-- 3. The dropdown content itself. Note the new classes. -->
-            <ul tabindex="0"
-                class="dropdown-content z-[1] menu p-2 shadow bg-base-100 rounded-box w-44">
-                <li>
-                    <a href="{% url 'SurveyResponseDetail' survey.uuid %}">{% trans "Show Responses" %}</a>
-                </li>
-                <li>
-                    <a href="{% url 'SurveyPreview' survey.uuid %}" target="_blank" rel="noopener noreferrer">{% trans "Preview" %}</a>
-                </li>
-                {% if survey.state == 'published' %}
-                <li x-data="{ copied: false, text: '/survey/{{survey.uuid}}' }">
-                    <button @click="navigator.clipboard.writeText(window.location.origin + text); copied = true; setTimeout(() => copied = false, 2000)" class="text-left w-full">
-                        <span x-show="!copied">{% trans "Copy Link" %}</span>
-                        <span x-show="copied" class="text-success font-bold flex items-center gap-2">
-                            <i class="fa-solid fa-check"></i> {% trans "Copied!" %}
-                        </span>
-                    </button>
-                </li>
-                {% endif %}
-                <li id="edit-survey-link-{{ survey.uuid }}">
-                    <a href="{% url 'EditSurvey' survey.uuid %}">{% trans "Edit" %}</a>
-                </li>
-                <li>
-                    <form method="post" action="{% url 'Copy' survey.uuid %}" class="m-0 p-0">
-                        {% csrf_token %}
-                        <button type="submit" class="text-left w-full">{% trans "Copy" %}</button>
-                    </form>
-                </li>
-                <div class="divider my-0"></div>
-                <li >
-                    <button hx-post="{% url 'ToggleSurveyStatusConfirm' survey.uuid %}" hx-target="#modal-container"
-                        hx-swap="innerHTML" >
-                        {% if survey.state == 'published' %}{% trans "End Survey" %}{% elif survey.state == 'archived' %}{% trans "Restore" %}{% elif survey.state == 'draft' %}{% trans "Begin Survey" %}{% endif %}
-                    </button>
-                </li>
-                <li>
-                    <a class="text-error hover:bg-error/15"
-                        href="#"
-                        hx-get="{% url 'DeleteSurveyConfirmModal' survey.uuid %}"
-                        hx-target="#modal-container"
-                        hx-swap="innerHTML">
-                        {% trans "Delete" %}
-                    </a>
-                </li>
-            </ul>
+            <form id="copy-{{ survey.uuid }}" method="post" action="{% url 'Copy' survey.uuid %}" hidden>{% csrf_token %}</form>
         </div>
     </td>
 </tr>

@@ -1,7 +1,7 @@
 {% load survey_extras i18n %}
-<article class="stat-card flex flex-col gap-3">
+<article class="survey-card" @mouseenter="share = {title: '{{ survey.title|escapejs }}', values: [{{ survey.sparkline|join:',' }}]}" @mouseleave="share = null">
     <div class="flex items-start justify-between gap-2">
-        <h3 class="font-semibold text-lg leading-snug line-clamp-2"><a class="hover:text-primary" href="{% url 'EditSurvey' survey.uuid %}">{{ survey.title }}</a></h3>
+        <h3 class="font-semibold text-lg leading-snug line-clamp-2"><a class="hover:text-primary-ink" href="{% url 'EditSurvey' survey.uuid %}">{{ survey.title }}</a></h3>
         <span class="badge badge-sm border-0 shrink-0 {{ survey.status_badge_class }}">{{ survey.get_state_display }}</span>
     </div>
     <div class="flex items-end justify-between gap-3 mt-auto">
@@ -10,11 +10,9 @@
     </div>
     <p class="text-xs text-base-content/65">{% blocktrans with time=survey.last_updated|timesince %}Updated {{ time }} ago{% endblocktrans %}</p>
     <div class="flex items-center gap-1 border-t border-base-300 pt-3 -mb-1">
+        <a class="btn btn-sm btn-ghost btn-square" href="{% url 'EditSurvey' survey.uuid %}" title="{% trans 'Edit' %}" aria-label="{% trans 'Edit' %}"><i class="fa-solid fa-pen"></i></a>
         <a class="btn btn-sm btn-ghost btn-square" href="{% url 'SurveyResponseDetail' survey.uuid %}" title="{% trans 'Show Responses' %}" aria-label="{% trans 'Show Responses' %}"><i class="fa-solid fa-chart-simple"></i></a>
-        {% if survey.state == 'published' %}
-        <button type="button" class="btn btn-sm btn-ghost btn-square" x-data="{ copied: false }" title="{% trans 'Copy survey link' %}" aria-label="{% trans 'Copy survey link' %}"
-                @click="navigator.clipboard.writeText(location.origin + '{% url 'survey_start' survey.uuid %}'); copied = true; setTimeout(() => copied = false, 2000)"><i class="fa-solid" :class="copied ? 'fa-check text-success' : 'fa-link'"></i></button>
-        {% endif %}
+        <button type="button" class="btn btn-sm btn-ghost btn-square" title="{% trans 'Share the survey' %}" aria-label="{% trans 'Share the survey' %}" hx-get="{% url 'share_survey' survey.uuid %}" hx-target="#modal-container" hx-swap="innerHTML"><i class="fa-solid fa-share-nodes"></i></button>
         <button type="button" class="btn btn-sm ms-auto {% if survey.state == 'draft' %}btn-primary{% else %}btn-soft{% endif %}"
                 hx-post="{% url 'ToggleSurveyStatusConfirm' survey.uuid %}" hx-target="#modal-container" hx-swap="innerHTML">
             {% if survey.state == 'published' %}{% trans "End Survey" %}{% elif survey.state == 'draft' %}{% trans "Publish" %}{% else %}{% trans "Restore" %}{% endif %}

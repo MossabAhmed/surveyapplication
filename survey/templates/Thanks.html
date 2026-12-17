@@ -16,6 +16,6 @@
         <p>{% trans "Your response to" %} <b>{{ survey.title }}</b> {% trans "has been successfully recorded." %}</p>
         {% endif %}
     </section>
-    <footer class="powered">{% trans "Powered by" %} {{ SITE_NAME }}</footer>
+    <footer class="powered">{% trans "Powered by" %} {{ SITE_NAME }} · <a class="hover:underline" href="{% url 'privacy' %}">{% trans "Privacy" %}</a></footer>
 </div>
 {% endblock %}

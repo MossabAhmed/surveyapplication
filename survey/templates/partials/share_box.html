@@ -1,0 +1,20 @@
+{% load i18n %}
+{# The link, the code and the ways to send them. Needs: survey, share_url #}
+<div class="grid sm:grid-cols-[1fr_auto] gap-6 sm:gap-8 items-center">
+    <div class="min-w-0">
+        <div class="flex gap-2">
+            <input class="input flex-1 min-w-0 font-mono text-sm" dir="ltr" readonly value="{{ share_url }}" onfocus="this.select()" aria-label="{% trans 'Survey link' %}">
+            <button type="button" class="btn btn-primary" data-copy="{{ share_url }}" data-copied="{% trans 'The link is copied.' %}"><i class="fa-regular fa-copy"></i> {% trans "Copy Link" %}</button>
+        </div>
+        <div class="grid grid-cols-2 gap-2 mt-4">
+            <a class="btn justify-start" href="https://wa.me/?text={{ survey.title|urlencode:'' }}%0A{{ share_url|urlencode:'' }}" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp text-lg w-5"></i> {% trans "WhatsApp" %}</a>
+            <a class="btn justify-start" href="https://t.me/share/url?url={{ share_url|urlencode:'' }}&text={{ survey.title|urlencode:'' }}" target="_blank" rel="noopener"><i class="fa-brands fa-telegram text-lg w-5"></i> {% trans "Telegram" %}</a>
+            <a class="btn justify-start" href="https://www.facebook.com/sharer/sharer.php?u={{ share_url|urlencode:'' }}" target="_blank" rel="noopener"><i class="fa-brands fa-facebook text-lg w-5"></i> {% trans "Facebook" %}</a>
+            <a class="btn justify-start" href="mailto:?subject={{ survey.title|urlencode:'' }}&body={{ share_url|urlencode:'' }}"><i class="fa-solid fa-envelope text-lg w-5"></i> {% trans "Email" %}</a>
+        </div>
+    </div>
+    <div class="justify-self-center text-center">
+        <div class="size-44 rounded-box bg-white p-3 border border-base-300" data-qr="{{ share_url }}" role="img" aria-label="{% trans 'QR code' %}"></div>
+        <button type="button" class="btn btn-sm btn-ghost mt-2" data-qr-download="{% trans 'survey-code' %}"><i class="fa-solid fa-download"></i> {% trans "Download the code" %}</button>
+    </div>
+</div>

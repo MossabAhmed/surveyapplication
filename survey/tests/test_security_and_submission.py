@@ -204,7 +204,7 @@ class SubmissionTests(BaseCase):
         self.client.get(reverse("survey_start", args=[self.survey.uuid]))
         self.client.get(reverse("survey_start", args=[self.survey.uuid]))
         after = Survey.objects.get(pk=self.survey.pk)
-        self.assertEqual(after.view_count, 2)
+        self.assertEqual(after.view_count, 1)  # a reload is not a new visitor
         self.assertEqual(after.last_updated, before)
 
     def test_completion_time_is_recorded(self):

@@ -23,6 +23,7 @@
         {% if q.type_key == 'multi_choice' %}
             {% if q.allow_multiple and q.the_minimum_number_of_options_to_be_selected > 1 %}
             <p class="answer-help">{% blocktrans with n=q.the_minimum_number_of_options_to_be_selected %}Choose at least {{ n }}.{% endblocktrans %}</p>
+            {% elif q.allow_multiple %}<p class="answer-help">{% trans "You can choose several answers." %}</p>
             {% endif %}
             <div class="choices">
                 {% for option in q.display_options %}
@@ -104,7 +105,7 @@
     <nav class="screen-nav">
         <button type="button" class="btn btn-ghost" x-show="page > 0" @click="go(-1)"><i class="fa-solid fa-arrow-left rtl:rotate-180"></i> {% trans "Previous" %}</button>
         {% if forloop.last %}
-        <button type="submit" class="btn btn-primary btn-lg ms-auto">{% trans "Submit Survey" %} <i class="fa-solid fa-paper-plane rtl:-scale-x-100"></i></button>
+        <button type="submit" class="btn btn-primary btn-lg ms-auto" :disabled="sending">{% trans "Submit Survey" %} <i class="fa-solid fa-paper-plane rtl:-scale-x-100"></i></button>
         {% else %}
         <button type="button" class="btn btn-primary btn-lg ms-auto" @click="go(1)">{% trans "Next" %} <i class="fa-solid fa-arrow-right rtl:rotate-180"></i></button>
         {% endif %}

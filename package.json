@@ -1,12 +1,18 @@
 {
   "private": true,
   "scripts": {
-    "build": "tailwindcss -i ./survey/static/survey/input.css -o ./survey/static/survey/output.css --minify",
-    "watch": "tailwindcss -i ./survey/static/survey/input.css -o ./survey/static/survey/output.css --watch"
+    "prebuild": "node frontend/check-install.js",
+    "build": "tailwindcss -i ./frontend/input.css -o ./survey/static/survey/output.css --minify",
+    "build:css": "npm run watch",
+    "prewatch": "node frontend/check-install.js",
+    "watch": "tailwindcss -i ./frontend/input.css -o ./survey/static/survey/output.css --watch"
+  },
+  "engines": {
+    "node": ">=18"
   },
   "dependencies": {
     "@tailwindcss/cli": "4.1.13",
-    "tailwindcss": "4.1.13",
-    "daisyui": "5.1.23"
+    "daisyui": "5.1.23",
+    "tailwindcss": "4.1.13"
   }
 }

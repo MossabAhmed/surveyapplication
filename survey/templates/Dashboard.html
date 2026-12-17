@@ -1,19 +1,45 @@
-{% load i18n %}
+{% load i18n survey_extras %}
 {% if not stats.surveys %}
-<section class="panel mx-auto max-w-2xl text-center py-14 sm:py-16">
-    <span class="grid place-items-center size-16 mx-auto mb-6 rounded-2xl bg-primary/10 text-primary text-2xl"><i class="fa-solid fa-clipboard-list"></i></span>
-    <h1 class="text-2xl font-bold">{% trans "Create your first survey" %}</h1>
-    <p class="mt-2 mb-8 text-base-content/70">{% trans "Add your questions, publish, then share the link. Results appear here as answers arrive." %}</p>
-    <a href="{% url 'CreateSurvey' %}" class="btn btn-primary btn-lg"><i class="fa-solid fa-plus"></i> {% trans "Create New Survey" %}</a>
+<section class="band !grid-cols-1 text-center justify-items-center py-16 sm:py-20">
+    <div class="max-w-xl">
+        <span class="brand-mark !size-16 !text-2xl mx-auto mb-6"><i class="fa-solid fa-clipboard-list"></i></span>
+        <h1>{% trans "Create your first survey" %}</h1>
+        <p class="mt-3 mb-8 text-lg opacity-85">{% trans "Add your questions, publish, then share the link. Results appear here as answers arrive." %}</p>
+        <a href="{% url 'CreateSurvey' %}" class="btn btn-primary btn-lg"><i class="fa-solid fa-plus"></i> {% trans "Create New Survey" %}</a>
+    </div>
 </section>
 {% else %}
-<div class="space-y-10 w-full">
-    <dl class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div class="stat-card"><dt>{% trans "Surveys" %}</dt><dd>{{ stats.surveys }} <small>{% blocktrans with n=stats.published %}{{ n }} online{% endblocktrans %}</small></dd></div>
-        <div class="stat-card"><dt>{% trans "Responses" %}</dt><dd>{{ stats.responses }}</dd></div>
-        <div class="stat-card" title="{% trans 'Responses divided by the number of times surveys were opened' %}"><dt>{% trans "Completion Rate" %}</dt><dd>{% if stats.completion_rate is None %}–{% else %}{{ stats.completion_rate }}%{% endif %}</dd></div>
-        <div class="stat-card"><dt>{% trans "Average time" %}</dt><dd><span dir="ltr">{{ stats.avg_time|default_if_none:"–" }}</span>{% if stats.avg_time %} <small>{% trans "min" %}</small>{% endif %}</dd></div>
-    </dl>
+<div class="space-y-10 w-full" x-data="activity([{% for day in activity %}{n: {{ day.n }}, label: '{{ day.date|date:'l j F'|escapejs }}'},{% endfor %}])">
+    <div class="space-y-4">
+        <section class="band">
+            <div>
+                <h1>{% blocktrans with name=user.first_name|default:user.username %}Hello {{ name }}{% endblocktrans %}</h1>
+                <p class="mt-2 mb-6 opacity-85">{% blocktrans count n=stats.published %}{{ n }} survey is collecting answers now.{% plural %}{{ n }} surveys are collecting answers now.{% endblocktrans %}</p>
+                <a href="{% url 'CreateSurvey' %}" class="btn btn-primary"><i class="fa-solid fa-plus"></i> {% trans "Create New Survey" %}</a>
+            </div>
+            <div @mouseleave="day = null">
+                <p class="flex items-baseline gap-2 mb-3 h-9 min-w-0">
+                    <b class="text-3xl tabular-nums" x-text="caption.n">{{ activity_total }}</b>
+                    <span class="truncate opacity-85"><span x-show="!caption.label">{% trans "responses in the last 14 days" %}</span><span x-show="caption.label" x-cloak x-text="caption.label"></span></span>
+                </p>
+                <div class="activity-bars" dir="ltr">
+                    {% for day in activity %}
+                    <button type="button" aria-label="{{ day.date|date:'l j F' }}: {{ day.n }}" :class="day === {{ forloop.counter0 }} && 'is-active'"
+                            @mouseenter="day = {{ forloop.counter0 }}" @focus="day = {{ forloop.counter0 }}" @blur="day = null" @click="day = {{ forloop.counter0 }}">
+                        <i style="height: {{ day.percent }}%"></i><i style="height: 0" :style="{ height: share ? height(share.values[{{ forloop.counter0 }}]) : 0 }"></i>
+                    </button>
+                    {% endfor %}
+                </div>
+            </div>
+        </section>
+
+        <dl class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="stat-card"><dt><i class="fa-solid fa-clipboard-list bg-primary text-primary-content"></i>{% trans "Surveys" %}</dt><dd>{{ stats.surveys }} <small>{% blocktrans with n=stats.published %}{{ n }} online{% endblocktrans %}</small></dd></div>
+            <div class="stat-card"><dt><i class="fa-solid fa-inbox bg-secondary text-secondary-content"></i>{% trans "Responses" %}</dt><dd>{{ stats.responses }}</dd></div>
+            <div class="stat-card" title="{% trans 'Responses divided by the number of times surveys were opened' %}"><dt><i class="fa-solid fa-flag-checkered bg-accent text-accent-content"></i>{% trans "Completion Rate" %}</dt><dd>{% if stats.completion_rate is None %}–{% else %}{{ stats.completion_rate }}%{% endif %}</dd></div>
+            <div class="stat-card"><dt><i class="fa-solid fa-stopwatch bg-neutral text-neutral-content"></i>{% trans "Average time" %}</dt><dd><span dir="ltr">{{ stats.avg_time|default_if_none:"–" }}</span>{% if stats.avg_time %} <small>{% trans "min" %}</small>{% endif %}</dd></div>
+        </dl>
+    </div>
 
     <section>
         <h2 class="text-xl font-bold mb-4">{% trans "Recent Activity" %}</h2>

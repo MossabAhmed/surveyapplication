@@ -108,3 +108,15 @@ def get_dashboard_stats(user):
         "completion_rate": min(100, round(totals["n"] * 100 / views)) if views else None,
         "avg_time": f"{minutes}:{seconds:02d}" if totals["seconds"] is not None else None,
     }
+
+
+def get_activity(user):
+    """Responses per day over the last two weeks: ``[{"date", "n", "percent"}, ...]``."""
+    today = timezone.localdate()
+    days = [today - timedelta(days=i) for i in range(SPARKLINE_DAYS - 1, -1, -1)]
+    counts = dict(
+        Response.objects.filter(survey__created_by=user, created_at__date__gte=days[0]).order_by()
+        .annotate(day=TruncDate("created_at")).values_list("day").annotate(n=Count("id"))
+    )
+    top = max(counts.values(), default=0) or 1
+    return [{"date": day, "n": counts.get(day, 0), "percent": round(counts.get(day, 0) * 100 / top)} for day in days]

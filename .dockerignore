@@ -1,0 +1,8 @@
+venv/
+node_modules/
+.git/
+.env
+db.sqlite3
+backups/
+staticfiles/
+__pycache__/

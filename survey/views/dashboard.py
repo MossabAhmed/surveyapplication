@@ -11,7 +11,7 @@ from django.views.decorators.http import require_POST
 
 from survey.models import SectionHeader, Survey
 from survey.services.builder import check_survey_structure
-from survey.services.dashboard import attach_sparklines, get_dashboard_stats, get_dashboard_surveys
+from survey.services.dashboard import attach_sparklines, get_activity, get_dashboard_stats, get_dashboard_surveys
 
 
 @login_required
@@ -22,6 +22,16 @@ def delete_survey_confirm(request, uuid):
     survey = get_object_or_404(Survey, uuid=uuid, created_by=request.user)
     context = {'survey': survey}
     return render(request, 'partials/Dashboard/delete_modal.html', context)
+
+
+@login_required
+def share_survey(request, uuid):
+    """The "share" dialog: link, QR code and social buttons."""
+    survey = get_object_or_404(Survey, uuid=uuid, created_by=request.user)
+    return render(request, 'partials/Dashboard/share_modal.html', {
+        'survey': survey,
+        'share_url': request.build_absolute_uri(reverse('survey_start', args=[survey.uuid])),
+    })
 
 
 @require_POST
@@ -89,6 +99,8 @@ def Index(request, page_number=1):
     # Fresh recent surveys so they are NOT affected by the search query
     context['recent_surveys'] = _recent_surveys(request.user)
     context['stats'] = get_dashboard_stats(request.user)
+    context['activity'] = get_activity(request.user)
+    context['activity_total'] = sum(day['n'] for day in context['activity'])
     return render(request, 'index.html', context)
 
 
@@ -122,6 +134,11 @@ def ToggleSurveyStatus(request, uuid):
         survey.state = 'draft'
         
     survey.save()
+    messages.success(request, {
+        'published': _("The survey is online. You can share its link."),
+        'archived': _("The survey is closed. Its answers are kept."),
+        'draft': _("The survey is a draft again."),
+    }[survey.state])
 
     saved_state = request.session.get('dashboard_last_state', {})
     saved_page = saved_state.get('page_number', 1)
@@ -167,7 +184,7 @@ def CopySurveyView(request, uuid):
 
     with transaction.atomic():
         new_survey = Survey.objects.create(
-            title=unique_title(request.user, f"Copy of {original_survey.title}"),
+            title=unique_title(request.user, _("Copy of %s") % original_survey.title),
             description=original_survey.description,
             created_by=request.user,
             state='draft',

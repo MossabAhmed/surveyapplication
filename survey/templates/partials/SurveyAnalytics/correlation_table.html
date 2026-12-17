@@ -1,9 +1,9 @@
 {% load i18n %}
 <div id="correlation-analysis" class="card bg-base-100 shadow-lg border border-base-300 mt-8 break-inside-avoid-page">
     <div class="card-body">
-        <div class="flex items-center justify-between mb-6">
+        <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
             <div class="flex items-center gap-4">
-                <div class="p-3 bg-primary/10 rounded-xl"><i class="fa-solid fa-table-cells text-primary text-xl"></i>
+                <div class="p-3 bg-primary/10 rounded-xl"><i class="fa-solid fa-table-cells text-primary-ink text-xl"></i>
                 </div>
                 <div>
                     <h3 class="text-xl font-bold text-base-content">{% trans "Feature Correlation Analysis" %}</h3>
@@ -12,7 +12,7 @@
             </div>
             
             <!-- Update Button -->
-            <div class="flex items-center gap-2">
+            <div class="flex flex-wrap items-center gap-2">
                 {% comment %} Select All Button {% endcomment %}
                 <button type="button" class="btn btn-outline btn-sm print:hidden group" onclick="toggleAllCorrelationQuestions(this)">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -89,7 +89,7 @@
                         <tbody>
                             {% for item in legend %}
                             <tr class="hover:bg-base-200">
-                                <td class="font-bold text-primary px-4 py-2 border-b">{{ item.code }}</td>
+                                <td class="font-bold text-primary-ink px-4 py-2 border-b">{{ item.code }}</td>
                                 <td class="px-4 py-2 border-b">{{ item.label }}</td>
                             </tr>
                             {% endfor %}

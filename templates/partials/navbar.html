@@ -4,7 +4,7 @@
     <div class="navbar-start">
         <!-- Mobile Dropdown menu -->
         <div class="dropdown">
-            <div tabindex="0" role="button" class="btn btn-ghost lg:hidden">
+            <div tabindex="0" role="button" class="btn btn-ghost btn-square lg:hidden" aria-label="{% trans 'Menu' %}">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 rtl:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h8m-8 6h16" />
                 </svg>
@@ -17,16 +17,16 @@
         </div>
         
         <a class="btn btn-ghost text-lg font-bold" href="{% url 'Dashboard' %}">
-            <span class="grid place-items-center size-7 rounded-lg bg-primary text-primary-content text-xs"><i class="fa-solid fa-check"></i></span> {{ SITE_NAME }}
+            <span class="brand-mark"><i class="fa-solid fa-check"></i></span> {{ SITE_NAME }}
         </a>
     </div>
 
     <div class="navbar-center hidden lg:flex">
         {% if user.is_authenticated %}
         <ul class="menu menu-horizontal px-1">
-            <li><a href="{% url 'Dashboard' %}">{% trans "My Survey" %}</a></li>
-            <li><a href="{% url 'CreateSurvey' %}">{% trans "Create Survey" %}</a></li>
-            <li><a href="{% url 'Responses' %}">{% trans "Responses" %}</a></li>
+            <li><a href="{% url 'Dashboard' %}" class="rounded-full{% if request.resolver_match.url_name == 'Dashboard' %} bg-primary/30 font-semibold{% endif %}">{% trans "My Survey" %}</a></li>
+            <li><a href="{% url 'CreateSurvey' %}" class="rounded-full{% if request.resolver_match.url_name == 'CreateSurvey' %} bg-primary/30 font-semibold{% endif %}">{% trans "Create Survey" %}</a></li>
+            <li><a href="{% url 'Responses' %}" class="rounded-full{% if request.resolver_match.url_name == 'Responses' %} bg-primary/30 font-semibold{% endif %}">{% trans "Responses" %}</a></li>
         </ul>
         {% endif %}
     </div>
@@ -81,10 +81,11 @@
                 </div>
                 <ul tabindex="0" class="dropdown-content z-[1] menu p-2 shadow bg-base-100 rounded-box w-52 mt-4">
                     <li class="px-4 py-2 font-bold text-center border-b border-base-200 mb-2">{{ user.username }}</li>
+                    <li><a href="{% url 'account' %}" class="px-4 py-2"><i class="fa-solid fa-user-gear"></i> {% trans "My account" %}</a></li>
                     <li class="mt-1">
                         <form action="{% url 'account_logout' %}" method="post" class="p-0 hover:bg-transparent">
                             {% csrf_token %}
-                            <button type="submit" class="flex w-full items-center justify-between gap-2 text-error font-medium hover:bg-error/10 active:bg-error/20 rounded-lg px-4 py-2 transition-all duration-200">
+                            <button type="submit" class="flex w-full items-center justify-between gap-2 text-error font-medium hover:bg-error/10 active:bg-error/20 rounded-lg px-4 py-2 ">
                                 {% trans "Logout" %}
                                 <i class="fa-solid fa-arrow-right-from-bracket"></i>
                             </button>

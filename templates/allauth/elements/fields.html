@@ -1,0 +1,2 @@
+{% for error in attrs.form.non_field_errors %}<p class="field-error mb-4" role="alert">{{ error }}</p>{% endfor %}
+{% for field in attrs.form %}{% if field.is_hidden %}{{ field }}{% else %}{% include "partials/form_field.html" with label=field.label %}{% endif %}{% endfor %}

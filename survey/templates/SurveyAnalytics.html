@@ -8,7 +8,7 @@
         <!-- Breadcrumb / Back Navigation -->
         <nav class="flex mb-6" aria-label="Breadcrumb">
             <a href="{% url 'Responses' %}" 
-            class="group inline-flex items-center px-6 py-3 text-base font-semibold text-base-content bg-base-100 border border-base-300 rounded-full hover:bg-primary/10 hover:text-primary hover:border-primary/10 transition-all duration-300 shadow-sm hover:shadow-md">
+            class="group inline-flex items-center px-6 py-3 text-base font-semibold text-base-content bg-base-100 border border-base-300 rounded-full hover:bg-primary/10 hover:text-primary-ink hover:border-primary/10 transition-all duration-300 shadow-sm hover:shadow-md">
             <svg class="w-5 h-5 rtl:-scale-x-100 mr-2.5 transition-transform duration-300 ltr:group-hover:-translate-x-1 rtl:group-hover:translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16l-4-4m0 0l4-4m-4 4h18"></path>
             </svg>&nbsp;
@@ -17,8 +17,8 @@
         </nav>
 
         <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-6">
-            <div class="space-y-4 max-w-4xl">
-                <h1 class="text-4xl md:text-5xl font-black text-base-content tracking-tight leading-tight">
+            <div class="space-y-4 max-w-4xl min-w-0">
+                <h1 class="text-3xl md:text-4xl font-black break-words text-base-content tracking-tight leading-tight">
                     {{ survey.title }}
                 </h1>
                 {% if survey.description %}
@@ -29,13 +29,13 @@
                 
             </div>
 
-            <div class="flex items-center gap-3 shrink-0 print:hidden">
+            <div class="flex flex-wrap items-center gap-3 lg:shrink-0 print:hidden">
                 <!-- Section Filter -->
                 {% if sections %}
                 <form method="get" class="mr-2">
                     <div class="relative group">
                         <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
-                            <svg class="w-5 h-5 text-base-content/65 group-hover:text-primary transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <svg class="w-5 h-5 text-base-content/65 group-hover:text-primary-ink transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"></path>
                             </svg>
                         </div>
@@ -75,7 +75,7 @@
     {% if current_section_label and current_section_label != "All Sections" %}
     <div class="bg-base-100 rounded-2xl shadow-sm border border-base-200 p-6 mb-8 flex items-center gap-5 break-inside-avoid print:shadow-none print:border-none print:p-0 print:mb-6 mt-6">
         <div class="p-4 bg-primary/10 rounded-2xl print:hidden">
-            <svg class="w-8 h-8 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg class="w-8 h-8 text-primary-ink" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
             </svg>
         </div>
@@ -191,7 +191,7 @@ document.addEventListener('DOMContentLoaded', function() {
     });
     
     function getBaseColor(index) {
-        const colors = ['#4f46e5', '#14b8a6', '#d97706', '#db2777', '#0891b2', '#7c3aed', '#64748b'];
+        const colors = ['#12a594', '#f0803c', '#7c66dc', '#e5558b', '#d6a011', '#3a94c5', '#64748b'];
         return colors[index % colors.length];
     }
 });

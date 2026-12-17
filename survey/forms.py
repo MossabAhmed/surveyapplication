@@ -98,16 +98,26 @@ class SurveyForm(forms.ModelForm):
         }
 
 
-def _clean_unique_items(form, field_name, items, message):
-    """Strip every item and reject blank / duplicated (case-insensitive) entries."""
-    if not isinstance(items, list):
+def _clean_list(form, name, too_few):
+    """Validate a list of options: at least two, none empty, none repeated."""
+    items = form.cleaned_data.get(name)
+    items = [str(item).strip() for item in items] if isinstance(items, list) else []
+    form.cleaned_data[name] = items
+    if name in form.errors:
         return items
-    cleaned = [str(item).strip() for item in items]
-    if any(not item for item in cleaned):
-        form.add_error(field_name, _("Empty items are not allowed."))
-    elif len({item.casefold() for item in cleaned}) != len(cleaned):
-        form.add_error(field_name, message)
-    return cleaned
+    if any(not item for item in items):
+        form.add_error(name, _("Empty items are not allowed."))
+    elif len(items) < 2:
+        form.add_error(name, too_few)
+    else:
+        seen = set()
+        for item in items:
+            if item.casefold() in seen:
+                form.add_error(name, _("This choice is repeated: {x}").replace('{x}', item))
+                break
+            seen.add(item.casefold())
+    return items
+
 
 class BaseQuestionForm(forms.ModelForm):
     question_type = forms.CharField(widget=forms.HiddenInput())
@@ -115,6 +125,9 @@ class BaseQuestionForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        for name in ('options', 'rows', 'columns'):
+            if name in self.fields:
+                self.fields[name].required = False  # clean() gives a clearer message
         self.initial['polymorphic_ctype'] = ContentType.objects.get_for_model(self._meta.model).id
         if self.instance and self.instance.pk:
             # English key used by templates/JS (language independent, defined on the model)
@@ -157,40 +170,19 @@ class MultiChoiceQuestionForm(BaseQuestionForm):
         }
     def clean(self):
         cleaned_data = super().clean()
-        min_selected = cleaned_data.get('the_minimum_number_of_options_to_be_selected')
-        options = cleaned_data.get('options')
-
-        if self.cleaned_data.get('DELETE'):
+        if cleaned_data.get('DELETE'):
             return cleaned_data
-        
-        options = cleaned_data['options'] = _clean_unique_items(
-            self, 'options', options, _("Options must be unique."))
+        options = _clean_list(self, 'options', _("Add at least two options."))
 
-        if not options:
-            self.add_error(
-                'options',
-                _("The Options field is required for a multiple choice question.")
-            )
-        elif len(options) <= 1:
-            self.add_error(
-                'options',
-                _("At least two options are required for a multiple choice question."),
-            )
-
-
-        # This validation only runs if both fields are present
-        if min_selected is not None and options:
-            # The 'options' field is a JSON list
-            if min_selected >= len(options):
-                self.add_error(
-                    'the_minimum_number_of_options_to_be_selected',
-                    _("The minimum number of required options cannot be greater than the total number of available options."),)
-            elif min_selected < 0:
-                self.add_error(
-                    'the_minimum_number_of_options_to_be_selected',
-                    _("The minimum number of required options cannot be negative."),)
-            
+        name = 'the_minimum_number_of_options_to_be_selected'
+        if not cleaned_data.get('allow_multiple'):
+            # The field is not even shown for a single choice.
+            self.errors.pop(name, None)
+            cleaned_data[name] = 1
+        elif name in cleaned_data and len(options) > 1 and not 1 <= cleaned_data[name] <= len(options):
+            self.add_error(name, _("The minimum number of choices must be between 1 and {x}.").replace('{x}', str(len(options))))
         return cleaned_data
+
 
 class LikertQuestionForm(BaseQuestionForm):
     class Meta(BaseQuestionForm.Meta):
@@ -203,30 +195,12 @@ class LikertQuestionForm(BaseQuestionForm):
 
     def clean(self):
         cleaned_data = super().clean()
-        options = cleaned_data.get('options')
-
-        if self.cleaned_data.get('DELETE'):
-            return cleaned_data
-
-        options = cleaned_data['options'] = _clean_unique_items(
-            self, 'options', options, _("Options must be unique."))
-
-        if not options:
-            self.add_error(
-                'options',
-                _("The Options field is required for a Likert question.")
-            )
-        elif len(options) <= 1:
-            self.add_error(
-                'options',
-                _("At least two options are required for a Likert question."),
-            )
-
+        if not cleaned_data.get('DELETE'):
+            _clean_list(self, 'options', _("Add at least two options."))
         return cleaned_data
 
-class MatrixQuestionForm(BaseQuestionForm):
-        
 
+class MatrixQuestionForm(BaseQuestionForm):
     class Meta(BaseQuestionForm.Meta):
         model = models.MatrixQuestion
         fields = BaseQuestionForm.Meta.fields + ['rows', 'columns']
@@ -238,39 +212,9 @@ class MatrixQuestionForm(BaseQuestionForm):
 
     def clean(self):
         cleaned_data = super().clean()
-        rows = cleaned_data.get('rows')
-        columns = cleaned_data.get('columns')
-
-        if self.cleaned_data.get('DELETE'):
-            return cleaned_data
-
-        rows = cleaned_data['rows'] = _clean_unique_items(
-            self, 'rows', rows, _("Rows must be unique."))
-        columns = cleaned_data['columns'] = _clean_unique_items(
-            self, 'columns', columns, _("Columns must be unique."))
-
-        if not rows:
-            self.add_error(
-                'rows',
-                _("The Rows fields are required for a Matrix question.")
-            )
-        elif len(rows) <= 1:
-            self.add_error(
-                'rows',
-                _("At least two rows are required for a Matrix question."),
-            )
-        if not columns:
-            self.add_error(
-                'columns',
-                _("The Columns fields are required for a Matrix question.")
-            )
-        elif len(columns) <= 1:
-            self.add_error(
-                'columns',
-                _("At least two columns are required for a Matrix question."),
-            )
-
-
+        if not cleaned_data.get('DELETE'):
+            _clean_list(self, 'rows', _("Add at least two items to evaluate."))
+            _clean_list(self, 'columns', _("Add at least two steps to the scale."))
         return cleaned_data
 
 
@@ -282,7 +226,7 @@ class RatingQuestionForm(BaseQuestionForm):
             **BaseQuestionForm.Meta.widgets,
             'range_min': forms.NumberInput(attrs={
                 'class': 'input input-sm w-full text-center',
-                'min': '1', 'max': '20', 
+                'min': '0', 'max': '20', 
             }),
             'range_max': forms.NumberInput(attrs={
                 'class': 'input input-sm w-full text-center',
@@ -306,15 +250,11 @@ class RatingQuestionForm(BaseQuestionForm):
 
     def clean(self):
         cleaned_data = super().clean()
-        min_val = cleaned_data.get('range_min')
-        max_val = cleaned_data.get('range_max')
-        if min_val is not None and max_val is not None:
-            if min_val >= max_val:
-                self.add_error('range_max', _("Max value must be greater than Min value."))
-            if (max_val - min_val) > 20: # Prevent crazy huge scales
-                self.add_error('range_max', _("Scale range is too large (max 20 steps)."))
-        
+        low, high = cleaned_data.get('range_min'), cleaned_data.get('range_max')
+        if low is not None and high is not None and not (low >= 0 and 0 < high - low <= 20):
+            self.add_error('range_max', _("The scale must go from a small number to a larger one, with 20 steps at most."))
         return cleaned_data
+
 
 class RankQuestionForm(BaseQuestionForm):
     class Meta(BaseQuestionForm.Meta):
@@ -326,23 +266,11 @@ class RankQuestionForm(BaseQuestionForm):
         }
 
     def clean(self):
-        """
-        This implements the +validateSelectionsCount() logic from your diagram
-        """
         cleaned_data = super().clean()
-        
-        if self.cleaned_data.get('DELETE'):
-            return cleaned_data
-
-        options = cleaned_data.get('options', [])
-        options = cleaned_data['options'] = _clean_unique_items(
-            self, 'options', options, _("Options must be unique."))
-
-        # 1. Validate Options
-        if not options or len(options) < 2:
-            self.add_error('options', _("You need at least two options to rank."))
-
+        if not cleaned_data.get('DELETE'):
+            _clean_list(self, 'options', _("Add at least two options."))
         return cleaned_data
+
 
 class TextQuestionForm(BaseQuestionForm):
     class Meta(BaseQuestionForm.Meta):

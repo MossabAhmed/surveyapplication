@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% load i18n %}
+{# Two halves: the brand with a small live poll, and the form. #}
+{% block navbar %}{% endblock %}
+{% block content %}
+<div class="auth">
+    <aside class="auth-side">
+        <p class="flex items-center gap-3 text-xl font-bold"><span class="brand-mark"><i class="fa-solid fa-check"></i></span>{{ SITE_NAME }}</p>
+        <div class="poll max-w-md" x-data="{ votes: [5, 3, 4], mine: null, vote(i) { if (this.mine !== null) this.votes[this.mine]--; this.votes[i]++; this.mine = i }, share(i) { return Math.round(this.votes[i] * 100 / this.votes.reduce((a, b) => a + b)) } }">
+            <p class="text-3xl font-bold leading-snug mb-6">{% trans "What matters most to you in a survey?" %}</p>
+            {% trans "Easy to answer" as first %}{% trans "Beautiful design" as second %}{% trans "Clear results" as third %}
+            <button type="button" @click="vote(0)" :aria-pressed="mine === 0"><i :style="{ width: mine === null ? 0 : share(0) + '%' }"></i><span class="flex justify-between">{{ first }} <b x-show="mine !== null" x-cloak x-text="share(0) + '%'"></b></span></button>
+            <button type="button" @click="vote(1)" :aria-pressed="mine === 1"><i :style="{ width: mine === null ? 0 : share(1) + '%' }"></i><span class="flex justify-between">{{ second }} <b x-show="mine !== null" x-cloak x-text="share(1) + '%'"></b></span></button>
+            <button type="button" @click="vote(2)" :aria-pressed="mine === 2"><i :style="{ width: mine === null ? 0 : share(2) + '%' }"></i><span class="flex justify-between">{{ third }} <b x-show="mine !== null" x-cloak x-text="share(2) + '%'"></b></span></button>
+            <p class="text-sm opacity-75 h-5" x-text="mine === null ? '{% trans "Try it: choose an answer." %}' : '{% trans "An example with sample numbers. Your surveys work the same way." %}'">{% trans "Try it: choose an answer." %}</p>
+        </div>
+        <a class="text-sm opacity-75 hover:underline w-fit" href="{% url 'privacy' %}">{% trans "Privacy" %}</a>
+    </aside>
+    <main class="auth-main">
+        <div class="flex items-center justify-between mb-10">
+            <p class="lg:invisible flex items-center gap-2 font-bold"><span class="brand-mark"><i class="fa-solid fa-check"></i></span>{{ SITE_NAME }}</p>
+            <div class="flex items-center">
+                {% get_current_language as LANGUAGE_CODE %}
+                <form action="{% url 'set_language' %}" method="post">{% csrf_token %}
+                    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                    {% if LANGUAGE_CODE == 'ar' %}<button class="btn btn-ghost btn-sm" name="language" value="en" lang="en">English</button>
+                    {% else %}<button class="btn btn-ghost btn-sm" name="language" value="ar" lang="ar">العربية</button>{% endif %}
+                </form>
+                {% include "partials/theme_toggle.html" %}
+            </div>
+        </div>
+        {% block form %}{% endblock %}
+    </main>
+</div>
+{% endblock %}

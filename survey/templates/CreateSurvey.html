@@ -25,15 +25,14 @@
         <span id="save-status" class="save-status" role="status" data-state="idle"><i></i><span></span></span>
         {% include "partials/theme_toggle.html" %}
         {% if state == 'published' %}
-            <a href="{% url 'SurveyPreview' survey.uuid %}" target="_blank" rel="noopener" class="btn btn-sm btn-ghost"
-               title="{% trans 'Shows the last saved version' %}">
-                <i class="fa-solid fa-eye"></i><span class="hidden md:inline">{% trans "Preview" %}</span></a>
+            <button type="button" class="btn btn-sm btn-ghost" id="preview-button" data-url="{% if survey %}{% url 'SurveyPreview' survey.uuid %}{% endif %}">
+                <i class="fa-solid fa-eye"></i><span class="hidden md:inline">{% trans "Preview" %}</span></button>
             <button type="submit" form="survey-form" name="action" value="save" class="btn btn-sm btn-primary">
                 <i class="fa-solid fa-floppy-disk"></i> {% trans "Save changes" %}</button>
         {% else %}
             <button type="submit" form="survey-form" name="action" value="save" class="btn btn-sm btn-ghost" title="Ctrl+S">
                 <i class="fa-solid fa-floppy-disk"></i><span class="hidden md:inline">{% trans "Save" %}</span></button>
-            <button type="submit" form="survey-form" name="action" value="preview" class="btn btn-sm btn-ghost">
+            <button type="button" class="btn btn-sm btn-ghost" id="preview-button" data-url="{% if survey %}{% url 'SurveyPreview' survey.uuid %}{% endif %}">
                 <i class="fa-solid fa-eye"></i><span class="hidden md:inline">{% trans "Preview" %}</span></button>
             <button type="submit" form="survey-form" name="action" value="publish" class="btn btn-sm btn-primary">
                 <i class="fa-solid fa-paper-plane rtl:-scale-x-100"></i> {% trans "Publish" %}</button>
@@ -72,7 +71,7 @@
                 <p class="field-error" data-survey-error="title">{{ form.title.errors.0|default:'' }}</p>
             </section>
 
-            <div id="question-list">
+            <div id="question-list" class="invisible">
                 {% for f in cards %}{% include "partials/builder/question_card.html" with form=f %}{% endfor %}
             </div>
 
@@ -118,10 +117,10 @@
             <h2>{% trans "Look" %}</h2>
             <div class="setting-row"><span><b>{% trans "Color" %}</b><small>{% trans "Used on buttons and choices in this survey." %}</small></span>
                 <span class="flex items-center gap-2" id="brand-colors">
-                    {% for color in '#4f46e5 #0d9488 #0284c7 #db2777 #ea580c #16a34a'|split_words %}
+                    {% for color in '#4fe3d0 #0d9488 #0284c7 #7c5cff #db2777 #ea580c #16a34a'|split_words %}
                     <button type="button" class="swatch" data-color="{{ color }}" style="--c:{{ color }}" aria-label="{{ color }}"></button>
                     {% endfor %}
-                    <input type="color" class="swatch-custom" aria-label="{% trans 'Other color' %}" value="{{ form.brand_color.value|default:'#4f46e5' }}">
+                    <input type="color" class="swatch-custom" aria-label="{% trans 'Other color' %}" value="{{ form.brand_color.value|default:'#4fe3d0' }}">
                     <button type="button" class="btn btn-ghost btn-xs" data-color="">{% trans "Default" %}</button>
                     {{ form.brand_color }}
                 </span>
@@ -143,14 +142,9 @@
 <div class="builder-page" data-panel="share" hidden>
     <section class="panel">
         {% if state == 'published' %}
-        <h2>{% trans "Your survey is online" %}</h2>
-        <p class="text-base-content/70 mb-4">{% trans "Send this link to your respondents." %}</p>
-        <div class="join w-full" x-data="{ copied: false }">
-            <input class="input join-item w-full font-mono text-sm" dir="ltr" readonly value="{{ share_url }}" x-ref="link" @focus="$el.select()">
-            <button type="button" class="btn btn-primary join-item"
-                    @click="$refs.link.select(); (navigator.clipboard ? navigator.clipboard.writeText($refs.link.value) : Promise.resolve(document.execCommand('copy'))); copied = true; setTimeout(() => copied = false, 2000)">
-                <span x-text="copied ? '{% trans "Copied!" %}' : '{% trans "Copy Link" %}'">{% trans "Copy Link" %}</span></button>
-        </div>
+        <h2 class="!text-2xl">{% trans "Your survey is online" %}</h2>
+        <p class="text-base-content/70 mb-5">{% trans "Send this link to your respondents, or print the code." %}</p>
+        {% include "partials/share_box.html" %}
         <a class="btn btn-ghost btn-sm mt-4" href="{{ share_url }}" target="_blank" rel="noopener"><i class="fa-solid fa-arrow-up-right-from-square"></i> {% trans "Open the survey" %}</a>
         {% else %}
         <h2>{% trans "Not published yet" %}</h2>
@@ -177,20 +171,28 @@
 </div>
 
 {% include "partials/builder/type_modal.html" %}
-<div class="toast toast-center toast-bottom z-50" id="undo-toast" hidden>
-    <div class="alert bg-neutral text-neutral-content"><span>{% trans "Question deleted." %}</span>
-        <button type="button" class="btn btn-sm btn-ghost">{% trans "Undo" %}</button></div>
-</div>
-
+<dialog id="confirm-delete" class="modal"><div class="modal-box max-w-md">
+    <h3 class="text-lg font-bold">{% trans "Delete the question" %}</h3>
+    <p class="py-4">{% trans "This question has answers. They will be deleted with it when you save." %}</p>
+    <form method="dialog" class="modal-action"><button class="btn btn-ghost">{% trans "Cancel" %}</button><button class="btn btn-error" value="yes">{% trans "Delete" %}</button></form>
+</div><form method="dialog" class="modal-backdrop"><button>{% trans "Close" %}</button></form></dialog>
 <script type="application/json" id="builder-text">{
     "saved": "{% trans 'All changes saved' %}", "saving": "{% trans 'Saving...' %}", "dirty": "{% trans 'Unsaved changes' %}",
-    "incomplete": "{% trans 'Saved, except unfinished questions' %}", "error": "{% trans 'Could not save. Trying again...' %}",
+    "incomplete": "{% trans 'Unfinished questions are saved once completed' %}", "titleProblem": "{% trans 'The title needs your attention' %}", "error": "{% trans 'Could not save. Trying again...' %}",
     "untitled": "{% trans 'Untitled survey' %}", "noLabel": "{% trans 'Question without text' %}",
     "option": "{% trans 'Option' %}", "remove": "{% trans 'Remove' %}", "up": "{% trans 'Move Up' %}", "down": "{% trans 'Move Down' %}",
-    "duplicate": "{% trans 'This text is repeated.' %}", "copy": "{% trans 'copy' %}", "addFailed": "{% trans 'The question could not be added. Check your connection.' %}",
-    "hasAnswers": "{% trans 'This question has answers. Deleting it deletes them when you save. Continue?' %}",
+    "copy": "{% trans 'copy' %}", "addFailed": "{% trans 'The question could not be added. Check your connection.' %}",
+    "needLabel": "{% trans 'Write the text of the question.' %}", "needTitle": "{% trans 'Write the title of the section.' %}",
+    "needOptions": "{% trans 'Add at least two options.' %}", "needRows": "{% trans 'Add at least two items to evaluate.' %}", "needColumns": "{% trans 'Add at least two steps to the scale.' %}",
+    "repeated": "{% trans 'This choice is repeated: {x}' %}", "badMinimum": "{% trans 'The minimum number of choices must be between 1 and {x}.' %}",
+    "badRange": "{% trans 'The scale must go from a small number to a larger one, with 20 steps at most.' %}", "badLength": "{% trans 'Check the minimum and maximum length of the answer.' %}",
+    "sameQuestion": "{% trans 'Same text as question {x}. Change one of them.' %}", "emptySection": "{% trans 'This section has no questions. Add one or delete the section.' %}",
+    "noQuestions": "{% trans 'Add a question first.' %}", "fixOne": "{% trans 'Question {x} needs your attention.' %}", "fixMany": "{% trans 'Questions {x} need your attention.' %}", "fixSection": "{% trans 'A section needs your attention.' %}", "and": "{% trans ', ' %}",
+    "savedVersion": "{% trans 'This is the last saved version, without your new changes.' %}", "partialPreview": "{% trans 'Unfinished questions are not in the preview.' %}",
+    "deleted": "{% trans 'Question deleted.' %}", "undo": "{% trans 'Undo' %}",
     "leave": "{% trans 'You have unsaved changes.' %}"
 }</script>
 <script src="{% static 'vendor/Sortable.min.js' %}"></script>
-<script src="{% static 'survey/builder.js' %}?v=2"></script>
+{% if state == 'published' %}<script src="{% static 'vendor/qrcode.js' %}"></script>{% endif %}
+<script src="{% static 'survey/builder.js' %}?v={{ ASSET_VERSION }}"></script>
 {% endblock content %}

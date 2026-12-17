@@ -76,7 +76,7 @@ def export_survey_data(request, uuid):
                 used_names.add(filename)
                 
                 # Write CSV to ZIP
-                zip_file.writestr(filename, csv_buffer.getvalue())
+                zip_file.writestr(filename, csv_buffer.getvalue().encode('utf-8-sig'))
                 
         # Prepare response
         zip_buffer.seek(0)
@@ -87,7 +87,8 @@ def export_survey_data(request, uuid):
             
     else:
         # Export as Single Flat CSV
-        response = HttpResponse(content_type='text/csv')
+        response = HttpResponse(content_type='text/csv; charset=utf-8')
+        response.write('\ufeff')  # tells Excel that the file is UTF-8, otherwise Arabic is unreadable
         response['Content-Disposition'] = content_disposition_header(
             True, f"{base_name}_{view_mode}_{format_type}.csv")
         
@@ -121,7 +122,7 @@ def SurveyDataGrid(request, uuid):
     page_number = request.GET.get('page', 1)
     
     # Base Queryset
-    responses_qs = Response.objects.filter(survey=survey).prefetch_related('answers').order_by('-created_at')
+    responses_qs = Response.objects.filter(survey=survey).select_related('respondent').prefetch_related('answers').order_by('-created_at')
     
     # Determine items per page based on view mode
     if view_mode == 'sections' and has_sections:

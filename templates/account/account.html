@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "My account" %} · {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<div class="builder-page">
+    <h1 class="text-3xl font-bold">{% trans "My account" %}</h1>
+    <section class="panel">
+        <div class="setting-row !border-0"><span><b>{% trans "Username" %}</b></span><span>{{ user.username }}</span></div>
+        <div class="setting-row"><span><b>{% trans "Email" %}</b></span><span class="flex items-center gap-3 min-w-0"><span class="truncate" dir="ltr">{{ user.email|default:"–" }}</span><a class="btn btn-sm" href="{% url 'account_email' %}">{% trans "Change" %}</a></span></div>
+        <div class="setting-row"><span><b>{% trans "Password" %}</b></span><a class="btn btn-sm" href="{% if has_password %}{% url 'account_change_password' %}{% else %}{% url 'account_set_password' %}{% endif %}">{% if has_password %}{% trans "Change" %}{% else %}{% trans "Set a password" %}{% endif %}</a></div>
+    </section>
+    <section class="panel" x-data="{ asking: false }">
+        <h2>{% trans "Delete my account" %}</h2>
+        <p class="text-base-content/75 mb-4">{% trans "Deletes your account, your surveys and all their answers. This cannot be undone." %}</p>
+        <button type="button" class="btn btn-sm btn-error btn-outline" x-show="!asking" @click="asking = true">{% trans "Delete my account" %}</button>
+        <form method="post" action="{% url 'delete_account' %}" x-show="asking" x-cloak class="max-w-sm">
+            {% csrf_token %}
+            <label class="field"><span>{% if has_password %}{% trans "Enter your password to confirm" %}{% else %}{% blocktrans with name=user.username %}Type {{ name }} to confirm{% endblocktrans %}{% endif %}</span>
+                <input class="input w-full" name="confirmation" required autocomplete="off" type="{% if has_password %}password{% else %}text{% endif %}"></label>
+            <button type="submit" class="btn btn-error">{% trans "Delete permanently" %}</button>
+            <button type="button" class="btn btn-ghost" @click="asking = false">{% trans "Cancel" %}</button>
+        </form>
+    </section>
+</div>
+{% endblock %}
