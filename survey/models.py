@@ -678,10 +678,13 @@ class Response(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     completed = models.BooleanField(default=True)
     duration_seconds = models.PositiveIntegerField(null=True, blank=True)
+    # Fingerprint of a random cookie: recognises a browser, tells nothing about the person.
+    participant = models.CharField(max_length=64, blank=True, default="", editable=False)
 
     class Meta:
         ordering = ['-created_at']
         indexes = [
+            models.Index(fields=['survey', 'participant'], name='response_participant_idx'),
             models.Index(fields=['survey', '-created_at'], name='response_survey_created_idx'),
         ]
     

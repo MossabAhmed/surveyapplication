@@ -1,6 +1,6 @@
 {% load i18n %}
 {# The same filters for "My surveys" and "Responses". Needs: filter_url. The list is #survey-list. #}
-<form class="filters" action="{{ filter_url }}" hx-get="{{ filter_url }}" hx-target="#survey-list" hx-push-url="true" hx-sync="this:replace"
+<form class="filters" id="list-filters" data-keep action="{{ filter_url }}" hx-get="{{ filter_url }}" hx-target="#survey-list" hx-push-url="true" hx-sync="this:replace"
       hx-trigger="change[target.name!='search'], submit, input changed delay:400ms from:find [name=search]">
     <div class="search">
         <i class="fa-solid fa-magnifying-glass"></i>

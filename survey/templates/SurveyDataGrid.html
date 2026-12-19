@@ -1,9 +1,9 @@
 {% extends "base.html" %}
-{% load i18n static %}
+{% load i18n static survey_extras %}
 {% block title %}{% trans "Data Grid" %} · {{ survey.title }}{% endblock %}
 {% block head %}<script src="{% static 'vendor/qrcode.js' %}" defer></script>{% endblock %}
 {% block content %}
-<div class="page">
+<div class="page" id="live-page" {% live_attributes survey %}>
     {% include "partials/survey_hub.html" %}
     {% include "partials/SurveyDataGrid/grid_view.html" %}
 </div>

@@ -8,4 +8,5 @@ from .dashboard import (
 from .export import SurveyDataGrid, export_survey_data
 from .pages import account, csrf_failure, delete_account, healthz, privacy, robots
 from .respondent import survey_preview_view, survey_Start_View, survey_submit
+from .live import live
 from .responses import GetResponseDetail, Responses, SurveyResponseDetail

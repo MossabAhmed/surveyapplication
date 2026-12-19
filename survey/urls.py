@@ -29,6 +29,7 @@ urlpatterns = [
     path('surveys/<uuid:uuid>/share', views.share_survey, name='share_survey'),
     path('survey/<uuid:uuid>/submit', views.survey_submit, name='survey_submit'),
     
+    path('live', views.live, name='live'),
     path('responses', views.Responses, name='Responses'),
     path('responses/<int:page_number>', views.Responses, name='Responses_Page'),
     path('responses/survey/<uuid:uuid>', views.SurveyResponseDetail, name='SurveyResponseDetail'),

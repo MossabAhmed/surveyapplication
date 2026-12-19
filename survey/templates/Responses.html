@@ -2,7 +2,7 @@
 {% load i18n survey_extras %}
 {% block title %}{% trans "Survey Responses" %}{% endblock %}
 {% block content %}
-<div class="page">
+<div class="page" id="live-page" {% live_attributes %}>
     <section class="band">
         <div>
             <h1>{% trans "Survey Responses" %}</h1>

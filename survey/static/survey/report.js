@@ -76,18 +76,101 @@
     }));
   }
 
+  // Kept when the page is drawn again with new responses.
+  let period = "30";
+  const views = {};
+
+  /** Print the chosen parts; the page is put back as it was afterwards. */
+  async function printParts(parts, correlation, ready = () => {}) {
+    const root = document.getElementById("live-page");
+    const title = root.querySelector("[data-export-title]");
+    const questions = parts.some((part) => /^q\d/.test(part));
+    if (questions && title.dataset.section !== "all") {
+      await htmx.ajax("GET", "?section=all", { target: "#report", swap: "innerHTML" });
+      history.replaceState(history.state, "", location.pathname);
+    }
+    const table = document.getElementById("print-correlation");
+    if (table) table.lastElementChild.replaceChildren();
+    if (table && correlation.length > 1) {
+      const query = new URLSearchParams(correlation.map((id) => ["correlation_question", id]));
+      const reply = await fetch(`${table.dataset.url}?print=1&${query}`);
+      if (!reply.ok) throw new Error(reply.status);
+      table.lastElementChild.innerHTML = (await reply.text()).replace('id="correlation-analysis"', "");
+    }
+    const hidden = [...root.querySelectorAll("[data-export]")].filter((e) => !parts.includes(e.dataset.export));
+    if (!questions) hidden.push(root.querySelector("[data-export-title]"));
+    if (!table?.querySelector(".heatmap")) { if (table) hidden.push(table); }
+    const details = parts.includes("numbers") ? [...root.querySelectorAll(".numbers:not([open])")] : [];
+    hidden.forEach((e) => e.classList.add("is-left-out"));
+    details.forEach((d) => { d.open = true; });
+    root.classList.toggle("with-numbers", parts.includes("numbers"));
+    root.classList.toggle("table-only", !parts.length);
+    window.addEventListener("afterprint", () => {
+      hidden.forEach((e) => e.classList.remove("is-left-out"));
+      details.forEach((d) => { d.open = false; });
+      root.classList.remove("with-numbers", "table-only");
+      table?.lastElementChild.replaceChildren();
+    }, { once: true });
+    ready();
+    await new Promise((done) => requestAnimationFrame(() => setTimeout(done, 50)));
+    window.print();
+  }
+
+  // The button next to a comparison prints that table alone.
+  document.addEventListener("htmx:afterSwap", () => {
+    const button = document.querySelector("[data-export-table]");
+    if (button) button.hidden = !document.querySelector("#correlation-analysis .heatmap");
+  });
+  document.addEventListener("click", (event) => {
+    if (!event.target.closest("[data-export-table]")) return;
+    const chosen = [...document.querySelectorAll("#compare [name=correlation_question]:checked")].map((b) => b.value);
+    printParts([], chosen).catch(() => notify(document.body.dataset.failed, "error"));
+  });
+  // New responses: a comparison on screen is calculated again.
+  document.addEventListener("livechange", () => {
+    if (document.querySelector("#correlation-analysis .heatmap")) document.getElementById("compare").requestSubmit();
+  });
+
   document.addEventListener("alpine:init", () => {
-    Alpine.data("timeline", (range) => ({
-      range,
+    Alpine.data("exportReport", () => ({
+      chosen: 1, tablePages: 0, oneOnly: false, working: false,
+      init() { this.count(); },
+      boxes(name) { return [...this.$refs.form.querySelectorAll(`[name=${name}]:checked`)]; },
+      count() {
+        const table = this.boxes("correlation");
+        const columns = table.reduce((sum, box) => sum + Number(box.dataset.columns), 0);
+        this.oneOnly = table.length === 1;
+        this.tablePages = table.length > 1 ? Math.ceil(Math.ceil(columns / 10) * columns / 24) : 0;
+        this.chosen = this.boxes("part").filter((box) => box.value !== "numbers").length + (table.length > 1 ? 1 : 0);
+      },
+      all(event) {
+        const boxes = [...event.target.closest("fieldset").querySelectorAll("input")];
+        const on = !boxes.every((box) => box.checked);
+        boxes.forEach((box) => { box.checked = on; });
+        this.count();
+      },
+      reset() { this.working = false; },
+      async print() {
+        this.working = true;
+        const parts = this.boxes("part").map((box) => box.value), table = this.boxes("correlation").map((box) => box.value);
+        try {
+          await printParts(parts, table, () => this.$root.close());
+        } catch { notify(document.body.dataset.failed, "error"); } finally { this.working = false; }
+      },
+    }));
+
+    Alpine.data("timeline", () => ({
+      range: period,
       init() { this.$nextTick(() => this.draw()); document.addEventListener("themechange", () => this.draw()); },
-      pick(value) { this.range = value; this.draw(); },
-      draw() { base(); timeline(this.$refs.canvas, this.range); },
+      pick(value) { this.range = period = value; this.draw(); },
+      draw() { if (!this.$refs.canvas?.isConnected) return; base(); timeline(this.$refs.canvas, this.range); },
     }));
     /** A question shown as bars or as a ring. */
     Alpine.data("choiceChart", () => ({
       view: "bars",
-      init() { document.addEventListener("themechange", () => { if (this.view === "ring") this.draw(); }); },
-      pick(value) { this.view = value; if (value === "ring") this.$nextTick(() => this.draw()); },
+      init() {
+        if (views[this.$root.id]) this.pick(views[this.$root.id]); document.addEventListener("themechange", () => { if (this.view === "ring") this.draw(); }); },
+      pick(value) { this.view = views[this.$root.id] = value; if (value === "ring") this.$nextTick(() => this.draw()); },
       draw() { if (this.$refs.canvas?.isConnected) { base(); donut(this.$refs.canvas); } },
     }));
   });

@@ -3,7 +3,7 @@
 {% block title %}{% trans "Responses" %} · {{ survey.title }}{% endblock %}
 {% block head %}<script src="{% static 'vendor/qrcode.js' %}" defer></script>{% endblock %}
 {% block content %}
-<div class="page">
+<div class="page" id="live-page" {% live_attributes survey %}>
     {% include "partials/survey_hub.html" %}
     <dl class="figures">
         <div class="stat-card tone-sky"><dt><i class="fa-solid fa-inbox"></i>{% trans "Total Responses" %}</dt><dd>{{ total_responses }}</dd></div>

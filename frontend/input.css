@@ -597,7 +597,7 @@
 }
 @media (min-width: 768px) { .list-table { @apply table-fixed; } }
 .empty { @apply flex flex-col items-center text-center px-6 py-14; }
-.empty i { @apply !grid place-items-center size-16 rounded-2xl text-2xl mb-4; background: var(--tint); color: var(--tone-ink); }
+.empty > i { @apply !grid place-items-center size-16 rounded-2xl text-2xl mb-4; background: var(--tint); color: var(--tone-ink); }
 .empty b { @apply text-lg; }
 .empty p { @apply mt-1 text-base-content/70 max-w-sm; }
 
@@ -752,13 +752,36 @@
 .week-map small { @apply text-center text-base-content/65 tabular-nums; }
 .week-map i { @apply h-8 rounded-md; background: color-mix(in oklab, var(--violet) calc(var(--w) * 1%), var(--color-base-200)); }
 .week-map i:hover { outline: 2px solid var(--color-base-content); }
+.is-new { animation: arrive 3s ease-out; }
+@keyframes arrive { 0%, 40% { background: color-mix(in oklab, var(--bright) 45%, var(--color-base-100)); } }
+.print-only { display: none; }
+.export-box { @apply max-w-2xl p-0! flex flex-col overflow-hidden max-h-[min(44rem,92dvh)]; }
+.export-box > header { @apply flex items-start gap-3 p-5 sm:p-6 pb-4!; }
+.export-box > header h3 { @apply text-xl font-bold; } .export-box > header p { @apply text-sm text-base-content/70 mt-0.5; }
+.export-body { @apply overflow-y-auto overscroll-contain px-5 sm:px-6 pb-5 space-y-4; }
+.export-body fieldset { @apply rounded-box bg-base-200 p-4 grid sm:grid-cols-2 gap-x-5 gap-y-1; }
+.export-body legend { @apply float-start w-full flex items-center justify-between gap-3 font-bold mb-2 sm:col-span-2; }
+.export-body legend button { @apply text-sm font-medium text-primary-ink; } .export-body legend button:hover { @apply underline; }
+.export-body label { @apply flex items-start gap-2.5 py-1.5 text-sm min-w-0 cursor-pointer; }
+.export-body label span { @apply min-w-0 break-words line-clamp-2; }
+.export-body .is-extra { @apply sm:col-span-2 border-t border-base-300 mt-1.5 pt-3; }
+.export-note { @apply sm:col-span-2 text-sm text-base-content/70 mt-1; } .export-note.is-long { @apply text-warning font-medium; }
+.export-box > footer { @apply flex gap-3 justify-end p-4 sm:px-6 border-t border-base-300; }
+@media (max-width: 479px) { .export-box > footer > * { @apply flex-1; } }
 .tip { @apply fixed z-[80] pointer-events-none rounded-lg px-3 py-1.5 text-sm shadow-xl bg-neutral text-neutral-content max-w-64; }
 }
 
 @media print {
   .hub-actions, .hub-tabs, .hub-back, .filter-chip, .no-print { display: none !important; }
-  .report-grid { display: block; } .report-card { margin-bottom: 1rem; border: 1px solid #d5dfe0; box-shadow: none; break-inside: avoid; }
-  .numbers { display: none; } .hub { padding-bottom: 1rem; }
+  :root { background: #fff !important; }
+  .report-grid, .report-pair { display: block !important; } .report-card { margin-bottom: 1rem; border: 1px solid #d5dfe0; box-shadow: none; break-inside: avoid; }
+  .is-left-out { display: none !important; } p.print-only, section.print-only { display: block; } dialog { display: none !important; }
+  .page:not(.with-numbers) .numbers { display: none; } .numbers summary { display: none; } .numbers { break-inside: avoid; } .hub { padding-bottom: 1rem; }
+  .page:not(.table-only) #print-correlation { break-before: page; } #print-correlation > div > div { margin: 0; }
+  #print-correlation .overflow-x-auto { overflow: visible; margin-bottom: 1.25rem; }
+  #print-correlation .heatmap { width: 100%; table-layout: fixed; font-size: 7.5pt; }
+  #print-correlation .heatmap :is(th, td) { min-width: 0; height: auto; padding: 3pt 2pt; position: static; overflow-wrap: anywhere; }
+  #print-correlation .heatmap tr > :first-child { width: 24%; } #print-correlation .heatmap tr { break-inside: avoid; }
   .page h2 { break-after: avoid; }
   .report-card canvas { width: 100% !important; height: auto !important; }
   #notices { display: none; }

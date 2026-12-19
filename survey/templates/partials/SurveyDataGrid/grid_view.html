@@ -36,7 +36,7 @@
                 </tr></thead>
                 <tbody>
                     {% for row in table.rows %}
-                    <tr hx-get="{% url 'GetResponseDetail' row.id %}" hx-target="#side-panel-body" hx-params="none">
+                    <tr data-response="{{ row.id }}" hx-get="{% url 'GetResponseDetail' row.id %}" hx-target="#side-panel-body" hx-params="none">
                         {% for value, column in row.cells %}<td {% if column.type %}data-type="{{ column.type }}"{% endif %} title="{{ value }}">{% if column.is_option %}<i class="bit{% if value == '1' %} is-on{% endif %}"></i> <span class="{% if value == '1' %}font-bold{% else %}text-base-content/45{% endif %}">{{ value }}</span>{% elif forloop.first %}<button type="button" class="font-semibold">{{ value }}</button>{% else %}<span class="plain">{{ value }}</span>{% endif %}</td>{% endfor %}
                     </tr>
                     {% endfor %}

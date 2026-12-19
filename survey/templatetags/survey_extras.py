@@ -2,6 +2,7 @@ from urllib.parse import urlencode
 
 from django import template
 from django.urls import reverse
+from django.utils.html import format_html
 
 
 register = template.Library()
@@ -67,6 +68,14 @@ TONES = ("teal", "coral", "violet", "sun", "sky", "rose")
 def tone(number):
     """A colour class that stays with the object: ``{{ survey.pk|tone }}``."""
     return f"tone-{TONES[int(number or 0) % len(TONES)]}"
+
+
+@register.simple_tag(takes_context=True)
+def live_attributes(context, survey=None):
+    """On the part of a page to redraw when responses arrive (see script.js)."""
+    uuid = survey.uuid if survey else ""
+    url = reverse("live") + (f"?survey={uuid}" if uuid else "")
+    return format_html('data-live="{}" data-version="{}"', url, context["request"].live_version)
 
 
 @register.inclusion_tag('partials/pager.html', takes_context=True)

@@ -13,6 +13,7 @@ from django.views.decorators.http import require_POST
 from survey.models import SectionHeader, Survey
 from survey.services.builder import check_survey_structure
 from survey.services.dashboard import attach_sparklines, get_activity, get_dashboard_stats, get_dashboard_surveys
+from survey.services.live import live_version
 
 
 @login_required
@@ -61,6 +62,9 @@ def _restore_or_save_list_state(request, session_key, url_name, page_url_name, p
     with no filters (standard navigation, not HTMX); otherwise stores the
     current state and returns None.
     """
+    if request.headers.get('X-Live'):
+        return None  # a page refreshing itself: exactly its own address, whatever other windows show
+
     has_filters = any(request.GET.get(key) for key in LIST_FILTER_KEYS) or page_number > 1
 
     if not has_filters and page_number == 1 and not request.headers.get('HX-Request'):
@@ -105,6 +109,7 @@ def Index(request, page_number=1):
 
 
 def _dashboard_context(request, params, page_number):
+    request.live_version = live_version(request.user)  # before the data: nothing is missed
     context = get_dashboard_surveys(request.user, params, page_number)
     attach_sparklines(context['page'].object_list)
     # Not affected by the search

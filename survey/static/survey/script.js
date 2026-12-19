@@ -66,13 +66,6 @@ document.addEventListener("DOMContentLoaded", () => {
   drawQrCodes();
 
   if (!window.htmx) return;
-  // A part of the page being replaced keeps its height until the new content is in.
-  document.body.addEventListener("htmx:beforeSwap", ({ detail }) => {
-    const parent = detail.target?.parentElement;
-    if (!parent || detail.target.closest("dialog, #modal-container")) return;
-    parent.style.minHeight = `${parent.offsetHeight}px`;
-    setTimeout(() => { parent.style.minHeight = ""; }, 400);
-  });
   // Dialogs sent by the server: open them properly (focus, Escape key).
   document.body.addEventListener("htmx:afterSwap", () => {
     const dialog = document.querySelector("#modal-container dialog[open]");
@@ -215,6 +208,79 @@ document.addEventListener("keydown", (event) => {
   document.addEventListener("pointerover", show);
   document.addEventListener("focusin", show);
   document.addEventListener("scroll", hide, { passive: true, capture: true });
+})();
+
+/* ---------------------------------------------------------- Live responses */
+/*
+ * A page with a [data-live] part asks the server every few seconds whether responses have
+ * arrived. If so the part is drawn again in place, keeping what the user was doing.
+ */
+(() => {
+  const EVERY = 4000, IDLE = 30000, IDLE_AFTER = 10 * 60 * 1000;
+  let timer, checking = false, lastTouch = Date.now();
+  const part = () => document.querySelector("[data-live]");
+
+  /** Never take the page from under the user's hands. */
+  function busy(root) {
+    const active = document.activeElement;
+    const editing = root.contains(active) && active.matches("input, select, textarea") && !active.closest("[data-keep]");
+    const selecting = !getSelection().isCollapsed && root.contains(getSelection().anchorNode);
+    return editing || selecting || root.querySelector("dialog[open], .htmx-request") || document.querySelector("#modal-container dialog[open]")
+      || [...root.querySelectorAll(".row-menu")].some((menu) => menu.offsetParent !== null || menu.getClientRects().length);
+  }
+
+  async function redraw(old) {
+    const address = location.href;
+    const reply = await fetch(address, { headers: { "X-Live": "1" } });
+    if (!reply.ok || reply.redirected) return;
+    const page = new DOMParser().parseFromString(await reply.text(), "text/html");
+    const fresh = page.getElementById(old.id);
+    // Something else may have changed the page during the download.
+    if (!fresh || !old.isConnected || address !== location.href || busy(old)) return;
+    const next = document.importNode(fresh, true);
+
+    const latest = Number(old.dataset.version.split("-")[1]);
+    next.querySelectorAll("[data-response]").forEach((row) => row.classList.toggle("is-new", Number(row.dataset.response) > latest));
+    const inputs = next.querySelectorAll("input[name=custom_headers]");
+    old.querySelectorAll("input[name=custom_headers]").forEach((input, i) => { if (inputs[i] && input.value !== input.defaultValue) inputs[i].value = input.value; });
+    const scrolls = [...old.querySelectorAll(".sheet, .scroll-row")].map((e) => [e.scrollLeft, e.scrollTop]);
+    const active = document.activeElement, opened = [...old.querySelectorAll("details")].map((d) => d.open);
+    const place = [scrollX, scrollY];
+
+    old.querySelectorAll("[data-keep]").forEach((kept) => {
+      const twin = kept.id && next.querySelector(`#${kept.id}`);
+      if (twin) twin.replaceWith(kept);
+    });
+    old.replaceWith(next);
+    htmx.process(next);
+    next.querySelectorAll("details").forEach((d, i) => { d.open = Boolean(opened[i]); });
+    next.querySelectorAll(".sheet, .scroll-row").forEach((e, i) => { if (scrolls[i]) [e.scrollLeft, e.scrollTop] = scrolls[i]; });
+    if (active !== document.activeElement && next.contains(active)) active.focus({ preventScroll: true });
+    window.scrollTo(...place);
+    document.dispatchEvent(new CustomEvent("livechange"));
+  }
+
+  async function check() {
+    clearTimeout(timer);
+    const root = part();
+    if (!root) return;
+    if (!checking && !document.hidden) {
+      checking = true;
+      try {
+        const reply = await fetch(root.dataset.live);
+        if (reply.status === 401) return; // logged out
+        if (reply.ok && (await reply.json()).version !== root.dataset.version && !busy(root)) await redraw(root);
+      } catch { /* offline: the next round tries again */ } finally { checking = false; }
+    }
+    clearTimeout(timer);
+    if (!document.hidden) timer = setTimeout(check, Date.now() - lastTouch > IDLE_AFTER ? IDLE : EVERY);
+  }
+
+  for (const type of ["pointermove", "keydown", "scroll"]) document.addEventListener(type, () => { lastTouch = Date.now(); }, { passive: true, capture: true });
+  // Coming back from the window where the survey was answered: look at once.
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) check(); });
+  window.addEventListener("focus", check);
+  window.addEventListener("pageshow", check);
 })();
 
 document.addEventListener("alpine:init", () => {

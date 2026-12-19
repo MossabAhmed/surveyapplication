@@ -96,7 +96,7 @@
         <section class="panel">
             <h2>{% trans "Answering" %}</h2>
             <label class="setting-row"><span><b>{% trans "Anonymous Responses" %}</b><small>{% trans "Anyone with the link can answer without an account." %}</small></span>{{ form.anonymous_responses }}</label>
-            <label class="setting-row"><span><b>{% trans "Limit to One Response per Respondent" %}</b><small>{% trans "A second answer from the same person is refused." %}</small></span>{{ form.limit_one_response }}</label>
+            <label class="setting-row"><span><b>{% trans "Limit to One Response per Respondent" %}</b><small>{% trans "With an account: one answer per account. Anonymous: one answer per browser, so another browser or a private window can answer again." %}</small></span>{{ form.limit_one_response }}</label>
             <label class="setting-row"><span><b>{% trans "Shuffle Questions" %}</b><small>{% trans "Questions are shuffled inside their section." %}</small></span>{{ form.shuffle_questions }}</label>
         </section>
 

@@ -9,6 +9,7 @@ from django.utils import timezone
 from survey.models import Response, Survey
 from survey.services.dashboard import attach_sparklines, get_dashboard_surveys, get_responses_overview
 from survey.services.export import readable
+from survey.services.live import live_version
 from survey.services.responses import decorate_page, describe_answer, describe_response, format_duration
 from .dashboard import _restore_or_save_list_state
 
@@ -16,6 +17,7 @@ from .dashboard import _restore_or_save_list_state
 @login_required
 def Responses(request, page_number=1):
     """Main responses view showing all surveys with response counts and filters"""
+    request.live_version = live_version(request.user)  # before the data: nothing is missed
     restored = _restore_or_save_list_state(request, 'responses_last_state', 'Responses', 'Responses_Page', page_number)
     if restored:
         return restored
@@ -37,6 +39,7 @@ def Responses(request, page_number=1):
 @login_required
 def SurveyResponseDetail(request, uuid):
     """The responses of one survey: a list of people, or a table of every answer."""
+    request.live_version = live_version(request.user, uuid)  # before the data: nothing is missed
     survey = get_object_or_404(Survey, uuid=uuid, created_by=request.user)
     view_mode = 'overview' if request.GET.get('view') == 'overview' else 'individual'
 

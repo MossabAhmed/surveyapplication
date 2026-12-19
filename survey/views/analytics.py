@@ -7,12 +7,15 @@ from survey.services.analytics import (
     get_correlation_table, get_highlights, get_question_analytics, get_timeline,
     organize_survey_sections,
 )
+from survey.services.export import column_names
+from survey.services.live import live_version
 from survey.services.responses import format_duration
 
 
 @login_required
 def SurveyAnalytics(request, uuid):
     """The report of a survey; with htmx, only the questions of the chosen section."""
+    request.live_version = live_version(request.user, uuid)  # before the data: nothing is missed
     survey = get_object_or_404(Survey, uuid=uuid, created_by=request.user)
     sections = organize_survey_sections(survey)
     selected = request.GET.get('section', 'all')
@@ -47,6 +50,8 @@ def SurveyAnalytics(request, uuid):
         # Texts have no number to compare.
         'comparable': [q for section in sections for q in section['questions'] if q.type_key != 'text'],
     })
+    for question in context['comparable']:
+        question.column_total = len(column_names(question, 'numeric'))
     return render(request, 'SurveyAnalytics.html', context)
 
 
@@ -56,6 +61,6 @@ def correlation_table(request, uuid):
     questions_id = [pk for pk in request.GET.getlist('correlation_question') if pk.isdigit()]
     split_count = request.GET.get('split', 1)
 
-    charts, legend = get_correlation_table(survey, questions_id, split_count=split_count) if questions_id else ([], [])
+    charts, legend = get_correlation_table(survey, questions_id, split_count=split_count, for_print='print' in request.GET) if questions_id else ([], [])
     return render(request, 'partials/SurveyAnalytics/correlation_table.html', {
         'charts': charts, 'legend': legend, 'survey': survey, 'asked': True})

@@ -1,0 +1,42 @@
+{% load i18n %}
+{# What goes into the printed report. Everything is chosen at first. #}
+<dialog id="export-dialog" class="modal" aria-labelledby="export-title" x-data="exportReport" @close="reset()">
+    <form class="modal-box export-box" @submit.prevent="print()" x-ref="form" @change="count()">
+        <header>
+            <i class="tone-icon tone-teal fa-solid fa-file-export"></i>
+            <div class="min-w-0"><h3 id="export-title">{% trans "Export the report" %}</h3><p>{% trans "Choose what to include, then print it or save it as a PDF." %}</p></div>
+            <button type="button" class="btn btn-sm btn-circle btn-ghost ms-auto" @click="$root.close()" aria-label="{% trans 'Close' %}"><i class="fa-solid fa-xmark"></i></button>
+        </header>
+        <div class="export-body">
+            <fieldset>
+                <legend><span>{% trans "Summary" %}</span><button type="button" @click="all($event)">{% trans "Select all / none" %}</button></legend>
+                <label><input type="checkbox" class="checkbox checkbox-primary checkbox-sm" name="part" value="figures" checked> {% trans "Main figures" %}</label>
+                {% if highlights %}<label><input type="checkbox" class="checkbox checkbox-primary checkbox-sm" name="part" value="highlights" checked> {% trans "At a glance" %}</label>{% endif %}
+                <label><input type="checkbox" class="checkbox checkbox-primary checkbox-sm" name="part" value="timeline" checked> {% trans "Responses over time" %}</label>
+                <label><input type="checkbox" class="checkbox checkbox-primary checkbox-sm" name="part" value="week" checked> {% trans "When people answer" %}</label>
+            </fieldset>
+            <fieldset>
+                <legend><span>{% trans "Questions" %}</span><button type="button" @click="all($event)">{% trans "Select all / none" %}</button></legend>
+                {% for section in sections %}{% for question in section.questions %}
+                <label><input type="checkbox" class="checkbox checkbox-primary checkbox-sm" name="part" value="q{{ question.pk }}" checked> <span><b>{{ question.number }}</b> {{ question.label }}</span></label>
+                {% endfor %}{% endfor %}
+                <label class="is-extra"><input type="checkbox" class="checkbox checkbox-primary checkbox-sm" name="part" value="numbers" checked> {% trans "Statistics under the questions (mean, median, T-test)" %}</label>
+            </fieldset>
+            {% if comparable|length > 1 %}
+            <fieldset>
+                <legend><span>{% trans "Correlation table" %}</span><button type="button" @click="all($event)">{% trans "Select all / none" %}</button></legend>
+                {% for question in comparable %}
+                <label><input type="checkbox" class="checkbox checkbox-primary checkbox-sm" name="correlation" value="{{ question.pk }}" data-columns="{{ question.column_total }}" checked> <span><b>{{ question.number }}</b> {{ question.label }}</span></label>
+                {% endfor %}
+                <p class="export-note" :class="tablePages > 12 && 'is-long'" x-show="tablePages" x-cloak>{% trans "Pages of this table, about:" %} <b x-text="tablePages"></b><span x-show="tablePages > 12">. {% trans "Fewer questions make it easier to read." %}</span></p>
+                <p class="export-note" x-show="oneOnly" x-cloak>{% trans "The table needs two questions at least." %}</p>
+            </fieldset>
+            {% endif %}
+        </div>
+        <footer>
+            <button type="button" class="btn" @click="$root.close()">{% trans "Cancel" %}</button>
+            <button class="btn btn-primary" :disabled="!chosen || working"><span class="loading loading-spinner loading-sm" x-show="working" x-cloak></span><i class="fa-solid fa-print" x-show="!working"></i> {% trans "Export" %}</button>
+        </footer>
+    </form>
+    <form method="dialog" class="modal-backdrop"><button>{% trans "Close" %}</button></form>
+</dialog>

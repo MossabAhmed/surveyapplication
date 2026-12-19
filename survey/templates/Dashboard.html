@@ -1,5 +1,5 @@
 {% load i18n survey_extras %}
-<div id="dashboard">
+<div id="dashboard" {% live_attributes %}>
 {% if not stats.surveys %}
 <section class="band !grid-cols-1 text-center justify-items-center py-16 sm:py-20">
     <div class="max-w-xl">

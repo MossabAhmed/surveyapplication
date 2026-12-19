@@ -200,3 +200,90 @@ class ResultPagesTests(TestCase):
         Survey.objects.update(anonymous_responses=True)
         response = self.client.post(reverse("survey_submit", args=[self.survey.uuid]), {self.scale.field_name: "ممتاز"})
         self.assertContains(response, reverse("account_signup"))
+
+    def test_live_version_changes_with_the_responses(self):
+        url = reverse("live") + f"?survey={self.survey.uuid}"
+        before = self.client.get(url).json()["version"]
+        self.assertContains(self.get("SurveyResponseDetail"), f'data-version="{before}"')
+        self.assertContains(self.client.get(reverse("Dashboard")), "data-live=")
+        self.assertEqual(self.client.get(url).json()["version"], before)
+        Response.objects.create(survey=self.survey)
+        self.assertNotEqual(self.client.get(url).json()["version"], before)
+        self.client.force_login(make_user("other"))
+        self.assertEqual(self.client.get(url).json()["version"], "0-0")
+        self.client.logout()
+        self.assertEqual(self.client.get(url).status_code, 401)
+
+    def test_correlation_for_print_is_cut_in_pages(self):
+        for i in range(8):
+            q = LikertQuestion.objects.create(survey=self.survey, label=f"L{i}", options=["a", "b", "c"], position=5 + i)
+            for n, response in enumerate(self.responses):
+                Answer.objects.create(response=response, question=q, answer_data="abc"[(n + i) % 3])
+        pks = [q.pk for q in self.survey.questions.all() if isinstance(q, LikertQuestion)]
+        query = "?" + "&".join(f"correlation_question={pk}" for pk in pks)
+        screen = self.get("correlation_table", query).context["charts"]
+        printed = self.get("correlation_table", query + "&print=1").context["charts"]
+        self.assertEqual((len(screen), len(printed)), (1, 3))
+        self.assertTrue(all(len(block["columns"]) <= 10 and len(block["rows"]) == 27 for block in printed))
+        flat = [cell for block in printed for cell in block["rows"][0]["cells"]]
+        self.assertEqual(flat, screen[0]["rows"][0]["cells"])
+        page = self.get("SurveyAnalytics")
+        self.assertContains(page, 'name="correlation"', count=len(pks))
+        self.assertContains(page, 'name="part"', count=len(pks) + 1 + 5)
+
+
+class OneResponseTests(TestCase):
+    def setUp(self):
+        self.owner = make_user("owner")
+        self.survey = Survey.objects.create(
+            title="S", created_by=self.owner, state="published", limit_one_response=True, anonymous_responses=True)
+        self.question = TextQuestion.objects.create(survey=self.survey, label="Q", position=1)
+
+    def answer(self, client=None):
+        return (client or self.client).post(reverse("survey_submit", args=[self.survey.uuid]), {self.question.field_name: "x"})
+
+    def assertOne(self):
+        self.assertEqual(Response.objects.count(), 1)
+
+    def test_the_owner_answers_once_too(self):
+        for anonymous in (True, False):
+            Response.objects.all().delete()
+            Survey.objects.update(anonymous_responses=anonymous)
+            client = self.client_class()
+            client.force_login(self.owner)
+            self.answer(client)
+            self.assertContains(client.get(reverse("survey_start", args=[self.survey.uuid])), "fa-clipboard-check")
+            self.answer(client)
+            self.assertOne()
+
+    def test_signing_out_after_the_answer_does_not_allow_another(self):
+        self.client.force_login(make_user("guest"))
+        self.answer()
+        self.assertNotIn("_auth_user_id", self.client.session)
+        self.answer()
+        self.assertOne()
+
+    def test_browser_is_remembered_without_its_session(self):
+        self.answer()
+        del self.client.cookies["sessionid"]
+        self.answer()
+        self.assertOne()
+
+    def test_limit_set_after_the_first_answer(self):
+        Survey.objects.update(limit_one_response=False)
+        self.answer()
+        Survey.objects.update(limit_one_response=True)
+        self.answer()
+        self.assertOne()
+
+    def test_two_accounts_on_one_computer(self):
+        Survey.objects.update(anonymous_responses=False)
+        for name in ("a", "b"):
+            self.client.force_login(make_user(name))
+            self.answer()
+        self.assertEqual(Response.objects.count(), 2)
+
+    def test_other_visitors_are_not_affected(self):
+        self.answer()
+        self.answer(self.client_class())
+        self.assertEqual(Response.objects.count(), 2)

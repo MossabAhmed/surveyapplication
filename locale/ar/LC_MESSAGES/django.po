@@ -2511,3 +2511,55 @@ msgstr[5] "%(n)s إجابة"
 msgid ""
 "Several answers were possible, so the shares do not add up to one hundred."
 msgstr "يمكن اختيار أكثر من إجابة، لذلك لا يكون مجموع النسب مئة."
+
+msgid "Export this table"
+msgstr "تصدير هذا الجدول"
+
+msgid "Correlation table"
+msgstr "جدول الارتباط"
+
+#, python-format
+msgid "Report of %(today)s"
+msgstr "تقرير بتاريخ %(today)s"
+
+msgid ""
+"With an account: one answer per account. Anonymous: one answer per browser, "
+"so another browser or a private window can answer again."
+msgstr ""
+"مع حساب: إجابة واحدة لكل حساب. ردود مجهولة: إجابة واحدة لكل متصفح، لذلك يمكن"
+" الإجابة مجدداً من متصفح آخر أو نافذة خاصة."
+
+msgid "Export the report"
+msgstr "تصدير التقرير"
+
+msgid "Choose what to include, then print it or save it as a PDF."
+msgstr "اختر ما تريد إظهاره، ثم اطبعه أو احفظه بصيغة PDF."
+
+msgid "Summary"
+msgstr "الملخص"
+
+msgid "Main figures"
+msgstr "الأرقام الرئيسية"
+
+msgid "Statistics under the questions (mean, median, T-test)"
+msgstr "التفاصيل الإحصائية تحت الأسئلة (المتوسط والوسيط واختبار T)"
+
+msgid "Pages of this table, about:"
+msgstr "عدد صفحات هذا الجدول تقريباً:"
+
+msgid "Fewer questions make it easier to read."
+msgstr "تقليل الأسئلة يجعل قراءته أسهل."
+
+msgid "The table needs two questions at least."
+msgstr "يحتاج الجدول إلى سؤالين على الأقل."
+
+msgid "Export"
+msgstr "تصدير"
+
+msgid ""
+"Only the cookies needed to keep you logged in, to protect the forms and to "
+"know that this browser has already answered a survey. No advertising and no "
+"tracking."
+msgstr ""
+"نستخدم فقط ملفات تعريف الارتباط اللازمة لإبقائك مسجلاً، ولحماية النماذج، "
+"ولمعرفة أن هذا المتصفح أجاب عن استبيان من قبل. لا إعلانات ولا تتبع."

@@ -9,7 +9,7 @@
         <div class="hub-actions">
             <button type="button" class="btn" hx-get="{% url 'share_survey' survey.uuid %}" hx-target="#modal-container"><i class="fa-solid fa-share-nodes"></i> {% trans "Share" %}</button>
             <a class="btn" href="{% url 'EditSurvey' survey.uuid %}"><i class="fa-solid fa-pen"></i> {% trans "Edit" %}</a>
-            {% if hub_tab == 'analytics' %}<button type="button" class="btn is-main" onclick="window.print()"><i class="fa-solid fa-print"></i> {% trans "Export Report" %}</button>{% endif %}
+            {% if hub_tab == 'analytics' and total_responses %}<button type="button" class="btn is-main" onclick="document.getElementById('export-dialog').showModal()"><i class="fa-solid fa-print"></i> {% trans "Export Report" %}</button>{% endif %}
         </div>
     </div>
     <nav class="hub-tabs" aria-label="{% trans 'Results' %}">

@@ -9,6 +9,7 @@ from django.shortcuts import get_object_or_404, render
 from django.utils.http import content_disposition_header
 
 from survey.models import Response, SectionHeader, Survey
+from survey.services.live import live_version
 from survey.services.export import csv_safe_row, describe_columns, get_survey_data_by_sections, get_survey_export_data
 
 
@@ -111,6 +112,7 @@ def export_survey_data(request, uuid):
 @login_required
 def SurveyDataGrid(request, uuid):
     """Display survey data in a table format."""
+    request.live_version = live_version(request.user, uuid)  # before the data: nothing is missed
     survey = get_object_or_404(Survey, uuid=uuid, created_by=request.user)
     format_type = 'numeric' if request.GET.get('format') == 'numeric' else 'raw'
     has_sections = survey.questions.instance_of(SectionHeader).exists()

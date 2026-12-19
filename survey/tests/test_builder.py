@@ -256,7 +256,7 @@ class DataTests(EditorCase):
 
         add(2)
         self.client.get(url)
-        with self.assertNumQueries(11) as few:
+        with self.assertNumQueries(12) as few:
             self.client.get(url)
         add(30)
         with self.assertNumQueries(len(few)):

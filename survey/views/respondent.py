@@ -12,6 +12,7 @@ from django.db.models import F
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.crypto import get_random_string, salted_hmac
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.clickjacking import xframe_options_sameorigin
 
@@ -49,7 +50,7 @@ def survey_Start_View(request, uuid):
     request.session[started_key] = int(timezone.now().timestamp())
 
     if _already_responded(request, survey):
-        return render(request, 'Thanks.html', {'survey': survey, 'already_responded': True})
+        return _already_responded_page(request, survey)
 
     return render(request, 'Survey_Start.html', page_context(survey))
 
@@ -73,15 +74,33 @@ def survey_preview_view(request, uuid):
     })
 
 
+PARTICIPANT_COOKIE = 'participant'
+
+
+def _participant(token):
+    return salted_hmac('survey.participant', token).hexdigest() if token else ''
+
+
 def _already_responded(request, survey):
-    """True when the survey allows one response per respondent and this one already answered."""
+    """
+    True when the survey takes one response per person and this one already answered.
+    The owner is no exception: trying a survey without answering it is what the preview is for.
+    """
     if not survey.limit_one_response:
         return False
-    if request.user.is_authenticated:
-        if request.user == survey.created_by:
-            return False  # owners can test their own survey freely
-        return Response.objects.filter(survey=survey, respondent=request.user).exists()
-    return bool(request.session.get(f'responded_{survey.uuid}'))
+    responses = Response.objects.filter(survey=survey)
+    if request.user.is_authenticated and responses.filter(respondent=request.user).exists():
+        return True
+    if not survey.anonymous_responses:
+        return False  # the account decides: several people may share this browser
+    if request.session.get(f'responded_{survey.uuid}'):
+        return True
+    token = request.COOKIES.get(PARTICIPANT_COOKIE)
+    return bool(token) and responses.filter(participant=_participant(token)).exists()
+
+
+def _already_responded_page(request, survey):
+    return render(request, 'Thanks.html', {'survey': survey, 'already_responded': True})
 
 
 def _is_rate_limited(request, survey):
@@ -112,7 +131,7 @@ def survey_submit(request, uuid):
         return render(request, '429.html', status=429)
 
     if _already_responded(request, survey):
-        return render(request, 'Thanks.html', {'survey': survey, 'already_responded': True})
+        return _already_responded_page(request, survey)
 
     # Validate EVERYTHING before touching the database: nothing is stored for an invalid submission.
     questions = list(survey.questions.all().order_by('position'))
@@ -130,9 +149,17 @@ def survey_submit(request, uuid):
         if 0 <= elapsed <= 24 * 3600:
             duration = elapsed
 
+    token = request.COOKIES.get(PARTICIPANT_COOKIE) or get_random_string(40)
     try:
         with transaction.atomic():
+            if survey.limit_one_response:
+                # Writing first makes two simultaneous submissions wait for each other,
+                # on SQLite as on PostgreSQL; the second then finds the first.
+                Survey.objects.filter(pk=survey.pk).update(limit_one_response=True)
+                if _already_responded(request, survey):
+                    return _already_responded_page(request, survey)
             response = Response.objects.create(
+                participant=_participant(token),
                 survey=survey,
                 respondent=request.user if request.user.is_authenticated else None,
                 duration_seconds=duration,
@@ -152,4 +179,7 @@ def survey_submit(request, uuid):
     # Respondents are signed out after answering; the survey owner (testing) stays signed in.
     if request.user.is_authenticated and request.user != survey.created_by:
         logout(request)
-    return render(request, 'Thanks.html', {'survey': survey})
+    page = render(request, 'Thanks.html', {'survey': survey})
+    page.set_cookie(PARTICIPANT_COOKIE, token, max_age=2 * 365 * 24 * 3600, httponly=True,
+                    samesite='Lax', secure=settings.SESSION_COOKIE_SECURE)
+    return page

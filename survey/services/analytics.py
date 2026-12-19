@@ -239,7 +239,10 @@ def _unit_vector(values):
     return [v / norm for v in centred] if norm > 1e-12 else None
 
 
-def get_correlation_table(survey, questions_id=None, split_count=1):
+PRINT_COLUMNS = 10  # what fits on a portrait page and stays readable
+
+
+def get_correlation_table(survey, questions_id=None, split_count=1, for_print=False):
     """
     Pearson correlation between the numeric form of the answers.
 
@@ -290,14 +293,18 @@ def get_correlation_table(survey, questions_id=None, split_count=1):
     if len(columns) // split_count < 2:
         split_count = 1
     size = math.ceil(len(columns) / split_count)
+    tall = size
+    if for_print:  # slices of the table, each with all the rows
+        # slices of equal width rather than a last one of a single column
+        size, tall = math.ceil(len(columns) / math.ceil(len(columns) / PRINT_COLUMNS)), len(columns)
     starts = range(0, len(columns), size)
     return [
         {
             "columns": [name for _code, name, _vector in columns[left:left + size]],
             "rows": [
                 {"label": columns[i][1], "cells": [cell(i, j) for j in range(left, min(left + size, len(columns)))]}
-                for i in range(top, min(top + size, len(columns)))
+                for i in range(top, min(top + tall, len(columns)))
             ],
         }
-        for top in starts for left in starts
+        for top in range(0, len(columns), tall) for left in starts
     ], legend

@@ -15,7 +15,7 @@
 
         {% elif view_mode == 'individual' %}
         {% for response in page.object_list %}
-        <button type="button" class="response-row {{ response.pk|tone }}" hx-get="{% url 'GetResponseDetail' response.pk %}" hx-target="#side-panel-body">
+        <button type="button" class="response-row {{ response.pk|tone }}" data-response="{{ response.pk }}" hx-get="{% url 'GetResponseDetail' response.pk %}" hx-target="#side-panel-body">
             {% include "partials/SurveyResponseDetail/avatar.html" %}
             <span class="min-w-0">
                 <b class="block truncate">{% if response.respondent %}{% firstof response.respondent.get_full_name response.respondent.username %}{% else %}{% blocktrans with n=response.number %}Response {{ n }}{% endblocktrans %}{% endif %}</b>
@@ -39,7 +39,7 @@
                 </tr></thead>
                 <tbody>
                     {% for response in page.object_list %}
-                    <tr class="{{ response.pk|tone }}" hx-get="{% url 'GetResponseDetail' response.pk %}" hx-target="#side-panel-body">
+                    <tr class="{{ response.pk|tone }}" data-response="{{ response.pk }}" hx-get="{% url 'GetResponseDetail' response.pk %}" hx-target="#side-panel-body">
                         <td><button type="button" class="flex items-center gap-2.5 text-start">{% include "partials/SurveyResponseDetail/avatar.html" %}
                             <span class="max-sm:hidden"><b class="block">{% if response.respondent %}{% firstof response.respondent.get_full_name response.respondent.username %}{% else %}{% blocktrans with n=response.number %}Response {{ n }}{% endblocktrans %}{% endif %}</b><small class="text-base-content/65">{{ response.created_at|date:"j M, H:i" }}</small></span></button></td>
                         {% for cell in response.cells %}

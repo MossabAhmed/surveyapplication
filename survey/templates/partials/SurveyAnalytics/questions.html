@@ -1,5 +1,5 @@
 {% load i18n survey_extras %}
-<div class="flex flex-wrap items-center gap-x-6 gap-y-3 mb-4">
+<div class="flex flex-wrap items-center gap-x-6 gap-y-3 mb-4" data-export-title data-section="{{ selected_section }}">
     <h2>{% trans "Results by question" %}</h2>
     {% if sections|length > 1 %}
     <nav class="scroll-row no-print min-w-0" aria-label="{% trans 'Sections' %}" hx-target="#report" hx-push-url="true" hx-swap="innerHTML">
@@ -10,7 +10,7 @@
 </div>
 <div class="report-grid">
     {% for data in analytics_data %}{% with q=data.question %}
-    <article id="q{{ q.pk }}" class="report-card typed{% if data.type == 'matrix' or data.type == 'text' %} is-wide{% endif %}" data-type="{{ data.type }}" {% if data.donut %}x-data="choiceChart"{% endif %}>
+    <article id="q{{ q.pk }}" data-export="q{{ q.pk }}" class="report-card typed{% if data.type == 'matrix' or data.type == 'text' %} is-wide{% endif %}" data-type="{{ data.type }}" {% if data.donut %}x-data="choiceChart"{% endif %}>
         <header>
             <span class="tone-icon font-bold">{{ q.number }}</span>
             <div class="min-w-0"><h3>{{ q.label }}</h3><p>{{ q.NAME }} · {% blocktrans count n=data.total_question_answers %}{{ n }} answer{% plural %}{{ n }} answers{% endblocktrans %} ({% widthratio data.total_question_answers total_responses|default:1 100 %}%)</p></div>
