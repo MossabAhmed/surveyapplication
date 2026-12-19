@@ -1,0 +1,11 @@
+{% load i18n %}
+<ol class="leaders">
+    {% for bar in data.bars %}
+    <li data-tip="{{ bar.label }}: {{ bar.average }} / {{ data.scale_max }}">
+        <span class="place">{{ forloop.counter }}</span>
+        <div class="min-w-0"><p class="text-sm font-medium mb-1.5 break-words">{{ bar.label }}</p><div class="bar-track"><i style="--w:{{ bar.percent }}%"></i></div></div>
+        <b class="tabular-nums">{{ bar.average|floatformat:1 }}</b>
+    </li>
+    {% endfor %}
+</ol>
+<p class="text-xs text-base-content/65 mt-4">{% blocktrans with max=data.scale_max %}Points from 1 to {{ max }}: first place earns {{ max }}.{% endblocktrans %}</p>

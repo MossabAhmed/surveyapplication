@@ -1,390 +1,63 @@
-{% load i18n %}
-<div id="response-tabs-container" class="bg-base-100 sm:rounded-3xl rounded-none shadow-[0_2px_15px_-3px_rgba(0,0,0,0.07),0_10px_20px_-2px_rgba(0,0,0,0.04)] border border-base-300 border-x-0 sm:border-x overflow-hidden">
-    <!-- Tabs Header -->
-    <div class="p-6 border-b border-base-300 flex justify-center">
-        <div role="tablist" class="inline-flex items-center p-1.5 bg-base-200 rounded-full gap-2">
-            <a
-                hx-get="{% url 'SurveyResponseDetail' survey.uuid %}?view=individual"
-                hx-target="#response-tabs-container"
-                hx-swap="outerHTML"
-                hx-push-url="true"
-                hx-disabled-elt="this"
-                class="cursor-pointer inline-flex items-center px-8 py-3 text-sm font-bold rounded-full transition-all duration-300 gap-3 group
-                {% if view_mode == 'individual' or not view_mode %}bg-base-100 text-primary-ink shadow-md{% else %}text-base-content/65 hover:text-primary-ink hover:bg-base-100 hover:shadow-sm{% endif %}"
-            >
-                <span class="loading loading-spinner loading-xs hidden group-[.htmx-request]:inline-block"></span>
-                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/>
-                </svg>
-                {% trans "Individual Responses" %}
-            </a>
-            <a
-                hx-get="{% url 'SurveyResponseDetail' survey.uuid %}?view=overview"
-                hx-target="#response-tabs-container"
-                hx-swap="outerHTML"
-                hx-push-url="true"
-                hx-disabled-elt="this"
-                class="cursor-pointer inline-flex items-center px-8 py-3 text-sm font-bold rounded-full transition-all duration-300 gap-3 group
-                {% if view_mode == 'overview' %}bg-base-100 text-primary-ink shadow-md{% else %}text-base-content/65 hover:text-primary-ink hover:bg-base-100 hover:shadow-sm{% endif %}"
-            >
-                <span class="loading loading-spinner loading-xs hidden group-[.htmx-request]:inline-block"></span>
-                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
-                </svg>
-                {% trans "Responses Overview" %}
-            </a>
+{% load i18n survey_extras %}
+<section id="response-tabs" class="space-y-4">
+    <div class="toolbar">
+        <div class="segmented" role="tablist">
+            <a role="tab" href="?view=individual" hx-get="?view=individual" hx-target="#response-tabs" hx-swap="outerHTML" hx-push-url="true" aria-selected="{% if view_mode == 'individual' %}true{% else %}false{% endif %}"><i class="fa-solid fa-users"></i> {% trans "Individual Responses" %}</a>
+            <a role="tab" href="?view=overview" hx-get="?view=overview" hx-target="#response-tabs" hx-swap="outerHTML" hx-push-url="true" aria-selected="{% if view_mode == 'overview' %}true{% else %}false{% endif %}"><i class="fa-solid fa-border-all"></i> {% trans "Overview" %}</a>
         </div>
+        {% if page.object_list %}<p class="text-sm text-base-content/70"><i class="fa-regular fa-hand-pointer"></i> {% trans "Click a response to open all its answers." %}</p>{% endif %}
     </div>
 
-    <!-- Content -->
-    <div>
-        {% if view_mode == 'individual' or not view_mode %}
-            <!-- Individual Responses Content -->
-            <!-- Header Content -->
-            <div class="px-8 py-6 border-b border-base-300 flex justify-between items-center bg-base-100">
-                <div>
-                    <h2 class="text-xl font-bold text-base-content tracking-tight">{% trans "Individual Responses" %}</h2>
-                    <p class="text-sm text-base-content/65 mt-1">{% trans "Detailed list of all submitted responses" %}</p>
-                </div>
-            </div>
-            
-            <div class="overflow-x-auto relative min-h-[300px]">
-                <table class="table w-full border-collapse">
-                    <thead class="bg-base-200 backdrop-blur-sm border-b border-base-300 sticky top-0 z-10">
-                        <tr>
-                            <th class="px-6 py-5 text-center text-xs font-extrabold text-base-content/65 uppercase tracking-wider group cursor-pointer hover:text-primary-ink transition-colors">
-                                #
-                            </th>
-                            <th class="px-6 py-5 rtl:text-right ltr:text-left text-xs font-extrabold text-base-content/65 uppercase tracking-wider">
-                                {% trans "Respondent" %}
-                            </th>
-                            <th class="px-6 py-5 text-center text-xs font-extrabold text-base-content/65 uppercase tracking-wider">
-                                {% trans "Submitted At" %}
-                            </th>
-                            <th class="px-6 py-5 text-center text-xs font-extrabold text-base-content/65 uppercase tracking-wider">
-                                {% trans "Status" %}
-                            </th>
-                            <th class="px-6 py-5 text-center text-xs font-extrabold text-base-content/65 uppercase tracking-wider">
-                                {% trans "Actions" %}
-                            </th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-base-300 bg-base-100">
-                        {% for response in responses %}
-                            <tr class="group hover:bg-base-200 transition-all duration-200 ease-in-out border-l-4 rtl:border-l-0 rtl:border-r-4 ltr:border-l-transparent rtl:border-r-transparent ltr:hover:border-l-primary rtl:hover:border-r-primary hover:shadow-sm relative">
-                                <!-- Index -->
-                                <td class="px-6 py-5 min-w-[180px] whitespace-nowrap text-center text-sm font-bold text-base-content/65 group-hover:text-primary-ink transition-colors">
-                                    {{ forloop.counter | add:responses.start_index | add:-1 }}
-                                </td>
-                                
-                                <!-- Respondent -->
-                                <td class="px-6 py-5">
-                                    <div class="flex items-center gap-4">
-                                        {% if response.respondent %}
-                                            {% with social=response.respondent.socialaccount_set.first %}
-                                                {% if social and social.get_avatar_url %}
-                                                    <img src="{{ social.get_avatar_url }}" alt="{{ response.respondent.username }}" class="h-11 w-11 rounded-2xl object-cover shadow-lg shadow-primary/20 ring-2 ring-white transition-transform duration-300">
-                                                {% else %}
-                                                    <div class="h-11 w-11 rounded-2xl bg-gradient-to-br from-primary to-primary text-white flex items-center justify-center font-bold text-lg shadow-lg shadow-primary/20 ring-2 ring-white transition-transform duration-300">
-                                                        {{ response.respondent.username|slice:":1"|upper }}
-                                                    </div>
-                                                {% endif %}
-                                            {% endwith %}
-                                            <div class="text-start">
-                                                <p class="font-bold text-base-content text-sm mb-0.5">{% firstof response.respondent.get_full_name response.respondent.username %}</p>
-                                                <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-base-200 text-base-content">
-                                                    {% trans "Member" %}
-                                                </span>
-                                            </div>
-                                        {% else %}
-                                            <div class="h-11 w-11 rounded-2xl bg-base-300 text-base-content/65 flex-shrink-0 flex items-center justify-center shadow-inner ring-2 ring-white">
-                                                <i class="fa-solid fa-user-secret text-lg"></i>
-                                            </div>
-                                            <div class="text-start">
-                                                <p class="font-bold text-base-content text-sm mb-0.5 italic">{% trans "Anonymous" %}</p>
-                                                <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-base-200 text-base-content/65">
-                                                    {% trans "Guest" %}
-                                                </span>
-                                            </div>
-                                        {% endif %}
-                                    </div>
-                                </td>
+    <div class="surface overflow-hidden">
+        {% if not page.object_list %}
+        <div class="empty tone-sky"><i class="fa-solid fa-inbox"></i><b>{% trans "No responses yet" %}</b><p>{% trans "Once people start taking your survey, their responses will appear here." %}</p>
+            <button type="button" class="btn btn-primary mt-5" hx-get="{% url 'share_survey' survey.uuid %}" hx-target="#modal-container"><i class="fa-solid fa-share-nodes"></i> {% trans "Share the survey" %}</button></div>
 
-                                <!-- Date -->
-                                <td class="px-6 py-5 text-center">
-                                    <div class="flex flex-col items-center">
-                                        <span class="text-sm font-semibold text-base-content">
-                                            {{ response.created_at|date:"M d, Y" }}
-                                        </span>
-                                        <span class="text-xs text-base-content/65 font-medium mt-0.5 flex items-center gap-1">
-                                            <i class="fa-regular fa-clock"></i> {{ response.created_at|date:"H:i" }}
-                                        </span>
-                                    </div>
-                                </td>
+        {% elif view_mode == 'individual' %}
+        {% for response in page.object_list %}
+        <button type="button" class="response-row {{ response.pk|tone }}" hx-get="{% url 'GetResponseDetail' response.pk %}" hx-target="#side-panel-body">
+            {% include "partials/SurveyResponseDetail/avatar.html" %}
+            <span class="min-w-0">
+                <b class="block truncate">{% if response.respondent %}{% firstof response.respondent.get_full_name response.respondent.username %}{% else %}{% blocktrans with n=response.number %}Response {{ n }}{% endblocktrans %}{% endif %}</b>
+                {% if response.quote %}<span class="quote block plain">“{{ response.quote }}”</span>{% else %}<span class="quote block">{% if response.respondent %}{% blocktrans with n=response.number %}Response {{ n }}{% endblocktrans %}{% else %}{% trans "Anonymous" %}{% endif %}</span>{% endif %}
+            </span>
+            <span class="facts">
+                <span><i class="fa-regular fa-calendar"></i> {{ response.created_at|date:"j M Y, H:i" }}</span>
+                {% if response.duration %}<span><i class="fa-regular fa-clock"></i> <span dir="ltr">{{ response.duration }}</span></span>{% endif %}
+                <span title="{% trans 'Answered questions' %}"><span class="mini-meter"><i style="width:{{ response.answered_percent }}%"></i></span> {{ response.answered }}/{{ survey.question_count }}</span>
+            </span>
+            <span class="go max-md:row-start-1 max-md:col-start-3"><i class="fa-solid fa-chevron-right rtl:rotate-180"></i></span>
+        </button>
+        {% endfor %}
 
-                                <!-- Status -->
-                                <td class="px-6 py-5 text-center">
-                                    {% if response.completed %}
-                                        <div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-success/15 text-success border border-success/15">
-                                            <span class="relative flex h-2 w-2">
-                                                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-success opacity-75"></span>
-                                                <span class="relative inline-flex rounded-full h-2 w-2 bg-success"></span>
-                                            </span>
-                                            {% trans "Completed" %}
-                                        </div>
-                                    {% else %}
-                                        <div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-warning/15 text-warning border border-warning/15">
-                                            <div class="w-2 h-2 rounded-full bg-warning"></div>
-                                            {% trans "Incomplete" %}
-                                        </div>
-                                    {% endif %}
-                                </td>
-
-                                <!-- Actions -->
-                                <td class="px-6 py-5 text-center">
-                                    <button
-                                        class="btn btn-sm btn-ghost btn-circle text-base-content/65 hover:text-primary-ink hover:bg-primary/10 transition-all duration-200 tooltip ltr:tooltip-left rtl:tooltip-right font-normal"
-                                        data-tip="{% trans "View Details" %}"
-                                        hx-get="{% url 'GetResponseDetail' response.id %}"
-                                        hx-target="#response_detail_modal"
-                                        hx-swap="innerHTML"
-                                        onclick="response_detail_modal.showModal()"
-                                    >
-                                        <i class="fa-regular fa-eye text-lg"></i>
-                                    </button>
-                                </td>
-                            </tr>
-                        {% empty %}
-                            <tr>
-                                <td colspan="5" class="">
-                                    <div class="flex flex-col items-center justify-center py-16 px-4 bg-base-200 m-4 rounded-2xl border border-dashed border-base-300">
-                                        <div class="h-20 w-20 bg-base-200 rounded-full flex items-center justify-center mb-4 text-base-content/45">
-                                            <i class="fa-solid fa-clipboard-question text-4xl"></i>
-                                        </div>
-                                        <p class="text-lg font-bold text-base-content">{% trans "No responses yet" %}</p>
-                                        <p class="text-sm text-base-content/65 mt-1 max-w-xs text-center">{% trans "Once people start taking your survey, their responses will appear here." %}</p>
-                                    </div>
-                                </td>
-                            </tr>
+        {% else %}
+        <div class="sheet">
+            <table>
+                <thead><tr>
+                    <th scope="col">{% trans "Respondent" %}</th>
+                    {% for question in questions %}<th scope="col" data-type="{{ question.type_key }}" title="{{ question.label }}"><span class="num">{{ forloop.counter }}</span><span class="label">{{ question.label }}</span></th>{% endfor %}
+                </tr></thead>
+                <tbody>
+                    {% for response in page.object_list %}
+                    <tr class="{{ response.pk|tone }}" hx-get="{% url 'GetResponseDetail' response.pk %}" hx-target="#side-panel-body">
+                        <td><button type="button" class="flex items-center gap-2.5 text-start">{% include "partials/SurveyResponseDetail/avatar.html" %}
+                            <span class="max-sm:hidden"><b class="block">{% if response.respondent %}{% firstof response.respondent.get_full_name response.respondent.username %}{% else %}{% blocktrans with n=response.number %}Response {{ n }}{% endblocktrans %}{% endif %}</b><small class="text-base-content/65">{{ response.created_at|date:"j M, H:i" }}</small></span></button></td>
+                        {% for cell in response.cells %}
+                        <td data-type="{{ cell.question.type_key }}" title="{{ cell.text }}">
+                            {% if not cell.answer %}<span class="text-base-content/40">–</span>
+                            {% elif cell.answer.marks %}<span class="stars"><i class="fa-solid fa-star" style="color:var(--type)"></i>{{ cell.answer.number }}<span class="text-base-content/50 font-normal">/ {{ cell.answer.max }}</span></span>
+                            {% elif cell.answer.steps %}{% for step in cell.answer.steps %}{% if step.chosen %}<i class="dot" style="--c:{{ step.color }}"></i>{% endif %}{% endfor %}{{ cell.text }}
+                            {% elif cell.answer.rows %}<span class="inline-flex gap-1 align-middle">{% for row in cell.answer.rows %}<i class="dot !me-0 !size-4 !rounded" style="--c:{% if row.value %}{{ row.color }}{% else %}transparent{% endif %}" title="{{ row.label }}: {{ row.value|default:'–' }}"></i>{% endfor %}</span>
+                            {% elif cell.answer.ranked %}{% with first=cell.answer.ranked.0 %}<b>1.</b> {{ first }}{% endwith %}
+                            {% else %}<span class="plain">{{ cell.text }}</span>{% endif %}
+                        </td>
                         {% endfor %}
-                    </tbody>
-                </table>
-            </div>
-
-            <!-- Pagination Footer for Individual Responses -->
-            <div class="p-4 bg-base-200 border-t border-base-300">
-                {% if responses.has_other_pages %}
-                    <div class="flex flex-col items-center justify-center gap-4 mt-6">
-                        <div class="join shadow-sm border border-base-300 rounded-xl bg-base-100">
-                            {% if responses.has_previous %}
-                                <button
-                                    hx-get="{% url 'SurveyResponseDetail' survey.uuid %}?view=individual&page={{ responses.previous_page_number }}"
-                                    hx-target="#response-tabs-container"
-                                    hx-swap="outerHTML"
-                                    hx-push-url="true"
-                                    class="join-item btn btn-sm btn-ghost hover:bg-base-200 text-base-content font-medium px-4 w-12"
-                                >
-                                    <i class="fa-solid fa-chevron-left rtl:rotate-180 text-xs"></i>
-                                </button>
-                            {% else %}
-                                <button class="join-item btn btn-sm btn-ghost disabled:bg-transparent disabled:text-base-content/45 px-4 w-12" disabled>
-                                    <i class="fa-solid fa-chevron-left rtl:rotate-180 text-xs"></i>
-                                </button>
-                            {% endif %}
-                            
-                            {% for num in responses.paginator.page_range %}
-                                {% if responses.number == num %}
-                                    <button class="join-item btn btn-sm btn-primary text-white pointer-events-none">{{ num }}</button>
-                                {% elif num > responses.number|add:'-3' and num < responses.number|add:'3' %}
-                                    <button
-                                        hx-get="{% url 'SurveyResponseDetail' survey.uuid %}?view=individual&page={{ num }}"
-                                        hx-target="#response-tabs-container"
-                                        hx-swap="outerHTML"
-                                        hx-push-url="true"
-                                        class="join-item btn btn-sm btn-ghost hover:bg-base-200 text-base-content font-medium"
-                                    >
-                                        {{ num }}
-                                    </button>
-                                {% endif %}
-                            {% endfor %}
-                            
-                            {% if responses.has_next %}
-                                <button
-                                    hx-get="{% url 'SurveyResponseDetail' survey.uuid %}?view=individual&page={{ responses.next_page_number }}"
-                                    hx-target="#response-tabs-container"
-                                    hx-swap="outerHTML"
-                                    hx-push-url="true"
-                                    class="join-item btn btn-sm btn-ghost hover:bg-base-200 text-base-content font-medium px-4 w-12"
-                                >
-                                    <i class="fa-solid fa-chevron-right rtl:rotate-180 text-xs"></i>
-                                </button>
-                            {% else %}
-                                <button class="join-item btn btn-sm btn-ghost disabled:bg-transparent disabled:text-base-content/45 px-4 w-12" disabled>
-                                    <i class="fa-solid fa-chevron-right rtl:rotate-180 text-xs"></i>
-                                </button>
-                            {% endif %}
-                        </div>
-                        <div class="text-xs text-base-content/65 font-medium">
-                            {% trans "Page" %} {{ responses.number }} {% trans "of" %} {{ responses.paginator.num_pages }}
-                        </div>
-                    </div>
-                {% endif %}
-            </div>
-            
-        {% elif view_mode == 'overview' %}
-            <!-- Responses Overview Content -->
-            <!-- Header -->
-            <div class="px-8 py-6 border-b border-base-300 flex justify-between items-center bg-base-100">
-                <div>
-                    <h2 class="text-xl font-bold text-base-content tracking-tight">{% trans "Responses Overview" %}</h2>
-                    <p class="text-sm text-base-content/65 mt-1">{% trans "Matrix view of all given answers" %}</p>
-                </div>
-            </div>
-            
-            <div class="overflow-x-auto relative min-h-[300px]">
-                <table class="table w-full border-collapse">
-                    <thead class="bg-base-200 backdrop-blur-sm border-b border-base-300 sticky top-0 z-10">
-                        <tr>
-                            <th class="px-6 py-5 text-left text-xs font-extrabold text-base-content/65 uppercase tracking-wider">#</th>
-                            <th class="px-6 py-5 text-center text-xs font-extrabold text-base-content/65 uppercase tracking-wider">
-                                {% trans "Respondent" %}
-                            </th>
-                            {% for question in questions %}
-                                <th class="px-4 py-5 text-center min-w-[80px]" title="{{ question.label }}">
-                                    <div class="flex flex-col items-center justify-center group/th cursor-help">
-                                        <span class="text-primary-ink/80 font-extrabold text-sm group-hover/th:text-primary-ink transition-colors">
-                                            {% trans "Q" %}{{ forloop.counter }}
-                                        </span>
-                                        <span class="text-[10px] text-base-content/65 font-normal mt-0.5 max-w-[120px] truncate">{{ question.label }}</span>
-                                    </div>
-                                </th>
-                            {% endfor %}
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-base-300 bg-base-100">
-                        {% for row in table_data %}
-                            <tr class="group hover:bg-base-200 transition-all duration-200 ease-in-out border-l-4 rtl:border-l-0 rtl:border-r-4 ltr:border-l-transparent rtl:border-r-transparent ltr:hover:border-l-primary rtl:hover:border-r-primary hover:shadow-sm">
-                                <td class="px-6 py-4 font-bold text-base-content/65 group-hover:text-primary-ink transition-colors text-sm">
-                                    {{ page_obj.start_index|add:forloop.counter0 }}
-                                </td>
-                                <td class="px-6 py-5 text-center">
-                                    <div class="flex items-center gap-4">
-                                        {% if row.response.respondent %}
-                                            {% with social=row.response.respondent.socialaccount_set.first %}
-                                                {% if social and social.get_avatar_url %}
-                                                    <img src="{{ social.get_avatar_url }}" alt="{{ row.response.respondent.username }}" class="h-11 w-11 rounded-2xl object-cover shadow-lg shadow-primary/20 ring-2 ring-white transition-transform duration-300">
-                                                {% else %}
-                                                    <div class="h-11 w-11 rounded-2xl bg-gradient-to-br from-primary to-primary text-white flex items-center justify-center font-bold text-lg shadow-lg shadow-primary/20 ring-2 ring-white transition-transform duration-300">
-                                                        {{ row.response.respondent.username|slice:":1"|upper }}
-                                                    </div>
-                                                {% endif %}
-                                            {% endwith %}
-                                            <div>
-                                                <p class="font-bold text-base-content text-sm mb-0.5">{% firstof row.response.respondent.get_full_name row.response.respondent.username %}</p>
-                                                <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-base-200 text-base-content">
-                                                    {% trans "Member" %}
-                                                </span>
-                                            </div>
-                                        {% else %}
-                                            <div class="h-11 w-11 rounded-2xl bg-base-300 text-base-content/65 flex items-center justify-center shadow-inner ring-2 ring-white">
-                                                <i class="fa-solid fa-user-secret text-lg"></i>
-                                            </div>
-                                            <div>
-                                                <p class="font-bold text-base-content text-sm mb-0.5 italic">{% trans "Anonymous" %}</p>
-                                                <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-base-200 text-base-content/65">
-                                                    {% trans "Guest" %}
-                                                </span>
-                                            </div>
-                                        {% endif %}
-                                    </div>
-                                </td>
-                                {% for cell in row.cells %}
-                                    <td class="p-3 align-top">
-                                        {% if cell %}
-                                            <div class="min-w-[140px] max-w-[400px] p-2 rounded-lg text-xs leading-relaxed bg-base-100 border border-base-300 text-base-content shadow-sm whitespace-normal break-words text-left mx-auto">
-                                                {{ cell }}
-                                            </div>
-                                        {% else %}
-                                            <div class="text-center py-2">
-                                                <span class="text-base-content/45 text-lg font-light">-</span>
-                                            </div>
-                                        {% endif %}
-                                    </td>
-                                {% endfor %}
-                            </tr>
-                        {% empty %}
-                            <tr>
-                                <td colspan="{{ questions.count|add:2 }}" class="text-center py-16">
-                                    <div class="flex flex-col items-center justify-center text-base-content/65">
-                                        <div class="h-16 w-16 bg-base-200 rounded-full flex items-center justify-center mb-4 text-base-content/45">
-                                            <i class="fa-solid fa-clipboard-question text-3xl"></i>
-                                        </div>
-                                        <p class="font-medium text-lg text-base-content">{% trans "No responses yet" %}</p>
-                                        <p class="text-sm text-base-content/65">{% trans "Once people start taking your survey, their responses will appear here." %}</p>
-                                    </div>
-                                </td>
-                            </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-            </div>
-
-            <!-- HTMX Pagination for Overview -->
-            <div class="p-4 bg-base-200 border-t border-base-300">
-                {% if page_obj.has_other_pages %}
-                    <div class="flex flex-col items-center justify-center gap-4">
-                        <div class="join shadow-sm border border-base-300 rounded-xl bg-base-100">
-                            {% if page_obj.has_previous %}
-                                <button
-                                    hx-get="{% url 'SurveyResponseDetail' survey.uuid %}?view=overview&page={{ page_obj.previous_page_number }}"
-                                    hx-target="#response-tabs-container"
-                                    hx-swap="outerHTML"
-                                    class="join-item btn btn-sm btn-ghost hover:bg-base-200 text-base-content font-medium px-4 w-12"
-                                >
-                                    <i class="fa-solid fa-chevron-left rtl:rotate-180 text-xs"></i>
-                                </button>
-                            {% else %}
-                                <button class="join-item btn btn-sm btn-ghost disabled:bg-transparent disabled:text-base-content/45 px-4 w-12" disabled>
-                                    <i class="fa-solid fa-chevron-left rtl:rotate-180 text-xs"></i>
-                                </button>
-                            {% endif %}
-                            
-                            {% for num in page_obj.paginator.page_range %}
-                                {% if page_obj.number == num %}
-                                    <button class="join-item btn btn-sm btn-primary text-white pointer-events-none">{{ num }}</button>
-                                {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
-                                    <button
-                                        hx-get="{% url 'SurveyResponseDetail' survey.uuid %}?view=overview&page={{ num }}"
-                                        hx-target="#response-tabs-container"
-                                        hx-swap="outerHTML"
-                                        class="join-item btn btn-sm btn-ghost hover:bg-base-200 text-base-content font-medium"
-                                    >
-                                        {{ num }}
-                                    </button>
-                                {% endif %}
-                            {% endfor %}
-                            
-                            {% if page_obj.has_next %}
-                                <button
-                                    hx-get="{% url 'SurveyResponseDetail' survey.uuid %}?view=overview&page={{ page_obj.next_page_number }}"
-                                    hx-target="#response-tabs-container"
-                                    hx-swap="outerHTML"
-                                    class="join-item btn btn-sm btn-ghost hover:bg-base-200 text-base-content font-medium px-4 w-12"
-                                >
-                                    <i class="fa-solid fa-chevron-right rtl:rotate-180 text-xs"></i>
-                                </button>
-                            {% else %}
-                                <button class="join-item btn btn-sm btn-ghost disabled:bg-transparent disabled:text-base-content/45 px-4 w-12" disabled>
-                                    <i class="fa-solid fa-chevron-right rtl:rotate-180 text-xs"></i>
-                                </button>
-                            {% endif %}
-                        </div>
-                        <div class="text-xs text-base-content/65 font-medium">
-                            {% trans "Page" %} {{ page_obj.number }} {% trans "of" %} {{ page_obj.paginator.num_pages }}
-                        </div>
-                    </div>
-                {% endif %}
-            </div>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
         {% endif %}
+        {% if page.object_list %}{% trans "responses" as unit %}{% pager "#response-tabs" unit %}{% endif %}
     </div>
-</div>
+</section>

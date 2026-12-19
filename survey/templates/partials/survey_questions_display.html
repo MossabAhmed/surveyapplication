@@ -15,7 +15,7 @@
         {% if q.type_key == 'multi_choice' and q.allow_multiple %}data-multiple="1" data-min="{{ q.the_minimum_number_of_options_to_be_selected }}"{% endif %}
         {% if q.type_key == 'rank' %}x-data="rankingQuestion([{% for option in q.options %}'{{ option|escapejs }}'{% if not forloop.last %}, {% endif %}{% endfor %}])" :data-left="available.length" :data-ranked="ranked.length"{% endif %}>
         <legend>
-            <span class="answer-number">{{ q.visual_index }}</span>
+            <span class="answer-number {{ q.visual_index|add:-1|tone }}">{{ q.visual_index }}</span>
             <span>{{ q.label }}{% if q.required %} <span class="text-error" title="{% trans 'Required' %}" aria-label="{% trans 'Required' %}">*</span>{% endif %}</span>
         </legend>
         {% if q.helper_text %}<p class="answer-help">{{ q.helper_text }}</p>{% endif %}
@@ -25,7 +25,7 @@
             <p class="answer-help">{% blocktrans with n=q.the_minimum_number_of_options_to_be_selected %}Choose at least {{ n }}.{% endblocktrans %}</p>
             {% elif q.allow_multiple %}<p class="answer-help">{% trans "You can choose several answers." %}</p>
             {% endif %}
-            <div class="choices">
+            <div class="choices{% if q.display_options|length > 6 %} is-grid{% endif %}">
                 {% for option in q.display_options %}
                 <label class="choice">
                     <input type="{% if q.allow_multiple %}checkbox{% else %}radio{% endif %}" name="{{ q.field_name }}" value="{{ option }}" data-choice
@@ -37,19 +37,20 @@
             </div>
 
         {% elif q.type_key == 'likert' %}
-            <div class="likert">
-                {% for option in q.options %}
-                <label class="choice">
-                    <input type="radio" name="{{ q.field_name }}" value="{{ option }}" data-choice class="radio radio-primary radio-sm">
-                    <span>{{ option }}</span>
+            <div class="likert{% if q.steps|length > 5 %} is-long{% endif %}">
+                {% for step in q.steps %}
+                <label style="--c:{{ step.color }}">
+                    <input type="radio" name="{{ q.field_name }}" value="{{ step.text }}" data-choice class="sr-only">
+                    {% if step.face %}<i class="face fa-solid {{ step.face }}"></i>{% else %}<i class="face is-plain"></i>{% endif %}
+                    <span class="min-w-0 break-words">{{ step.text }}</span>
                 </label>
                 {% endfor %}
             </div>
 
         {% elif q.type_key == 'rating' %}
-            <div class="rating-scale">
+            <div class="rating-scale{% if q.shows_stars %} is-stars{% endif %}">
                 {% for i in q.range_min|get_range:q.range_max %}
-                <label><input type="radio" name="{{ q.field_name }}" value="{{ i }}" data-choice class="sr-only"><span>{{ i }}</span></label>
+                <label><input type="radio" name="{{ q.field_name }}" value="{{ i }}" data-choice class="sr-only"><span>{% if q.shows_stars %}<i class="fa-solid fa-star"></i>{% endif %}{{ i }}</span></label>
                 {% endfor %}
             </div>
             {% if q.min_label or q.max_label %}<div class="rating-labels"><span>{{ q.min_label|default:'' }}</span><span>{{ q.max_label|default:'' }}</span></div>{% endif %}

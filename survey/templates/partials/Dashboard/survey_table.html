@@ -1,0 +1,11 @@
+{% load i18n survey_extras %}
+{% if page.object_list %}
+<table class="list-table">
+    <thead><tr>
+        <th class="w-[40%]">{% trans "Title" %}</th><th class="w-[14%]">{% trans "Status" %}</th><th class="w-[20%]">{% trans "Responses" %}</th>
+        <th class="w-[16%]">{% trans "Last Updated" %}</th><th class="w-[10%]"><span class="sr-only">{% trans "Actions" %}</span></th>
+    </tr></thead>
+    <tbody>{% for survey in page.object_list %}{% include "partials/Dashboard/tableRow.html" %}{% endfor %}</tbody>
+</table>
+{% trans "surveys" as unit %}{% pager "#survey-list" unit "Dashboard_Page" %}
+{% else %}{% include "partials/empty_list.html" %}{% endif %}

@@ -69,12 +69,6 @@ class AuthorizationTests(BaseCase):
         self.assertEqual(self.client.post(reverse("ToggleSurveyStatus", args=[uuid])).status_code, 404)
         self.assertEqual(self.client.post(reverse("DeleteSurvey", args=[uuid])).status_code, 404)
 
-    def test_chart_data_rejects_question_of_another_survey(self):
-        mine = Survey.objects.create(title="Mine", description="d", created_by=self.other)
-        self.client.force_login(self.other)
-        url = reverse("GetChartData", args=[mine.uuid, self.likert.id])
-        self.assertEqual(self.client.get(url).status_code, 404)
-
     def test_export_requires_login(self):
         response = self.client.get(reverse("export_survey_data", args=[self.survey.uuid]))
         self.assertEqual(response.status_code, 302)

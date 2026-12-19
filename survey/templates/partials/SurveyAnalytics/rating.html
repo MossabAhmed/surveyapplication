@@ -1,0 +1,14 @@
+{% load i18n %}
+<div class="score">
+    <div class="gauge" style="--w:{{ data.score }}"><b>{{ data.mean|floatformat:1 }}</b></div>
+    <p><b>{% blocktrans with mean=data.mean|floatformat:1 max=data.scale_max %}Average {{ mean }} out of {{ max }}{% endblocktrans %}</b>{% if q.min_label or q.max_label %}<span class="text-sm text-base-content/70">{{ q.range_min }} = {{ q.min_label|default:"–" }} · {{ q.range_max }} = {{ q.max_label|default:"–" }}</span>{% endif %}</p>
+</div>
+<div class="histogram">{% for bar in data.columns %}<div data-tip="{{ bar.label }}: {{ bar.count }} ({{ bar.percent }}%)">{% if bar.count %}<small>{{ bar.percent }}%</small>{% endif %}<i style="--h:{{ bar.height }}; --c:{{ bar.color }}"></i><b>{{ bar.label }}</b></div>{% endfor %}</div>
+{% if data.nps %}
+<div class="mt-5 rounded-field bg-base-200 p-4">
+    <p class="flex items-baseline justify-between gap-3 mb-3"><span class="font-medium">{% trans "Recommendation score (NPS)" %}</span><b class="text-2xl tabular-nums" dir="ltr">{{ data.nps.score }}</b></p>
+    <div class="split-bar !h-7">{% if data.nps.detractors %}<i style="--w:{{ data.nps.detractors }}%; --c:var(--coral)" data-tip="{% trans 'Detractors (0–6)' %}: {{ data.nps.detractors }}%">{% if data.nps.detractors >= 9 %}{{ data.nps.detractors }}%{% endif %}</i>{% endif %}{% if data.nps.passives %}<i style="--w:{{ data.nps.passives }}%; --c:var(--scale-middle)" data-tip="{% trans 'Passives (7–8)' %}: {{ data.nps.passives }}%">{% if data.nps.passives >= 9 %}{{ data.nps.passives }}%{% endif %}</i>{% endif %}{% if data.nps.promoters %}<i style="--w:{{ data.nps.promoters }}%; --c:var(--teal)" data-tip="{% trans 'Promoters (9–10)' %}: {{ data.nps.promoters }}%">{% if data.nps.promoters >= 9 %}{{ data.nps.promoters }}%{% endif %}</i>{% endif %}</div>
+    <ul class="keys mt-3"><li><i style="--c:var(--coral)"></i>{% trans "Detractors (0–6)" %}</li><li><i style="--c:var(--scale-middle)"></i>{% trans "Passives (7–8)" %}</li><li><i style="--c:var(--teal)"></i>{% trans "Promoters (9–10)" %}</li></ul>
+</div>
+{% endif %}
+{% include "partials/SurveyAnalytics/numbers.html" %}

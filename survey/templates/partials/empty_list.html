@@ -1,0 +1,5 @@
+{% load i18n %}
+<div class="empty tone-violet"><i class="fa-solid {% if has_filters %}fa-magnifying-glass{% else %}fa-inbox{% endif %}"></i>
+    {% if has_filters %}<b>{% trans "No surveys match" %}</b><p>{% trans "Change the search or the filters." %}</p>
+    {% else %}<b>{% trans "No surveys yet" %}</b>{% endif %}
+</div>

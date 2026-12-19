@@ -1,3 +1,4 @@
+import json
 from urllib.parse import urlencode
 
 from django.contrib import messages
@@ -20,8 +21,11 @@ def delete_survey_confirm(request, uuid):
     Renders a confirmation modal for survey deletion.
     """
     survey = get_object_or_404(Survey, uuid=uuid, created_by=request.user)
-    context = {'survey': survey}
-    return render(request, 'partials/Dashboard/delete_modal.html', context)
+    return render(request, 'partials/Dashboard/delete_modal.html', {
+        'survey': survey,
+        'responses_count': survey.response_count,
+        'question_count': survey.real_question_count,
+    })
 
 
 @login_required
@@ -41,7 +45,9 @@ def DeleteSurvey(request, uuid):
     title = survey.title
     survey.delete()  # with its questions, responses and answers
     messages.success(request, _('Survey "%s" was successfully deleted.') % title)
-    return redirect('Dashboard')
+    if request.headers.get('HX-Request') != 'true':
+        return redirect('Dashboard')
+    return _redraw_dashboard(request, uuid, deleted=True)
 
 
 LIST_FILTER_KEYS = ['search', 'state_filter', 'responses_filter', 'start_date', 'end_date']
@@ -90,18 +96,40 @@ def Index(request, page_number=1):
     if restored:
         return restored
 
-    context = get_dashboard_surveys(request.user, request.GET, page_number)
-    attach_sparklines(context['page'].object_list)
-
     if request.headers.get('HX-Request') == 'true':
-        return render(request, 'partials/Dashboard/table_with_oob_pagination.html', context)
+        context = get_dashboard_surveys(request.user, request.GET, page_number)
+        attach_sparklines(context['page'].object_list)
+        return render(request, 'partials/Dashboard/survey_table.html', context)
 
-    # Fresh recent surveys so they are NOT affected by the search query
+    return render(request, 'index.html', _dashboard_context(request, request.GET, page_number))
+
+
+def _dashboard_context(request, params, page_number):
+    context = get_dashboard_surveys(request.user, params, page_number)
+    attach_sparklines(context['page'].object_list)
+    # Not affected by the search
     context['recent_surveys'] = _recent_surveys(request.user)
     context['stats'] = get_dashboard_stats(request.user)
     context['activity'] = get_activity(request.user)
     context['activity_total'] = sum(day['n'] for day in context['activity'])
-    return render(request, 'index.html', context)
+    return context
+
+
+def _redraw_dashboard(request, uuid, deleted=False):
+    """
+    Answer of an action started from a dialog: the dashboard is drawn again in place,
+    on the page and with the filters the user was looking at.
+    """
+    if '/Dashboard' not in request.headers.get('HX-Current-URL', '/Dashboard'):
+        # Published from the share dialog of another page: show what can be shared now.
+        return share_survey(request, uuid)
+    state = request.session.get('dashboard_last_state', {})
+    response = render(request, 'Dashboard.html', _dashboard_context(
+        request, state.get('params', {}), state.get('page_number', 1)))
+    response['HX-Retarget'] = '#dashboard'
+    response['HX-Reswap'] = 'outerHTML swap:280ms' if deleted else 'outerHTML'
+    response['HX-Trigger'] = json.dumps({'surveyChanged': {'deleted': str(uuid) if deleted else ''}})
+    return response
 
 
 @require_POST
@@ -140,18 +168,7 @@ def ToggleSurveyStatus(request, uuid):
         'draft': _("The survey is a draft again."),
     }[survey.state])
 
-    saved_state = request.session.get('dashboard_last_state', {})
-    saved_page = saved_state.get('page_number', 1)
-    saved_params = saved_state.get('params', {})
-
-    # 3. Re-fetch Data using Helper
-    context = get_dashboard_surveys(request.user, saved_params, saved_page)
-
-    # 4. Add Recent Surveys (since these might have changed order/status too)
-    attach_sparklines(context['page'].object_list)
-    context['recent_surveys'] = _recent_surveys(request.user)
-    
-    return render(request, 'partials/Dashboard/tabel_with_recnt_survey.html', context)
+    return _redraw_dashboard(request, uuid)
 
 
 @require_POST
@@ -161,7 +178,8 @@ def ToggleSurveyStatusConfirm(request, uuid):
     Renders a confirmation modal for toggling survey status.
     """
     survey = get_object_or_404(Survey, uuid=uuid, created_by=request.user)
-    return render(request, 'partials/Dashboard/status_modal.html', {'survey': survey})
+    return render(request, 'partials/Dashboard/status_modal.html', {
+        'survey': survey, 'responses_count': survey.response_count})
 
 
 def unique_title(user, wanted):

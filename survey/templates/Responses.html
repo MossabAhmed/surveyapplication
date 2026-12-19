@@ -1,58 +1,40 @@
-{% extends "base.html" %} 
-{% load i18n %}
+{% extends "base.html" %}
+{% load i18n survey_extras %}
 {% block title %}{% trans "Survey Responses" %}{% endblock %}
 {% block content %}
-<div class="container mx-auto px-4 sm:px-6 py-8">
-  <div class="space-y-20 w-full">
-    <!-- Header -->
-    <div class="mb-10">
-      <h1 class="text-3xl font-extrabold text-base-content tracking-tight">{% trans "Survey Responses" %}</h1>
-      <p class="mt-2 text-sm text-base-content/65">
-      {% trans "Overview of recent activity and all collected responses across your surveys." %}
-      </p>
-    </div>
-
-    <!-- Recent Surveys with Responses -->
-    <section class="mb-12">
-    <div class="flex items-center justify-between mb-6">
-      <h2 class="text-xl font-bold text-base-content">
-          <i class="fa-solid fa-clock-rotate-left rtl:-scale-x-100 text-base-content/65"></i> 
-          {% trans "Recent Activity" %}
-      </h2>
-    </div>
-    
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-      {% for survey in recent_surveys %} 
-        {% include "partials/Responses/survey_response_card.html" with survey=survey %} 
-      {% empty %}
-        <div class="col-span-full flex flex-col items-center justify-center p-12 bg-base-200 rounded-xl border-2 border-dashed border-base-300 text-center">
-            <svg class="h-10 w-10 text-base-content/65 mb-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-            </svg>
-            <h3 class="text-sm font-medium text-base-content">{% trans "No responses yet" %}</h3>
-            <p class="mt-1 text-sm text-base-content/65">{% trans "Surveys with new responses will appear here." %}</p>
+<div class="page">
+    <section class="band">
+        <div>
+            <h1>{% trans "Survey Responses" %}</h1>
+            {% if overview.latest %}
+            <p class="mt-2 mb-5 opacity-85">{% blocktrans with time=overview.latest.created_at|timesince title=overview.latest.survey.title %}The last answer arrived {{ time }} ago, on “{{ title }}”.{% endblocktrans %}</p>
+            <a class="btn btn-primary" href="{% url 'SurveyResponseDetail' overview.latest.survey.uuid %}"><i class="fa-solid fa-bolt"></i> {% trans "See the latest answers" %}</a>
+            {% else %}<p class="mt-2 opacity-85">{% trans "Surveys with new responses will appear here." %}</p>{% endif %}
         </div>
-      {% endfor %}
-    </div>
-  </section>
+        <dl class="grid grid-cols-3 gap-3 text-center">
+            {% trans "Responses" as l1 %}{% trans "Today" as l2 %}{% trans "Last 7 days" as l3 %}
+            <div class="rounded-box bg-white/10 px-2 py-4 sm:py-5"><dd class="text-2xl sm:text-4xl font-bold tabular-nums">{{ overview.total }}</dd><dt class="text-sm opacity-85 mt-1">{{ l1 }}</dt></div>
+            <div class="rounded-box bg-white/10 px-2 py-4 sm:py-5"><dd class="text-2xl sm:text-4xl font-bold tabular-nums">{{ overview.today }}</dd><dt class="text-sm opacity-85 mt-1">{{ l2 }}</dt></div>
+            <div class="rounded-box bg-white/10 px-2 py-4 sm:py-5"><dd class="text-2xl sm:text-4xl font-bold tabular-nums">{{ overview.week }}</dd><dt class="text-sm opacity-85 mt-1">{{ l3 }}
+                {% if overview.week_change is not None %}<span class="text-primary font-semibold" dir="ltr">{% if overview.week_change > 0 %}+{% endif %}{{ overview.week_change }}%</span>{% endif %}</dt></div>
+        </dl>
+    </section>
 
-  <!-- All Surveys Table -->
-  <section class="m-0">
-    <div class="flex items-center justify-between mb-4">
-      <h2 class="text-xl font-bold text-base-content">
-          <i class="fa-solid fa-list-check rtl:-scale-x-100 text-base-content/65"></i> 
-          {% trans "All Surveys" %}
-      </h2>
-    </div>
-    <div class="w-full">
-    <div class="bg-base-100 shadow-sm hover:shadow-md transition-shadow duration-300 border border-base-300 relative sm:rounded-xl overflow-hidden w-full">
-      {% include "partials/table_filters.html" %}
-      
-      <div id="responses-table-and-pagination-container" class="border-t border-base-300">
-        {% include "partials/Responses/responses_table_body.html" %}
-      </div>
-    </div>
-  </div>
-  </section>
+    {% if recent_surveys %}
+    <section>
+        <h2 class="mb-4">{% trans "Recent Activity" %}</h2>
+        <div class="grid sm:grid-cols-2 xl:grid-cols-4 gap-4">
+            {% for survey in recent_surveys %}{% include "partials/Responses/survey_response_card.html" %}{% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
+    <section>
+        <h2 class="mb-4">{% trans "All Surveys" %}</h2>
+        <div class="surface overflow-hidden">
+            {% url 'Responses' as list_url %}{% include "partials/table_filters.html" with filter_url=list_url %}
+            <div id="survey-list">{% include "partials/Responses/survey_table.html" %}</div>
+        </div>
+    </section>
 </div>
 {% endblock content %}

@@ -1,0 +1,13 @@
+{% load i18n %}
+<nav class="pager" aria-label="{% trans 'Pages' %}">
+    <p>{% blocktrans with first=page.start_index last=page.end_index total=page.paginator.count %}<b>{{ first }}–{{ last }}</b> of <b>{{ total }}</b>{% endblocktrans %} {{ unit }}</p>
+    {% if page.has_other_pages %}
+    <ul hx-target="{{ target }}" hx-swap="{{ swap }}" hx-push-url="true" hx-sync="this:replace">
+        <li>{% if previous %}<a href="{{ previous }}" hx-get="{{ previous }}" aria-label="{% trans 'Previous' %}"><i class="fa-solid fa-chevron-left rtl:rotate-180"></i></a>{% else %}<span class="is-off"><i class="fa-solid fa-chevron-left rtl:rotate-180"></i></span>{% endif %}</li>
+        {% for link in links %}
+        <li>{% if not link.url %}<span>…</span>{% elif link.number == page.number %}<span aria-current="page">{{ link.number }}</span>{% else %}<a href="{{ link.url }}" hx-get="{{ link.url }}">{{ link.number }}</a>{% endif %}</li>
+        {% endfor %}
+        <li>{% if next %}<a href="{{ next }}" hx-get="{{ next }}" aria-label="{% trans 'Next' %}"><i class="fa-solid fa-chevron-right rtl:rotate-180"></i></a>{% else %}<span class="is-off"><i class="fa-solid fa-chevron-right rtl:rotate-180"></i></span>{% endif %}</li>
+    </ul>
+    {% endif %}
+</nav>

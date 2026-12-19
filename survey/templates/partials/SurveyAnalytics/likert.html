@@ -1,0 +1,8 @@
+{% load i18n %}
+<div class="score">
+    <div class="gauge" style="--w:{{ data.score }}"><b>{{ data.mean|floatformat:1 }}</b></div>
+    <p><b>{{ data.interpretation }}</b><span class="text-sm text-base-content/70">{% blocktrans with mean=data.mean|floatformat:1 max=data.scale_max %}Average {{ mean }} out of {{ max }}{% endblocktrans %}</span></p>
+</div>
+<div class="split-bar">{% for bar in data.bars %}{% if bar.count %}<i style="--w:{{ bar.percent }}%; --c:{{ bar.color }}" data-tip="{{ bar.label }}: {{ bar.count }} ({{ bar.percent }}%)">{% if bar.percent >= 9 %}{{ bar.percent }}%{% endif %}</i>{% endif %}{% endfor %}</div>
+<ul class="keys mt-4">{% for bar in data.bars %}<li><i style="--c:{{ bar.color }}"></i>{{ bar.label }} <b class="tabular-nums">{{ bar.count }}</b></li>{% endfor %}</ul>
+{% include "partials/SurveyAnalytics/numbers.html" %}

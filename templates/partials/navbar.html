@@ -24,9 +24,9 @@
     <div class="navbar-center hidden lg:flex">
         {% if user.is_authenticated %}
         <ul class="menu menu-horizontal px-1">
-            <li><a href="{% url 'Dashboard' %}" class="rounded-full{% if request.resolver_match.url_name == 'Dashboard' %} bg-primary/30 font-semibold{% endif %}">{% trans "My Survey" %}</a></li>
+            <li><a href="{% url 'Dashboard' %}" class="rounded-full{% if '/Dashboard' in request.path %} bg-primary/30 font-semibold{% endif %}">{% trans "My Survey" %}</a></li>
             <li><a href="{% url 'CreateSurvey' %}" class="rounded-full{% if request.resolver_match.url_name == 'CreateSurvey' %} bg-primary/30 font-semibold{% endif %}">{% trans "Create Survey" %}</a></li>
-            <li><a href="{% url 'Responses' %}" class="rounded-full{% if request.resolver_match.url_name == 'Responses' %} bg-primary/30 font-semibold{% endif %}">{% trans "Responses" %}</a></li>
+            <li><a href="{% url 'Responses' %}" class="rounded-full{% if '/responses' in request.path %} bg-primary/30 font-semibold{% endif %}">{% trans "Responses" %}</a></li>
         </ul>
         {% endif %}
     </div>

@@ -1,0 +1,19 @@
+{% load i18n %}
+<ul class="keys mb-4">{% for step in data.steps %}<li><i style="--c:{{ step.color }}"></i>{{ step.text }}</li>{% endfor %}</ul>
+<div class="space-y-4">
+    {% for row in data.rows %}
+    <div class="grid md:grid-cols-[minmax(8rem,14rem)_1fr_auto] items-center gap-x-4 gap-y-1.5">
+        <b class="font-medium break-words">{{ row.label }}</b>
+        {% if row.total %}<div class="split-bar max-md:order-3 max-md:col-span-full">{% for part in row.parts %}{% if part.count %}<i style="--w:{{ part.percent }}%; --c:{{ part.color }}" data-tip="{{ part.text }}: {{ part.count }} ({{ part.percent }}%)">{% if part.percent >= 9 %}{{ part.percent }}%{% endif %}</i>{% endif %}{% endfor %}</div>
+        <span class="text-sm text-base-content/75 tabular-nums max-md:order-2"><b class="text-base text-base-content">{{ row.mean|floatformat:1 }}</b> / {{ data.scale_max }}</span>
+        {% else %}<span class="text-sm text-base-content/60">{% trans "No answers" %}</span>{% endif %}
+    </div>
+    {% endfor %}
+</div>
+<details class="numbers">
+    <summary><i class="fa-solid fa-table"></i> {% trans "Detailed Breakdown" %}</summary>
+    <div class="overflow-x-auto"><table>
+        <thead><tr><th>{% trans "Row Item" %}</th>{% for step in data.steps %}<th>{{ step.text }}</th>{% endfor %}<th>{% trans "Mean" %}</th><th>{% trans "Median" %}</th><th>{% trans "Interp." %}</th><th>{% trans "T-Test" %}</th></tr></thead>
+        <tbody>{% for row in data.rows %}<tr><th>{{ row.label }}</th>{% for part in row.parts %}<td>{{ part.count }}</td>{% endfor %}<td>{{ row.mean }}</td><td>{{ row.median }}</td><td>{{ row.interpretation }}</td><td dir="ltr">{{ row.t_stat }}</td></tr>{% endfor %}</tbody>
+    </table></div>
+</details>

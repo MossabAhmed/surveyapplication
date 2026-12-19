@@ -1,0 +1,36 @@
+{% load i18n survey_extras %}
+<div class="panel-head {{ response.pk|tone }}">
+    <div class="panel-nav">
+        <button type="button" data-step="newer" {% if newer %}hx-get="{% url 'GetResponseDetail' newer.pk %}" hx-target="#side-panel-body"{% else %}disabled{% endif %} title="{% trans 'Newer' %}" aria-label="{% trans 'Newer' %}"><i class="fa-solid fa-chevron-up"></i></button>
+        <button type="button" data-step="older" {% if older %}hx-get="{% url 'GetResponseDetail' older.pk %}" hx-target="#side-panel-body"{% else %}disabled{% endif %} title="{% trans 'Older' %}" aria-label="{% trans 'Older' %}"><i class="fa-solid fa-chevron-down"></i></button>
+        <span class="text-sm opacity-85">{% blocktrans %}Response {{ number }} of {{ total }}{% endblocktrans %}</span>
+        <button type="button" class="ms-auto" data-close-panel title="{% trans 'Close' %}" aria-label="{% trans 'Close' %}" autofocus><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="panel-person">
+        {% include "partials/SurveyResponseDetail/avatar.html" %}
+        <div class="min-w-0"><b class="block text-lg truncate">{% if response.respondent %}{% firstof response.respondent.get_full_name response.respondent.username %}{% else %}{% trans "Anonymous" %}{% endif %}</b>
+            <span class="text-sm opacity-85">{{ response.created_at|date:"l j F Y, H:i" }}</span></div>
+    </div>
+    <div class="panel-facts">
+        {% if duration %}<span><i class="fa-regular fa-clock"></i> {% trans "Took" %} <span dir="ltr">{{ duration }}</span></span>{% endif %}
+        <span><i class="fa-solid fa-list-check"></i> {% blocktrans %}{{ answered }} of {{ question_total }} answered{% endblocktrans %}</span>
+        <span class="mini-meter self-center flex-1 min-w-20 !bg-white/20"><i style="width:{{ answered_percent }}%; background: var(--bright)"></i></span>
+    </div>
+</div>
+<div class="panel-body" tabindex="-1">
+    {% for item in items %}
+    {% if item.section %}<h3 class="answer-section">{{ item.section }}</h3>
+    {% else %}{% with q=item.question a=item.answer %}
+    <article class="answer{% if not a %} is-skipped{% endif %}" data-type="{{ q.type_key }}">
+        <h4><span>{{ item.number }}</span>{{ q.label }}</h4>
+        {% if not a %}<p class="text-sm text-base-content/65">{% trans "Skipped" %}</p>
+        {% elif a.options %}<p class="picked">{% for option in a.options %}<span {% if option.chosen %}class="is-chosen"{% endif %}>{% if option.chosen %}<i class="fa-solid fa-check text-xs"></i> {% endif %}{{ option.text }}</span>{% endfor %}</p>
+        {% elif a.steps %}<div class="scale-steps">{% for step in a.steps %}<i style="--c:{{ step.color }}" {% if step.chosen %}class="is-chosen"{% endif %} title="{{ step.text }}"></i>{% endfor %}</div><b>{{ a.text }}</b>
+        {% elif a.marks %}<div class="marks">{% for on in a.marks %}<i {% if on %}class="is-on"{% endif %}></i>{% endfor %}<b>{{ a.number }}<small class="text-sm font-normal text-base-content/60"> / {{ a.max }}</small></b></div>
+        {% elif a.rows %}<ul class="pairs">{% for row in a.rows %}<li><span>{{ row.label }}</span><b>{% if row.value %}<i style="--c:{{ row.color }}"></i>{{ row.value }}{% else %}–{% endif %}</b></li>{% endfor %}</ul>
+        {% elif a.ranked %}<ol class="places">{% for name in a.ranked %}<li><b style="--i:{{ forloop.counter0 }}">{{ forloop.counter }}</b>{{ name }}</li>{% endfor %}</ol>
+        {% else %}<p class="written plain">{{ a.text }}</p>{% endif %}
+    </article>
+    {% endwith %}{% endif %}
+    {% endfor %}
+</div>

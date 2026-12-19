@@ -11,13 +11,9 @@
 {% endblock %}
 
 {% block content %}
-<div class="respondent" x-data="surveyFlow({{ pages|length }}, true, {{ one_by_one|yesno:'true,false' }})" @keydown.window="key($event)">
-    <section class="welcome is-compact">
-        {% include "partials/survey_brand.html" %}
-        <h1>{{ survey.title }}</h1>
-        {% if survey.description %}<p>{{ survey.description|linebreaksbr }}</p>{% endif %}
-    </section>
-    <form class="screens" @submit.prevent="check()" @change="clearError($event)" @input="clearError($event)"
+<div class="respondent" x-data="surveyFlow({{ pages|length }}, false, {{ one_by_one|yesno:'true,false' }})" @keydown.window="key($event)">
+    {% include "partials/welcome.html" %}
+    <form class="screens" x-show="started" x-cloak @submit.prevent="check()" @change="clearError($event)" @input="clearError($event)"
           @keydown.enter="['TEXTAREA', 'BUTTON'].includes($event.target.tagName) || $event.preventDefault()">
         {% include "partials/survey_questions_display.html" %}
     </form>

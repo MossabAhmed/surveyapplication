@@ -10,21 +10,12 @@
 <div class="respondent" x-data="surveyFlow({{ pages|length }}, false, {{ one_by_one|yesno:'true,false' }})" @keydown.window="key($event)">
     <header class="respondent-bar">
         {% if survey.logo %}<img src="{{ survey.logo }}" alt="" class="h-8 w-auto">{% else %}<span class="truncate font-semibold">{{ survey.title }}</span>{% endif %}
-        <span class="ms-auto text-sm text-base-content/60 tabular-nums" x-show="started" x-cloak x-text="`${page + 1} / ${total}`"></span>
+        <span class="ms-auto text-sm text-base-content/60 tabular-nums" x-show="started" x-cloak x-text="`${Math.round((page + 1) * 100 / total)}%`"></span>
         {% include "partials/theme_toggle.html" %}
         <div class="respondent-progress" x-show="started" x-cloak role="progressbar" aria-label="{% trans 'Progress' %}" :aria-valuenow="Math.round((page + 1) * 100 / total)" aria-valuemin="0" aria-valuemax="100"><i :style="`width:${(page + 1) * 100 / total}%`"></i></div>
     </header>
 
-    <section class="welcome" x-show="!started">
-        {% include "partials/survey_brand.html" %}
-        <h1>{{ survey.title }}</h1>
-        {% if survey.description %}<p>{{ survey.description|linebreaksbr }}</p>{% endif %}
-        <div class="welcome-facts">
-            <span><i class="fa-regular fa-circle-question"></i> {% blocktrans count n=question_total %}{{ n }} question{% plural %}{{ n }} questions{% endblocktrans %}</span>
-            <span><i class="fa-regular fa-clock"></i> {% blocktrans count n=survey.estimated_minutes %}About {{ n }} minute{% plural %}About {{ n }} minutes{% endblocktrans %}</span>
-        </div>
-        <button type="button" @click="started = true; window.scrollTo(0, 0)" class="btn btn-primary btn-lg px-10">{% trans "Start Survey" %} <i class="fa-solid fa-arrow-right rtl:rotate-180"></i></button>
-    </section>
+    {% include "partials/welcome.html" %}
 
     <form method="POST" action="{% url 'survey_submit' survey.uuid %}" class="screens" x-show="started" x-cloak
           @submit="submit($event)" @pageshow.window="sending = false" @change="clearError($event)" @input="clearError($event)"

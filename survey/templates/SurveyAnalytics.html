@@ -1,199 +1,87 @@
 {% extends "base.html" %}
-{% load i18n static %}{% block title %}{% trans "Analytics & Reports" %} · {{ survey.title }}{% endblock %}
+{% load i18n static survey_extras %}
+{% block title %}{% trans "Analytics & Reports" %} · {{ survey.title }}{% endblock %}
+{% block head %}
+        <script src="{% static 'vendor/qrcode.js' %}" defer></script>
+        <script src="{% static 'vendor/chart.umd.js' %}"></script>
+        <script src="{% static 'survey/report.js' %}?v={{ ASSET_VERSION }}"></script>
+{% endblock %}
 {% block content %}
-{% load i18n %}
-<div class="container mx-auto p-4 print:w-full print:max-w-full print:mx-auto">
-    <!-- Header -->
-    <div class="mb-10">
-        <!-- Breadcrumb / Back Navigation -->
-        <nav class="flex mb-6" aria-label="Breadcrumb">
-            <a href="{% url 'Responses' %}" 
-            class="group inline-flex items-center px-6 py-3 text-base font-semibold text-base-content bg-base-100 border border-base-300 rounded-full hover:bg-primary/10 hover:text-primary-ink hover:border-primary/10 transition-all duration-300 shadow-sm hover:shadow-md">
-            <svg class="w-5 h-5 rtl:-scale-x-100 mr-2.5 transition-transform duration-300 ltr:group-hover:-translate-x-1 rtl:group-hover:translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16l-4-4m0 0l4-4m-4 4h18"></path>
-            </svg>&nbsp;
-                {% trans "Back to Responses" %}
-            </a>
-        </nav>
+<div class="page">
+    {% include "partials/survey_hub.html" %}
 
-        <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-6">
-            <div class="space-y-4 max-w-4xl min-w-0">
-                <h1 class="text-3xl md:text-4xl font-black break-words text-base-content tracking-tight leading-tight">
-                    {{ survey.title }}
-                </h1>
-                {% if survey.description %}
-                    <p class="text-lg text-base-content/65 font-light leading-relaxed">
-                        {{ survey.description }}
-                    </p>
-                {% endif %}
-                
-            </div>
-
-            <div class="flex flex-wrap items-center gap-3 lg:shrink-0 print:hidden">
-                <!-- Section Filter -->
-                {% if sections %}
-                <form method="get" class="mr-2">
-                    <div class="relative group">
-                        <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
-                            <svg class="w-5 h-5 text-base-content/65 group-hover:text-primary-ink transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"></path>
-                            </svg>
-                        </div>
-                        <select name="section" onchange="this.form.submit()" 
-                                class="select select-bordered w-full pl-10 pr-10 min-w-[240px] font-medium bg-base-100 hover:border-primary focus:border-primary focus:ring-1 focus:ring-primary transition-all cursor-pointer">
-                            <option value="all" {% if selected_section == 'all' %}selected{% endif %}>{% trans "Show All Sections" %}</option>
-                            {% for section in sections %}
-                                <option value="{{ section.id }}" {% if selected_section == section.id %}selected{% endif %}>
-                                    {{ section.label }}
-                                </option>
-                            {% endfor %}
-                        </select>
-                    </div>
-                </form>
-                {% endif %}
-                
-                <button onclick="window.print()" class="btn btn-outline">
-                    <svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
-                        <path fill-rule="evenodd" d="M5 4v3H4a2 2 0 00-2 2v3a2 2 0 002 2h1v2a2 2 0 002 2h6a2 2 0 002-2v-2h1a2 2 0 002-2V9a2 2 0 00-2-2h-1V4a2 2 0 00-2-2H7a2 2 0 00-2 2zm8 0H7v3h6V4zm0 8H7v4h6v-4z" clip-rule="evenodd"/>
-                    </svg>
-                    {% trans "Export Report" %}
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <!-- Summary Stats -->
-    <dl class="grid grid-cols-2 lg:grid-cols-4 print:grid-cols-4 gap-4 mb-8">
-        <div class="stat-card"><dt>{% trans "Total Responses" %}</dt><dd>{{ total_responses }}</dd></div>
-        <div class="stat-card"><dt>{% trans "Questions" %}</dt><dd>{{ survey.real_question_count }}</dd></div>
-        <div class="stat-card"><dt>{% trans "Completion Rate" %}</dt><dd>{{ survey.get_completion_rate|floatformat }}%</dd></div>
-        <div class="stat-card"><dt>{% trans "Last Response" %}</dt><dd class="!text-xl">{% with last=survey.responses.first %}{{ last.created_at|date:"j M Y"|default:"–" }}{% endwith %}</dd></div>
+    <dl class="figures">
+        <div class="stat-card tone-sky"><dt><i class="fa-solid fa-inbox"></i>{% trans "Total Responses" %}</dt><dd>{{ total_responses }}</dd></div>
+        <div class="stat-card tone-teal"><dt><i class="fa-solid fa-calendar-days"></i>{% trans "Last 30 days" %}</dt><dd>{{ timeline.recent|default:0 }}
+            {% if timeline.change is not None %}<small title="{% trans 'Compared with the 30 days before' %}"><i class="fa-solid {% if timeline.change < 0 %}fa-arrow-down{% else %}fa-arrow-up{% endif %} text-xs"></i> <span dir="ltr">{{ timeline.change }}%</span></small>{% endif %}</dd></div>
+        <div class="stat-card tone-coral"><dt><i class="fa-solid fa-flag-checkered"></i>{% trans "Completion Rate" %}</dt><dd>{% if completion_rate is None %}–{% else %}{{ completion_rate }}% <small>{% blocktrans count n=survey.view_count %}of {{ n }} visit{% plural %}of {{ n }} visits{% endblocktrans %}</small>{% endif %}</dd></div>
+        <div class="stat-card tone-sun"><dt><i class="fa-solid fa-stopwatch"></i>{% trans "Average time" %}</dt><dd><span dir="ltr">{{ avg_time|default:"–" }}</span></dd></div>
     </dl>
 
-    <!-- Question Analytics -->
-    
-    {% if current_section_label and current_section_label != "All Sections" %}
-    <div class="bg-base-100 rounded-2xl shadow-sm border border-base-200 p-6 mb-8 flex items-center gap-5 break-inside-avoid print:shadow-none print:border-none print:p-0 print:mb-6 mt-6">
-        <div class="p-4 bg-primary/10 rounded-2xl print:hidden">
-            <svg class="w-8 h-8 text-primary-ink" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
-            </svg>
+    {% if not total_responses %}
+    <div class="surface empty tone-violet"><i class="fa-solid fa-chart-pie"></i><b>{% trans "The report starts with the first answer" %}</b><p>{% trans "Share the survey, then come back here." %}</p>
+        <button type="button" class="btn btn-primary mt-5" hx-get="{% url 'share_survey' survey.uuid %}" hx-target="#modal-container"><i class="fa-solid fa-share-nodes"></i> {% trans "Share the survey" %}</button></div>
+    {% else %}
+
+    {% if highlights %}
+    <section>
+        <h2 class="mb-4">{% trans "At a glance" %}</h2>
+        <div class="highlights">
+            {% for item in highlights %}
+            <a href="#q{{ item.pk }}" class="highlight tone-{{ item.tone }}"><i class="tone-icon fa-solid {{ item.icon }}"></i>
+                <span class="min-w-0"><span>{{ item.title }}</span><b class="text-base-content">{{ item.value }}%</b><small>{{ item.label }}</small></span></a>
+            {% endfor %}
         </div>
-        <div class="flex-1">
-            <div class="flex items-center gap-3 mb-1">
-                <span class="badge badge-primary badge-outline font-medium text-xs uppercase tracking-wider print:hidden">{% trans "Current Section" %}</span>
-            </div>
-            <h2 class="text-3xl font-black text-base-content tracking-tight print:text-2xl print:mb-2">
-                {{ current_section_label }}
-            </h2>
-            <div class="h-1 w-20 bg-primary/30 rounded-full mt-2 print:bg-gray-800 print:hidden"></div>
-        </div>
-    </div>
+    </section>
     {% endif %}
 
-    {% include "partials/SurveyAnalytics/all_question_analytics.html" %}
-    {% include "partials/SurveyAnalytics/correlation_table.html" %}
+    <div class="grid lg:grid-cols-[1.7fr_1fr] gap-4 sm:gap-5 items-stretch">
+        <section class="report-card" x-data="timeline('30')">
+            <header class="flex-wrap !items-center">
+                <div class="min-w-0"><h3>{% trans "Responses over time" %}</h3></div>
+                <div class="segmented no-print" role="group" aria-label="{% trans 'Period' %}">
+                    <button type="button" @click="pick('14')" :aria-pressed="range === '14'">{% trans "14 days" %}</button>
+                    <button type="button" @click="pick('30')" :aria-pressed="range === '30'">{% trans "30 days" %}</button>
+                    <button type="button" @click="pick('90')" :aria-pressed="range === '90'">{% trans "90 days" %}</button>
+                    <button type="button" @click="pick('all')" :aria-pressed="range === 'all'">{% trans "All" %}</button>
+                </div>
+            </header>
+            <div class="h-64 relative"><canvas x-ref="canvas" role="img" aria-label="{% trans 'Responses over time' %}" data-unit="{% trans 'responses' %}" data-week="{% trans 'Week of' %}"></canvas></div>
+            {{ timeline.days|json_script:"timeline-data" }}
+        </section>
+        <section class="report-card">
+            <header><div><h3>{% trans "When people answer" %}</h3>
+                <p>{% blocktrans with day=timeline.busiest.day from=timeline.busiest.from to=timeline.busiest.to %}Busiest: {{ day }}, {{ from }}:00 to {{ to }}:00{% endblocktrans %}</p></div></header>
+            <div class="week-map">
+                <small></small>{% for cell in timeline.week.0.cells %}<small dir="ltr">{{ cell.from }}–{{ cell.to }}</small>{% endfor %}
+                {% for day in timeline.week %}<span>{{ day.name }}</span>{% for cell in day.cells %}<i style="--w:{{ cell.share }}" data-tip="{{ day.name }} {{ cell.from }}:00–{{ cell.to }}:00 · {{ cell.count }} {% trans 'responses' %}"></i>{% endfor %}{% endfor %}
+            </div>
+        </section>
+    </div>
+
+    <section id="report">
+        {% include "partials/SurveyAnalytics/questions.html" %}
+    </section>
+
+    {% if comparable|length > 1 %}
+    <section class="report-card no-print">
+        <header><i class="tone-icon tone-violet fa-solid fa-diagram-project" style="background: var(--violet)"></i><div><h3>{% trans "Compare questions" %}</h3><p>{% trans "Choose two questions or more to see whether their answers move together." %}</p></div></header>
+        <form id="compare" hx-get="{% url 'correlation_table' survey.uuid %}" hx-target="#correlation-analysis" hx-swap="outerHTML" hx-trigger="submit">
+            <div class="flex flex-wrap gap-2 max-h-52 overflow-y-auto p-1">
+                {% for question in comparable %}
+                <label class="filter-chip flex items-center gap-2"><input type="checkbox" name="correlation_question" value="{{ question.pk }}" class="sr-only"><b>{{ question.number }}</b><span class="truncate">{{ question.label }}</span></label>
+                {% endfor %}
+            </div>
+            <div class="flex flex-wrap items-center gap-3 mt-4">
+                <button class="btn btn-primary" hx-disabled-elt="this"><i class="fa-solid fa-wand-magic-sparkles"></i> {% trans "Compare" %}</button>
+                <button type="button" class="btn btn-ghost" onclick="const boxes = [...this.form.elements.correlation_question], on = !boxes.every((b) => b.checked); boxes.forEach((b) => { b.checked = on; })">{% trans "Select all / none" %}</button>
+                <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="split" value="2" class="toggle toggle-primary toggle-sm"> {% trans "Split a large table into four" %}</label>
+            </div>
+        </form>
+        <div id="correlation-analysis"></div>
+    </section>
+    {% endif %}
+    {% endif %}
 </div>
-
-<!-- Chart.js -->
-<script src="{% static 'vendor/chart.umd.js' %}"></script>
-<script>
-document.addEventListener('DOMContentLoaded', function() {
-    const paint = () => {
-        const css = getComputedStyle(document.documentElement);
-        Chart.defaults.color = css.getPropertyValue('--color-base-content');
-        Chart.defaults.borderColor = css.getPropertyValue('--color-base-300');
-        Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
-    };
-    paint();
-    document.addEventListener('themechange', () => {
-        paint();
-        Object.values(Chart.instances).forEach((chart) => {
-            chart.options.color = Chart.defaults.color;
-            Object.values(chart.options.scales).forEach((scale) => {
-                scale.ticks.color = Chart.defaults.color;
-                scale.grid.color = Chart.defaults.borderColor;
-            });
-            chart.update('none');
-        });
-    });
-    // Initialize all charts
-    document.querySelectorAll('canvas[data-question-id]').forEach(canvas => {
-        const questionId = canvas.dataset.questionId;
-        const surveyUuid = canvas.dataset.surveyUuid;
-        
-        // Fetch chart data
-        fetch(`/api/survey/${surveyUuid}/question/${questionId}/chart-data`)
-            .then(response => response.json())
-            .then(data => {
-                const ctx = canvas.getContext('2d');
-                
-                // Check if it's a stacked chart (for Matrix)
-                let chartType = 'bar';
-                let datasets = [];
-                let options = {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    // Controls bar width globally for this chart
-                    datasets: {
-                        bar: {
-                            maxBarThickness: 40, // Max width in pixels
-                            categoryPercentage: 0.9, // Use more of the available category width
-                            barPercentage: 0.9   // Width relative to the available space (0.0 - 1.0)
-                        }
-                    },
-                    plugins: {
-                        legend: { display: false } // Hide legend for simple bars
-                    },
-                    scales: {
-                        y: { beginAtZero: true, ticks: { precision: 0 } }
-                    }
-                };
-
-                if (data.is_stacked) {
-                    // Matrix Question Configuration
-                    datasets = data.datasets.map((ds, index) => {
-                        const color = getBaseColor(index);
-                        return {
-                            label: ds.label,
-                            data: ds.data,
-                            backgroundColor: color
-                        };
-                    });
-                    
-                    options.plugins.legend = { display: true }; // Show legend for stacked
-                    options.scales.x = { stacked: true };
-                    options.scales.y = { stacked: true, beginAtZero: true, ticks: { precision: 0 } };
-                } else {
-                    // Standard Questions
-                    datasets = [{
-                        label: "{% trans 'Responses' %}",
-                        data: data.values,
-                        backgroundColor: getBaseColor(0),
-                        borderRadius: 4
-                    }];
-                    
-                    if (data.y_label) {
-                         options.plugins.title = { display: true, text: data.y_label };
-                    }
-                }
-                
-                new Chart(ctx, {
-                    type: chartType,
-                    data: {
-                        labels: data.labels,
-                        datasets: datasets
-                    },
-                    options: options
-                });
-            })
-            .catch(error => console.error('Error loading chart:', error));
-    });
-    
-    function getBaseColor(index) {
-        const colors = ['#12a594', '#f0803c', '#7c66dc', '#e5558b', '#d6a011', '#3a94c5', '#64748b'];
-        return colors[index % colors.length];
-    }
-});
-</script>
+{% include "partials/side_panel.html" %}
 {% endblock content %}

@@ -256,12 +256,12 @@ class DataTests(EditorCase):
 
         add(2)
         self.client.get(url)
-        with self.assertNumQueries(10) as few:
+        with self.assertNumQueries(11) as few:
             self.client.get(url)
         add(30)
         with self.assertNumQueries(len(few)):
             response = self.client.get(url)
-        self.assertEqual(response.context["analytics_data"][0]["distribution"], {"a": 32, "b": 0})
+        self.assertEqual([bar["count"] for bar in response.context["analytics_data"][0]["bars"]], [32, 0])
 
 
 class BackgroundSaveTests(EditorCase):

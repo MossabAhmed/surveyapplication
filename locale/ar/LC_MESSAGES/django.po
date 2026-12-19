@@ -2190,3 +2190,324 @@ msgstr "عرض كل الإجابات"
 
 msgid "No text answers yet."
 msgstr "لا توجد إجابات نصية بعد."
+
+msgid "Last 7 days"
+msgstr "آخر 7 أيام"
+
+msgid "You have already answered"
+msgstr "لقد أجبت من قبل"
+
+msgid "Have a question for others too?"
+msgstr "لديك سؤال تريد طرحه على الناس؟"
+
+msgid "Build a survey like this one in minutes"
+msgstr "أنشئ استبياناً مثل هذا في دقائق"
+
+msgid "Share it with a link or a QR code"
+msgstr "شاركه برابط أو رمز QR"
+
+msgid "See the results as ready-made charts"
+msgstr "شاهد النتائج رسوماً بيانية جاهزة"
+
+msgid "Go to my surveys"
+msgstr "اذهب إلى استبياناتي"
+
+msgid "Create your survey"
+msgstr "أنشئ استبيانك"
+
+msgid "I have an account"
+msgstr "لدي حساب"
+
+#, python-format
+msgid "Your answer to “%(title)s” is recorded. It can be answered once."
+msgstr "إجابتك على «%(title)s» مسجلة، ويمكن الإجابة عليه مرة واحدة فقط."
+
+#, python-format
+msgid "Your answers to “%(title)s” have arrived."
+msgstr "وصلت إجاباتك على «%(title)s»."
+
+msgid "Last 30 days"
+msgstr "آخر 30 يوماً"
+
+msgid "Compared with the 30 days before"
+msgstr "مقارنة بالثلاثين يوماً السابقة"
+
+msgid "The report starts with the first answer"
+msgstr "يبدأ التقرير مع أول إجابة"
+
+msgid "Share the survey, then come back here."
+msgstr "شارك الاستبيان ثم عد إلى هنا."
+
+msgid "At a glance"
+msgstr "أهم النتائج"
+
+msgid "Responses over time"
+msgstr "الردود مع الوقت"
+
+msgid "Period"
+msgstr "الفترة"
+
+msgid "14 days"
+msgstr "14 يوماً"
+
+msgid "30 days"
+msgstr "30 يوماً"
+
+msgid "90 days"
+msgstr "90 يوماً"
+
+msgid "Week of"
+msgstr "أسبوع"
+
+msgid "When people answer"
+msgstr "متى يجيب الناس"
+
+msgid "Compare questions"
+msgstr "مقارنة الأسئلة"
+
+msgid ""
+"Choose two questions or more to see whether their answers move together."
+msgstr "اختر سؤالين أو أكثر لترى هل ترتبط إجاباتها ببعضها."
+
+msgid "Compare"
+msgstr "قارن"
+
+msgid "Select all / none"
+msgstr "تحديد الكل أو إلغاؤه"
+
+msgid "Split a large table into four"
+msgstr "قسّم الجدول الكبير إلى أربعة"
+
+#, python-format
+msgid "Busiest: %(day)s, %(from)s:00 to %(to)s:00"
+msgstr "الأكثر نشاطاً: %(day)s، من %(from)s:00 إلى %(to)s:00"
+
+msgid "See the latest answers"
+msgstr "شاهد أحدث الإجابات"
+
+msgid "Today"
+msgstr "اليوم"
+
+#, python-format
+msgid "The last answer arrived %(time)s ago, on “%(title)s”."
+msgstr "وصلت آخر إجابة قبل %(time)s على «%(title)s»."
+
+msgid "All responses"
+msgstr "كل الردود"
+
+msgid "Pages"
+msgstr "الصفحات"
+
+#, python-format
+msgid "<b>%(first)s–%(last)s</b> of <b>%(total)s</b>"
+msgstr "<b>%(first)s–%(last)s</b> من <b>%(total)s</b>"
+
+msgid "No name needed"
+msgstr "دون ذكر اسمك"
+
+msgid "One question at a time."
+msgstr "سؤال واحد في كل مرة."
+
+msgid "Overview"
+msgstr "نظرة عامة"
+
+msgid "Click a response to open all its answers."
+msgstr "اضغط على أي رد لعرض كل إجاباته."
+
+msgid "Answered questions"
+msgstr "الأسئلة المجابة"
+
+#, python-format
+msgid "Response %(n)s"
+msgstr "الرد %(n)s"
+
+msgid "Newer"
+msgstr "الأحدث"
+
+msgid "Older"
+msgstr "الأقدم"
+
+msgid "Took"
+msgstr "استغرق"
+
+msgid "Skipped"
+msgstr "لم يُجب"
+
+#, python-format
+msgid "Response %(number)s of %(total)s"
+msgstr "الرد %(number)s من %(total)s"
+
+#, python-format
+msgid "%(answered)s of %(question_total)s answered"
+msgstr "أجاب عن %(answered)s من %(question_total)s"
+
+msgid "Report"
+msgstr "التقرير"
+
+#, python-format
+msgid "Last answer %(time)s ago"
+msgstr "آخر إجابة قبل %(time)s"
+
+msgid "Most frequent words"
+msgstr "الكلمات الأكثر تكراراً"
+
+#, python-format
+msgid "In %(n)s answers"
+msgstr "في %(n)s إجابة"
+
+msgid "Recommendation score (NPS)"
+msgstr "مؤشر التوصية (NPS)"
+
+msgid "Detractors (0–6)"
+msgstr "غير راضين (0–6)"
+
+msgid "Passives (7–8)"
+msgstr "محايدون (7–8)"
+
+msgid "Promoters (9–10)"
+msgstr "مروّجون (9–10)"
+
+#, python-format
+msgid "Average %(mean)s out of %(max)s"
+msgstr "المتوسط %(mean)s من %(max)s"
+
+msgid "Statistics"
+msgstr "تفاصيل إحصائية"
+
+msgid "Results by question"
+msgstr "النتائج حسب السؤال"
+
+msgid "Sections"
+msgstr "الأقسام"
+
+msgid "Chart"
+msgstr "الرسم"
+
+msgid "Bars"
+msgstr "أعمدة"
+
+msgid "Ring"
+msgstr "دائرة"
+
+msgid "Nobody has answered this question yet."
+msgstr "لم يُجب أحد عن هذا السؤال بعد."
+
+msgid "No answers"
+msgstr "لا إجابات"
+
+msgid ""
+"There is nothing to compare yet. Choose at least two questions that have "
+"answers."
+msgstr "لا يوجد ما يُقارن بعد. اختر سؤالين على الأقل لهما إجابات."
+
+#, python-format
+msgid "Points from 1 to %(max)s: first place earns %(max)s."
+msgstr "النقاط من 1 إلى %(max)s، والمركز الأول يحصل على %(max)s."
+
+msgid "Several answers were possible, so the total can exceed 100%."
+msgstr "يمكن اختيار أكثر من إجابة، لذلك قد يتجاوز المجموع 100%."
+
+msgid "All questions"
+msgstr "كل الأسئلة"
+
+msgid "This survey has no sections."
+msgstr "هذا الاستبيان بلا أقسام."
+
+msgid "Values"
+msgstr "القيم"
+
+msgid "Text"
+msgstr "نصوص"
+
+msgid "Numbers"
+msgstr "أرقام"
+
+msgid "Rows per page"
+msgstr "عدد الصفوف"
+
+msgid "Compact rows"
+msgstr "صفوف متقاربة"
+
+msgid "Full screen"
+msgstr "ملء الشاشة"
+
+msgid ""
+"Column names can be edited: your names are used in the downloaded file."
+msgstr "يمكنك تعديل أسماء الأعمدة، وستظهر أسماؤك في الملف الذي تنزّله."
+
+msgid "Column name"
+msgstr "اسم العمود"
+
+#, python-format
+msgid "%(n)s rows"
+msgstr "%(n)s صفاً"
+
+msgid "Delete this survey?"
+msgstr "حذف هذا الاستبيان؟"
+
+msgid "Both are deleted for good and cannot be brought back."
+msgstr "تُحذف كلها نهائياً ولا يمكن استعادتها."
+
+msgid "The survey is online now: its link will stop working."
+msgstr "الاستبيان منشور الآن، وسيتوقف رابطه عن العمل."
+
+msgid "Not ready to publish yet"
+msgstr "غير جاهز للنشر بعد"
+
+msgid "End this survey?"
+msgstr "إنهاء هذا الاستبيان؟"
+
+msgid "Publish this survey?"
+msgstr "نشر هذا الاستبيان؟"
+
+msgid "Restore this survey?"
+msgstr "استعادة هذا الاستبيان؟"
+
+msgid ""
+"Nobody will be able to answer any more. The answers you already have are "
+"kept."
+msgstr "لن يتمكن أحد من الإجابة بعد الآن. الإجابات الموجودة تبقى محفوظة."
+
+msgid ""
+"Anyone with the link will be able to answer. You can still edit the survey "
+"afterwards."
+msgstr "سيتمكن كل من لديه الرابط من الإجابة، ويمكنك تعديل الاستبيان بعد ذلك."
+
+msgid "It comes back as a draft. Publish it again when you want new answers."
+msgstr "سيعود مسودة. انشره من جديد عندما تريد إجابات جديدة."
+
+msgid "Strongest point"
+msgstr "أقوى نقطة"
+
+msgid "Most agreed choice"
+msgstr "الخيار الأكثر اتفاقاً"
+
+msgid "Needs attention"
+msgstr "يحتاج إلى اهتمام"
+
+msgid "Most skipped question"
+msgstr "أكثر سؤال تُرك دون إجابة"
+
+#, python-format
+msgid "of %(n)s visit"
+msgid_plural "of %(n)s visits"
+msgstr[0] "من %(n)s زيارة"
+msgstr[1] "من زيارة واحدة"
+msgstr[2] "من زيارتين"
+msgstr[3] "من %(n)s زيارات"
+msgstr[4] "من %(n)s زيارة"
+msgstr[5] "من %(n)s زيارة"
+
+#, python-format
+msgid "%(n)s answer"
+msgid_plural "%(n)s answers"
+msgstr[0] "لا إجابات"
+msgstr[1] "إجابة واحدة"
+msgstr[2] "إجابتان"
+msgstr[3] "%(n)s إجابات"
+msgstr[4] "%(n)s إجابة"
+msgstr[5] "%(n)s إجابة"
+
+msgid ""
+"Several answers were possible, so the shares do not add up to one hundred."
+msgstr "يمكن اختيار أكثر من إجابة، لذلك لا يكون مجموع النسب مئة."

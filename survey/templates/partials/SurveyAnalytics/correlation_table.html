@@ -1,165 +1,19 @@
 {% load i18n %}
-<div id="correlation-analysis" class="card bg-base-100 shadow-lg border border-base-300 mt-8 break-inside-avoid-page">
-    <div class="card-body">
-        <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
-            <div class="flex items-center gap-4">
-                <div class="p-3 bg-primary/10 rounded-xl"><i class="fa-solid fa-table-cells text-primary-ink text-xl"></i>
-                </div>
-                <div>
-                    <h3 class="text-xl font-bold text-base-content">{% trans "Feature Correlation Analysis" %}</h3>
-                    <p class="text-sm text-base-content/65">{% trans "Visualizing relationships between question responses" %}</p>
-                </div>
-            </div>
-            
-            <!-- Update Button -->
-            <div class="flex flex-wrap items-center gap-2">
-                {% comment %} Select All Button {% endcomment %}
-                <button type="button" class="btn btn-outline btn-sm print:hidden group" onclick="toggleAllCorrelationQuestions(this)">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
-                    </svg>
-                    <span class="btn-text">{% trans "Select All" %}</span>
-                </button>
-
-                <div class="join">
-                    <button class="join-item btn btn-sm {% if not request.GET.split or request.GET.split == '1' %}btn-active{% endif %} group"
-                            hx-get="{% url 'correlation_table' survey.uuid %}?split=1"
-                            hx-include="input[name='correlation_question']"
-                            hx-target="#correlation-analysis"
-                            hx-swap="outerHTML"
-                            title="{% trans 'View Full Chart' %}"
-                            hx-disabled-elt="this">
-                        <span class="loading loading-spinner loading-xs hidden group-[.htmx-request]:inline-block"></span>
-                        {% trans "Full View" %}
-                    </button>
-                    <button class="join-item btn btn-sm {% if request.GET.split == '2' %}btn-active{% endif %} group"
-                            hx-get="{% url 'correlation_table' survey.uuid %}?split=2"
-                            hx-include="input[name='correlation_question']"
-                            hx-target="#correlation-analysis"
-                            hx-swap="outerHTML"
-                            title="{% trans 'Split into 4 Quarters' %}"
-                            hx-disabled-elt="this">
-                        <span class="loading loading-spinner loading-xs hidden group-[.htmx-request]:inline-block"></span>
-                        {% trans "Split View (4 Quarters)" %}
-                    </button>
-                </div>
-
-                <button class="btn btn-primary btn-sm print:hidden group"
-                        hx-get="{% url 'correlation_table' survey.uuid %}"
-                        hx-include="input[name='correlation_question']"
-                        hx-target="#correlation-analysis"
-                        hx-select="#correlation-analysis"
-                        hx-swap="outerHTML"
-                        hx-disabled-elt="this">
-                    <span class="loading loading-spinner loading-xs hidden group-[.htmx-request]:inline-block"></span>
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-2 group-[.htmx-request]:hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-                    </svg>
-                    {% trans "Generate Correlation" %}
-                </button>
-            </div>
-        </div>
-
-        <div class="bg-base-200 rounded-2xl p-6 border border-base-300 flex flex-col items-center gap-8 print:block">
-            {% if charts %}
-                {% for block in charts %}
-                <div class="max-w-full overflow-x-auto break-inside-avoid">
-                    <table class="heatmap">
-                        <thead><tr><td class="!bg-transparent"></td>{% for name in block.columns %}<th scope="col">{{ name }}</th>{% endfor %}</tr></thead>
-                        <tbody>
-                            {% for row in block.rows %}
-                            <tr><th scope="row">{{ row.label }}</th>{% for cell in row.cells %}<td class="{{ cell.sign }}{% if cell.strength > 60 %} strong{% endif %}" style="--v:{{ cell.strength }}"><span dir="ltr">{{ cell.value }}</span></td>{% endfor %}</tr>
-                            {% endfor %}
-                        </tbody>
-                    </table>
-                </div>
+<div id="correlation-analysis" class="mt-6">
+    {% if charts %}
+    {% for block in charts %}
+    <div class="overflow-x-auto mb-5">
+        <table class="heatmap">
+            <thead><tr><td class="!bg-transparent"></td>{% for name in block.columns %}<th scope="col">{{ name }}</th>{% endfor %}</tr></thead>
+            <tbody>
+                {% for row in block.rows %}
+                <tr><th scope="row">{{ row.label }}</th>{% for cell in row.cells %}<td class="{{ cell.sign }}{% if cell.strength > 75 %} strong{% endif %}" style="--v:{{ cell.strength }}"><span dir="ltr">{{ cell.value }}</span></td>{% endfor %}</tr>
                 {% endfor %}
-                <p class="text-sm text-base-content/70">{% trans "1 means the answers rise together, -1 that one rises as the other falls, 0 no linear link." %}</p>
-
-                {% if legend %}
-                <div class="w-full mt-8 overflow-x-auto break-inside-avoid">
-                    <h4 class="font-bold text-base-content mb-4 px-2">{% trans "Question Legend" %}</h4>
-                    <table class="table table-zebra table-sm bg-base-100 rounded-lg shadow-sm">
-                        <thead class="bg-base-200 text-base-content">
-                            <tr>
-                                <th class="w-24 px-4 py-2">{% trans "Code" %}</th>
-                                <th class="px-4 py-2">{% trans "Question" %}</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {% for item in legend %}
-                            <tr class="hover:bg-base-200">
-                                <td class="font-bold text-primary-ink px-4 py-2 border-b">{{ item.code }}</td>
-                                <td class="px-4 py-2 border-b">{{ item.label }}</td>
-                            </tr>
-                            {% endfor %}
-                        </tbody>
-                    </table>
-                </div>
-                {% endif %}
-            {% else %}
-                <div class="flex flex-col items-center justify-center py-12 text-center">
-                    <div class="w-16 h-16 bg-base-200 rounded-full flex items-center justify-center mb-4">
-                        <svg class="w-8 h-8 text-base-content/65" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
-                        </svg>
-                    </div>
-                    <p class="text-base-content/65 font-medium text-lg mb-2">{% trans "Build Your Correlation Matrix" %}</p>
-                    <p class="text-sm text-base-content/65 mb-6 max-w-md">
-                        {% trans "Select \"Compare\" on at least 2 questions above, then click the button below to visualize their statistical relationship." %}
-                    </p>
-
-                    <button class="btn btn-primary print:hidden group"
-                            hx-get="{% url 'correlation_table' survey.uuid %}"
-                            hx-include="input[name='correlation_question']"
-                            hx-target="#correlation-analysis"
-                            hx-select="#correlation-analysis"
-                            hx-swap="outerHTML"
-                            hx-disabled-elt="this">
-                        <span class="loading loading-spinner loading-sm hidden group-[.htmx-request]:inline-block"></span>
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2 group-[.htmx-request]:hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-                        </svg>
-                        {% trans "Generate Correlation" %}
-                    </button>
-                    <p class="text-xs text-base-content/45 mt-4 italic">
-                        {% trans "Requires sufficient numerical data in responses" %}
-                    </p>
-                </div>
-            {% endif %}
-        </div>
+            </tbody>
+        </table>
     </div>
+    {% endfor %}
+    <p class="text-sm text-base-content/70 mb-4">{% trans "1 means the answers rise together, -1 that one rises as the other falls, 0 no linear link." %}</p>
+    <ul class="grid sm:grid-cols-2 gap-x-6 gap-y-1.5 text-sm">{% for item in legend %}<li class="flex gap-2"><b>{{ item.code }}</b><span class="text-base-content/75">{{ item.label }}</span></li>{% endfor %}</ul>
+    {% else %}<p class="rounded-field bg-warning/15 px-4 py-3">{% trans "There is nothing to compare yet. Choose at least two questions that have answers." %}</p>{% endif %}
 </div>
-
-<script>
-    function toggleAllCorrelationQuestions(btn) {
-        const checkboxes = document.querySelectorAll('input[name="correlation_question"]');
-        // Check if all are currently checked
-        const allChecked = Array.from(checkboxes).every(cb => cb.checked);
-        
-        checkboxes.forEach(cb => {
-            cb.checked = !allChecked;
-        });
-
-        // Update button text and style
-        const span = btn.querySelector('.btn-text');
-        
-        if (!allChecked) {
-            // State: All Selected (Active)
-            if (span) span.textContent = "{% trans 'Deselect All' %}";
-            btn.classList.remove('btn-outline');
-            btn.classList.add('btn-error', 'text-white'); // Red explicitly indicating "Clear selection"
-            // Change icon to 'X'
-            const svg = btn.querySelector('svg');
-            if(svg) svg.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />';
-        } else {
-            // State: Not Selected (Default)
-            if (span) span.textContent = "{% trans 'Select All' %}";
-            btn.classList.add('btn-outline');
-            btn.classList.remove('btn-error', 'text-white');
-            // Change icon back to List/Check
-            const svg = btn.querySelector('svg');
-            if(svg) svg.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />';
-        }
-    }
-</script>

@@ -1,6 +1,0 @@
-<!-- to use the get_surveys filter -->
-{% load survey_extras %}
-{% for survey in page|get_surveys %}
-    {% include "partials/Dashboard/tableRow.html" with survey=survey %}
-{% endfor %}
-{% include "partials/Dashboard/pagination.html" with page=page %}

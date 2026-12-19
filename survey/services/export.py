@@ -35,6 +35,26 @@ def csv_safe_row(row):
     return [csv_safe(cell) for cell in row]
 
 
+def column_names(question, format_type):
+    """The columns of one question: one, or one per option in the numeric form."""
+    if format_type == "numeric":
+        if isinstance(question, (LikertQuestion, MultiChoiceQuestion, RankQuestion)):
+            return [f"{question.label} [{option}]" for option in question.options]
+        if isinstance(question, MatrixQuestion):
+            return [f"{question.label} [{row} - {col}]" for row in question.rows for col in question.columns]
+    return [question.label]
+
+
+def describe_columns(questions, format_type):
+    """For the data grid: ``[{"name", "type", "number", "is_option"}, ...]``."""
+    columns = [{"name": name, "type": "", "number": ""} for name in base_header()]
+    for number, question in enumerate(questions, start=1):
+        names = column_names(question, format_type)
+        columns += [{"name": name, "type": question.type_key, "number": number, "is_option": len(names) > 1
+                     and question.type_key != "rank"} for name in names]
+    return columns
+
+
 def get_header_table(survey, format_type, questions_id: list = None):
     """Helper to get headers for the table."""
     header = base_header()
@@ -47,22 +67,7 @@ def get_header_table(survey, format_type, questions_id: list = None):
     data_questions = [q for q in questions if not isinstance(q, SectionHeader)]
 
     for q in data_questions:
-        # Build Header
-        if format_type == "raw":
-            header.append(q.label)
-        else:
-            if isinstance(q, (LikertQuestion, MultiChoiceQuestion)):
-                for option in q.options:
-                    header.append(f"{q.label} [{option}]")
-            elif isinstance(q, MatrixQuestion):
-                for row in q.rows:
-                    for col in q.columns:
-                        header.append(f"{q.label} [{row} - {col}]")
-            elif isinstance(q, RankQuestion):
-                for op in q.options:
-                    header.append(f"{q.label} [{op}]")
-            else:
-                header.append(q.label)
+        header.extend(column_names(q, format_type))
 
     return header, data_questions
 
@@ -89,7 +94,7 @@ def get_survey_data_by_sections(survey, format_type='raw', responses=None):
     
     # 2. Build data for each section
     if responses is None:
-        responses = Response.objects.filter(survey=survey).select_related('respondent').prefetch_related('answers').order_by('-created_at')
+        responses = Response.objects.filter(survey=survey).select_related('respondent').prefetch_related('answers').order_by('-created_at', '-id')
 
     results = []
     
@@ -100,23 +105,8 @@ def get_survey_data_by_sections(survey, format_type='raw', responses=None):
         # Headers
         header = base_header()
         
-        if format_type == 'numeric':
-            for q in questions:
-                # IMPORTANT: Polymorphic 'q' required for attribute access (options, rows, etc.)
-                if isinstance(q, (LikertQuestion, MultiChoiceQuestion)):
-                    for option in q.options:
-                        header.append(f"{q.label} [{option}]")
-                elif isinstance(q, MatrixQuestion):
-                    for row in q.rows:
-                        for col in q.columns:
-                            header.append(f"{q.label} [{row} - {col}]")
-                elif isinstance(q, RankQuestion):
-                    for op in q.options:
-                        header.append(f"{q.label} [{op}]")
-                else:
-                    header.append(q.label)
-        else:
-            header.extend([q.label for q in questions])
+        for q in questions:
+            header.extend(column_names(q, format_type))
 
         section_rows = []
         for resp in responses:
@@ -145,6 +135,7 @@ def get_survey_data_by_sections(survey, format_type='raw', responses=None):
 
         results.append({
             'title': title,
+            'questions': questions,
             'header': header,
             'rows': section_rows
         })
@@ -160,7 +151,7 @@ def get_survey_export_data(survey, format_type='raw', responses=None, questions_
 
     # Optimized Data Fetching: Prefetch answers to avoid N+1 queries
     if responses is None:
-        responses = Response.objects.filter(survey=survey).select_related('respondent').prefetch_related('answers').order_by('-created_at')
+        responses = Response.objects.filter(survey=survey).select_related('respondent').prefetch_related('answers').order_by('-created_at', '-id')
     
     rows = []
     for resp in responses:

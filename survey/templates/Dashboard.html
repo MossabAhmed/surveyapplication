@@ -1,4 +1,5 @@
 {% load i18n survey_extras %}
+<div id="dashboard">
 {% if not stats.surveys %}
 <section class="band !grid-cols-1 text-center justify-items-center py-16 sm:py-20">
     <div class="max-w-xl">
@@ -22,7 +23,7 @@
                     <b class="text-3xl tabular-nums" x-text="caption.n">{{ activity_total }}</b>
                     <span class="truncate opacity-85"><span x-show="!caption.label">{% trans "responses in the last 14 days" %}</span><span x-show="caption.label" x-cloak x-text="caption.label"></span></span>
                 </p>
-                <div class="activity-bars" dir="ltr">
+                <div class="activity-bars" :class="share && 'is-shared'" dir="ltr">
                     {% for day in activity %}
                     <button type="button" aria-label="{{ day.date|date:'l j F' }}: {{ day.n }}" :class="day === {{ forloop.counter0 }} && 'is-active'"
                             @mouseenter="day = {{ forloop.counter0 }}" @focus="day = {{ forloop.counter0 }}" @blur="day = null" @click="day = {{ forloop.counter0 }}">
@@ -33,25 +34,28 @@
             </div>
         </section>
 
-        <dl class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-            <div class="stat-card"><dt><i class="fa-solid fa-clipboard-list bg-primary text-primary-content"></i>{% trans "Surveys" %}</dt><dd>{{ stats.surveys }} <small>{% blocktrans with n=stats.published %}{{ n }} online{% endblocktrans %}</small></dd></div>
-            <div class="stat-card"><dt><i class="fa-solid fa-inbox bg-secondary text-secondary-content"></i>{% trans "Responses" %}</dt><dd>{{ stats.responses }}</dd></div>
-            <div class="stat-card" title="{% trans 'Responses divided by the number of times surveys were opened' %}"><dt><i class="fa-solid fa-flag-checkered bg-accent text-accent-content"></i>{% trans "Completion Rate" %}</dt><dd>{% if stats.completion_rate is None %}–{% else %}{{ stats.completion_rate }}%{% endif %}</dd></div>
-            <div class="stat-card"><dt><i class="fa-solid fa-stopwatch bg-neutral text-neutral-content"></i>{% trans "Average time" %}</dt><dd><span dir="ltr">{{ stats.avg_time|default_if_none:"–" }}</span>{% if stats.avg_time %} <small>{% trans "min" %}</small>{% endif %}</dd></div>
+        <dl class="figures">
+            <div class="stat-card tone-violet"><dt><i class="fa-solid fa-clipboard-list"></i>{% trans "Surveys" %}</dt><dd>{{ stats.surveys }} <small>{% blocktrans with n=stats.published %}{{ n }} online{% endblocktrans %}</small></dd></div>
+            <div class="stat-card tone-sky"><dt><i class="fa-solid fa-inbox"></i>{% trans "Responses" %}</dt><dd>{{ stats.responses }}</dd></div>
+            <div class="stat-card tone-coral" title="{% trans 'Responses divided by the number of times surveys were opened' %}"><dt><i class="fa-solid fa-flag-checkered"></i>{% trans "Completion Rate" %}</dt><dd>{% if stats.completion_rate is None %}–{% else %}{{ stats.completion_rate }}%{% endif %}</dd></div>
+            <div class="stat-card tone-sun"><dt><i class="fa-solid fa-stopwatch"></i>{% trans "Average time" %}</dt><dd><span dir="ltr">{{ stats.avg_time|default_if_none:"–" }}</span>{% if stats.avg_time %} <small>{% trans "min" %}</small>{% endif %}</dd></div>
         </dl>
     </div>
 
     <section>
         <h2 class="text-xl font-bold mb-4">{% trans "Recent Activity" %}</h2>
-        {% include "partials/Dashboard/recent_surveys.html" %}
+        <div class="grid sm:grid-cols-2 xl:grid-cols-4 gap-4">
+            {% for survey in recent_surveys %}{% include "partials/Dashboard/surveyRecntCard.html" %}{% endfor %}
+        </div>
     </section>
 
     <section>
         <h2 class="text-xl font-bold mb-4">{% trans "All Surveys" %}</h2>
-        <div class="w-full" id="all-surveys-table">
-            {% include "partials/Dashboard/tableSurvey.html" %}
+        <div class="surface overflow-hidden">
+            {% url 'Dashboard' as list_url %}{% include "partials/table_filters.html" with filter_url=list_url %}
+            <div id="survey-list">{% include "partials/Dashboard/survey_table.html" %}</div>
         </div>
     </section>
-    <div id="modal-container"></div>
 </div>
 {% endif %}
+</div>

@@ -1,4 +1,4 @@
-from .analytics import GetChartData, SurveyAnalytics, correlation_table
+from .analytics import SurveyAnalytics, correlation_table
 from .auth import RespondentLoginView, RespondentSignupView
 from .builder import add_question, autosave_survey, create_survey, edit_survey
 from .dashboard import (

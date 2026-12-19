@@ -1,0 +1,20 @@
+{% load i18n %}
+{# The top of every page about the answers of one survey. Needs: survey, hub_tab #}
+<header class="hub">
+    <div class="hub-top">
+        <div class="min-w-0 flex-1 basis-64">
+            <a class="hub-back" href="{% url 'Responses' %}"><i class="fa-solid fa-arrow-left rtl:rotate-180"></i> {% trans "All responses" %}</a>
+            <h1>{{ survey.title }}</h1>
+        </div>
+        <div class="hub-actions">
+            <button type="button" class="btn" hx-get="{% url 'share_survey' survey.uuid %}" hx-target="#modal-container"><i class="fa-solid fa-share-nodes"></i> {% trans "Share" %}</button>
+            <a class="btn" href="{% url 'EditSurvey' survey.uuid %}"><i class="fa-solid fa-pen"></i> {% trans "Edit" %}</a>
+            {% if hub_tab == 'analytics' %}<button type="button" class="btn is-main" onclick="window.print()"><i class="fa-solid fa-print"></i> {% trans "Export Report" %}</button>{% endif %}
+        </div>
+    </div>
+    <nav class="hub-tabs" aria-label="{% trans 'Results' %}">
+        <a href="{% url 'SurveyResponseDetail' survey.uuid %}" {% if hub_tab == 'responses' %}aria-current="page"{% endif %}><i class="fa-solid fa-inbox"></i> {% trans "Responses" %}</a>
+        <a href="{% url 'SurveyAnalytics' survey.uuid %}" {% if hub_tab == 'analytics' %}aria-current="page"{% endif %}><i class="fa-solid fa-chart-pie"></i> {% trans "Analytics & Reports" %}</a>
+        <a href="{% url 'SurveyDataGrid' survey.uuid %}" {% if hub_tab == 'grid' %}aria-current="page"{% endif %}><i class="fa-solid fa-table"></i> {% trans "Data Grid" %}</a>
+    </nav>
+</header>

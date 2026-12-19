@@ -7,7 +7,10 @@ from django.urls import reverse
 
 from survey.context_processors import _site_style
 from survey.forms import MatrixQuestionForm, MultiChoiceQuestionForm, RatingQuestionForm
-from survey.models import Answer, CustomUser, Question, Response, Survey, TextQuestion
+from survey.models import (
+    Answer, CustomUser, LikertQuestion, Question, Response, SectionHeader, Survey, TextQuestion,
+)
+from survey.services.scales import scale_direction
 from .test_security_and_submission import make_user
 
 
@@ -120,3 +123,80 @@ class DemoDataTests(TestCase):
             call_command("demo_data", responses=5, stdout=StringIO())
         call_command("demo_data", clear=True, stdout=StringIO())
         self.assertEqual(CustomUser.objects.count(), 2)
+
+
+class ResultPagesTests(TestCase):
+    """Deleting in place, the side panel, the data grid and the report."""
+
+    def setUp(self):
+        self.user = make_user("owner")
+        self.client.force_login(self.user)
+        self.survey = Survey.objects.create(title="S", created_by=self.user, state="published", view_count=4)
+        self.scale = LikertQuestion.objects.create(survey=self.survey, label="Scale", options=["سيئ", "عادي", "ممتاز"], position=1)
+        self.text = TextQuestion.objects.create(survey=self.survey, label="Text", position=2)
+        self.responses = []
+        for value in ("سيئ", "ممتاز", "ممتاز"):
+            response = Response.objects.create(survey=self.survey)
+            Answer.objects.create(response=response, question=self.scale, answer_data=value)
+            Answer.objects.create(response=response, question=self.text, answer_data="")
+            self.responses.append(response)
+
+    def get(self, name, query="", **kwargs):
+        return self.client.get(reverse(name, args=[self.survey.uuid]) + query, **kwargs)
+
+    def test_delete_redraws_the_dashboard_without_leaving_it(self):
+        Survey.objects.create(title="Other", created_by=self.user)
+        response = self.client.post(reverse("DeleteSurvey", args=[self.survey.uuid]), headers={"HX-Request": "true"})
+        self.assertEqual(response["HX-Retarget"], "#dashboard")
+        self.assertIn(str(self.survey.uuid), response["HX-Trigger"])
+        self.assertIn("notify", response["HX-Trigger"])
+        self.assertContains(response, "Other")
+        self.assertNotIn(str(self.survey.uuid), response.content.decode())
+        self.assertFalse(Response.objects.exists())
+
+    def test_delete_works_without_htmx(self):
+        self.assertRedirects(self.client.post(reverse("DeleteSurvey", args=[self.survey.uuid])), "/Dashboard")
+
+    def test_pager_keeps_the_filters(self):
+        for i in range(12):
+            Survey.objects.create(title=f"رأيك {i}", created_by=self.user)
+        html = self.client.get(reverse("Responses"), {"search": "رأيك", "state_filter": "draft"}).content.decode()
+        self.assertRegex(html, r'href="/responses/2\?search=[^"]+&amp;state_filter=draft"')
+
+    def test_panel_steps_between_responses(self):
+        first, middle, last = self.responses
+        response = self.client.get(reverse("GetResponseDetail", args=[middle.pk]))
+        self.assertEqual((response.context["newer"], response.context["older"]), (last, first))
+        self.assertEqual((response.context["number"], response.context["answered"]), (2, 1))
+
+    def test_grid_rows_open_their_own_response(self):
+        for query in ("", "?format=numeric", "?view=sections&size=bad"):
+            table = self.get("SurveyDataGrid", query).context["tables"][0]
+            self.assertEqual([row["id"] for row in table["rows"]], [r.pk for r in reversed(self.responses)])
+            self.assertEqual({len(row["cells"]) for row in table["rows"]}, {len(table["columns"])})
+
+    def test_report_figures(self):
+        context = self.get("SurveyAnalytics").context
+        data = context["analytics_data"][0]
+        self.assertEqual([bar["count"] for bar in data["bars"]], [1, 0, 2])
+        self.assertEqual(data["score"], 67)
+        self.assertEqual(context["completion_rate"], 75)
+        self.assertEqual(context["timeline"]["recent"], 3)
+        self.assertEqual([d["value"] for d in context["highlights"]], [67, 100])  # best scale, most skipped
+
+    def test_report_of_one_section(self):
+        SectionHeader.objects.create(survey=self.survey, label="Part", position=0)
+        response = self.get("SurveyAnalytics", "?section=all", headers={"HX-Request": "true"})
+        self.assertNotContains(response, "<html")
+
+    def test_scale_direction(self):
+        self.assertEqual(scale_direction(["غير راضٍ", "محايد", "راضٍ"]), 1)
+        self.assertEqual(scale_direction(["Strongly agree", "Neutral", "Strongly disagree"]), -1)
+        self.assertEqual(scale_direction(["A", "B"]), 0)
+        self.assertEqual(scale_direction(["أبداً", "أحياناً", "دائماً"]), 1)
+
+    def test_thanks_invites_to_sign_up(self):
+        self.client.logout()
+        Survey.objects.update(anonymous_responses=True)
+        response = self.client.post(reverse("survey_submit", args=[self.survey.uuid]), {self.scale.field_name: "ممتاز"})
+        self.assertContains(response, reverse("account_signup"))

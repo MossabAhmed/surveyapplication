@@ -9,7 +9,7 @@ from django.shortcuts import get_object_or_404, render
 from django.utils.http import content_disposition_header
 
 from survey.models import Response, SectionHeader, Survey
-from survey.services.export import csv_safe_row, get_survey_data_by_sections, get_survey_export_data
+from survey.services.export import csv_safe_row, describe_columns, get_survey_data_by_sections, get_survey_export_data
 
 
 @login_required
@@ -112,44 +112,42 @@ def export_survey_data(request, uuid):
 def SurveyDataGrid(request, uuid):
     """Display survey data in a table format."""
     survey = get_object_or_404(Survey, uuid=uuid, created_by=request.user)
-    format_type = request.GET.get('format', 'raw') # 'raw' or 'numeric'
-    view_mode = request.GET.get('view', 'flat') # 'flat' or 'sections'
-    
-    # Check if survey has any sections to enable the toggle
+    format_type = 'numeric' if request.GET.get('format') == 'numeric' else 'raw'
     has_sections = survey.questions.instance_of(SectionHeader).exists()
-    
-    # Setup Pagination
-    page_number = request.GET.get('page', 1)
-    
-    # Base Queryset
-    responses_qs = Response.objects.filter(survey=survey).select_related('respondent').prefetch_related('answers').order_by('-created_at')
-    
-    # Determine items per page based on view mode
-    if view_mode == 'sections' and has_sections:
-        per_page = 8
+    view_mode = 'sections' if request.GET.get('view') == 'sections' and has_sections else 'flat'
+    size = request.GET.get('size')
+    size = int(size) if size in ('10', '25', '50') else 10
+
+    responses = (
+        Response.objects.filter(survey=survey).select_related('respondent').prefetch_related('answers')
+        .order_by('-created_at', '-id'))
+    page = Paginator(responses, size).get_page(request.GET.get('page', 1))
+    ids = [response.pk for response in page]
+
+    def table(title, questions, rows):
+        columns = describe_columns(questions, format_type)
+        return {'title': title, 'columns': columns,
+                'rows': [{'id': pk, 'cells': list(zip(row, columns))} for pk, row in zip(ids, rows)]}
+
+    if view_mode == 'sections':
+        tables = [table(s['title'], s['questions'], s['rows'])
+                  for s in get_survey_data_by_sections(survey, format_type, responses=page)]
     else:
-        per_page = 13
-        
-    paginator = Paginator(responses_qs, per_page)
-    page_obj = paginator.get_page(page_number)
-    
+        _header, rows, questions = get_survey_export_data(survey, format_type, responses=page)
+        tables = [table('', questions, rows)]
+
     context = {
         'survey': survey,
+        'hub_tab': 'grid',
         'format_type': format_type,
         'view_mode': view_mode,
         'has_sections': has_sections,
-        'page_obj': page_obj,
+        'tables': tables,
+        'page': page,
+        'size': size,
+        'elided_page_range': page.paginator.get_elided_page_range(page.number, on_each_side=1, on_ends=1),
+        'list_params': {'format': format_type, 'view': view_mode, 'size': size},
+        'total_responses': page.paginator.count,
     }
-    
-    if view_mode == 'sections' and has_sections:
-        sections_data = get_survey_data_by_sections(survey, format_type, responses=page_obj)
-        context['sections_data'] = sections_data
-    else:
-        header, rows, _questions = get_survey_export_data(survey, format_type, responses=page_obj)
-        context['header'] = header
-        context['rows'] = rows
-        
-    if request.headers.get('HX-Request') == 'true':
-        return render(request, 'partials/SurveyDataGrid/grid_view.html', context)
-        
-    return render(request, 'SurveyDataGrid.html', context)
+    template = 'partials/SurveyDataGrid/grid_view.html' if request.headers.get('HX-Request') == 'true' else 'SurveyDataGrid.html'
+    return render(request, template, context)

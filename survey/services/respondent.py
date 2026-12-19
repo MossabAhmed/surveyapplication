@@ -1,8 +1,8 @@
 """How a survey is laid out for the person answering it."""
 import random
 
-
-from survey.models import MultiChoiceQuestion, SectionHeader
+from survey.models import LikertQuestion, MultiChoiceQuestion, SectionHeader
+from .scales import scale_steps
 
 
 def build_pages(survey, questions):
@@ -30,6 +30,8 @@ def build_pages(survey, questions):
         for question in section["questions"]:
             number += 1
             question.visual_index = number
+            if isinstance(question, LikertQuestion):
+                question.steps = scale_steps(question.options)
             if isinstance(question, MultiChoiceQuestion):
                 question.display_options = list(question.options)
                 if question.randomize_options:

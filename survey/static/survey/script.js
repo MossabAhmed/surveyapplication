@@ -82,6 +82,18 @@ document.addEventListener("DOMContentLoaded", () => {
     drawQrCodes(dialog);
     dialog.addEventListener("close", () => dialog.remove());
   });
+  // A survey was published, ended or deleted: the dialog goes, a deleted survey fades out.
+  document.body.addEventListener("surveyChanged", ({ detail }) => {
+    document.querySelector("#modal-container dialog")?.close();
+    if (detail.deleted) document.querySelectorAll(`[data-survey="${detail.deleted}"]`).forEach((e) => e.classList.add("is-removed"));
+  });
+  // The side panel opens with its first content and stays open from one response to the next.
+  document.body.addEventListener("htmx:afterSwap", ({ detail }) => {
+    if (detail.target.id !== "side-panel-body") return;
+    const panel = document.getElementById("side-panel");
+    if (!panel.open) panel.showModal();
+    panel.querySelector(".panel-body").focus();
+  });
   const failed = () => notify(document.body.dataset.failed, "error");
   document.body.addEventListener("htmx:responseError", failed);
   document.body.addEventListener("htmx:sendError", failed);
@@ -173,6 +185,38 @@ document.addEventListener("click", (event) => {
   link.click();
 });
 
+/* ------------------------------------------------- One response, at the side */
+document.addEventListener("click", (event) => {
+  const panel = document.getElementById("side-panel");
+  if (panel?.open && (event.target === panel || event.target.closest("[data-close-panel]"))) panel.close();
+});
+document.addEventListener("keydown", (event) => {
+  const panel = document.getElementById("side-panel");
+  if (!panel?.open) return;
+  const rtl = document.documentElement.dir === "rtl";
+  const step = event.key === (rtl ? "ArrowLeft" : "ArrowRight") ? "older" : event.key === (rtl ? "ArrowRight" : "ArrowLeft") ? "newer" : "";
+  if (step) panel.querySelector(`[data-step="${step}"]`)?.click();
+});
+
+/* ------------------------------------------------ Small label over a chart */
+(() => {
+  let tip;
+  const hide = () => { tip?.remove(); tip = null; };
+  const show = (event) => {
+    const mark = event.target.closest?.("[data-tip]");
+    if (!mark) return hide();
+    if (!tip) { tip = document.createElement("div"); tip.className = "tip"; document.body.append(tip); }
+    tip.textContent = mark.dataset.tip;
+    const box = mark.getBoundingClientRect();
+    const left = box.left + box.width / 2 - tip.offsetWidth / 2;
+    tip.style.left = `${Math.max(8, Math.min(left, document.documentElement.clientWidth - tip.offsetWidth - 8))}px`;
+    tip.style.top = `${box.top - tip.offsetHeight - 8 < 4 ? box.bottom + 8 : box.top - tip.offsetHeight - 8}px`;
+  };
+  document.addEventListener("pointerover", show);
+  document.addEventListener("focusin", show);
+  document.addEventListener("scroll", hide, { passive: true, capture: true });
+})();
+
 document.addEventListener("alpine:init", () => {
   /** A menu placed next to its button, above everything: opening it never stretches the table. */
   Alpine.data("rowMenu", () => ({
@@ -193,6 +237,13 @@ document.addEventListener("alpine:init", () => {
         menu.style.visibility = "";
       });
     },
+  }));
+
+  /** The data grid keeps its display from one page of rows to the next. */
+  const gridState = { full: false, compact: false };
+  Alpine.data("dataGrid", () => ({
+    ...gridState,
+    toggle(name) { this[name] = gridState[name] = !this[name]; },
   }));
 
   /** Dashboard chart: a day can be picked, and a survey card shows its share of the bars. */

@@ -1,22 +1,15 @@
 {% load i18n survey_extras %}
-{% comment %} 
-    context = {'survey': survey}
-{% endcomment %}
-<tr class="bg-base-100 hover:bg-base-200 border-b border-base-300" id="survey-row-{{ survey.uuid }}">
-    <td class="px-8 py-4 rtl:text-right font-medium text-base-content">
-        <a href="{% url 'EditSurvey' survey.uuid %}" class="block truncate hover:underline" title="{{ survey.title }}">{{ survey.title }}</a>
+<tr data-survey="{{ survey.uuid }}" class="{{ survey.pk|tone }}">
+    <td class="first">
+        <a href="{% url 'EditSurvey' survey.uuid %}" class="title group">
+            <span class="badge-icon"><i class="fa-solid fa-clipboard-list"></i></span>
+            <span class="min-w-0"><b class="group-hover:underline" title="{{ survey.title }}">{{ survey.title }}</b>{% if survey.description %}<small>{{ survey.description }}</small>{% endif %}</span>
+        </a>
     </td>
-    <td class="px-8 py-4 rtl:text-right text-base-content ">
-        <div class="line-clamp-2 text-ellipsis overflow-hidden" title="{{ survey.description }}">
-            {{ survey.description }}
-        </div>
-    </td>
-    <td class="px-8 py-4 text-center">
-        <span id="survey-table-status-{{ survey.uuid }}" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider {{ survey.status_badge_class }} ">{{ survey.get_state_display }}</span>
-    </td>
-    <td class="px-8 py-4 text-center text-base-content font-medium"><div class="flex items-center justify-center gap-3"><span>{{ survey.responses_count }}</span>{% sparkline survey.sparkline %}</div></td>
-    <td class="px-8 py-4 text-center text-base-content/65">{{ survey.last_updated|date:"M d, Y" }}</td>
-    <td class="px-8 py-4 text-center">
+    <td><span class="state state-{{ survey.state }}">{{ survey.get_state_display }}</span></td>
+    <td><a href="{% url 'SurveyResponseDetail' survey.uuid %}" class="inline-flex items-center gap-3 hover:underline"><b class="text-base tabular-nums">{{ survey.responses_count }}</b><span class="md:hidden">{% trans "Responses" %}</span>{% sparkline survey.sparkline %}</a></td>
+    <td class="text-base-content/70 max-md:hidden">{{ survey.last_updated|date:"j M Y" }}</td>
+    <td class="with-menu md:text-end">
         <div x-data="rowMenu" @keydown.escape="open = false" @scroll.window="open = false" @resize.window="open = false">
             <button type="button" x-ref="button" @click="toggle()" :aria-expanded="open" aria-haspopup="true" aria-label="{% trans 'Actions' %}" class="btn btn-sm btn-ghost btn-square"><i class="fa-solid fa-ellipsis"></i></button>
             <div x-ref="menu" x-show="open" x-cloak @click="open = false" @click.outside="$refs.button.contains($event.target) || (open = false)" class="row-menu" role="menu">

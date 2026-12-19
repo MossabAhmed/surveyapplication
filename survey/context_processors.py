@@ -20,7 +20,7 @@ def _site_style():
     from survey.models import readable_on
     return mark_safe(  # checked in the settings: "#rrggbb" only
         f':root{{--color-primary:{color};--color-primary-content:{readable_on(color)};'
-        f'--color-neutral:color-mix(in oklab,{color} 38%,#0c1a20);--bright:color-mix(in oklab,{color} 45%,white)}}'
+        f'--color-neutral:color-mix(in oklab,{color} 38%,#0c1a20)}}'
         f'[data-theme="koko-dark"]{{--color-primary:color-mix(in oklab,{color} 70%,white);--color-primary-content:#0c1a20}}'
     )
 

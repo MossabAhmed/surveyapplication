@@ -1,0 +1,8 @@
+{% load i18n %}
+<details class="numbers">
+    <summary><i class="fa-solid fa-calculator"></i> {% trans "Statistics" %}</summary>
+    <dl>
+        <div><dt>{% trans "Mean" %}</dt><dd>{{ data.mean }}</dd></div><div><dt>{% trans "Median" %}</dt><dd>{{ data.median }}</dd></div>
+        <div><dt>{% trans "Interp." %}</dt><dd>{{ data.interpretation }}</dd></div><div><dt>{% trans "T-Test" %}</dt><dd dir="ltr" class="rtl:text-right">{{ data.t_test|default_if_none:"–" }}</dd></div>
+    </dl>
+</details>

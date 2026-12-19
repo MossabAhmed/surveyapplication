@@ -1,0 +1,16 @@
+{% load i18n %}
+<div class="bars" {% if data.donut %}x-show="view === 'bars'"{% endif %}>
+    {% for bar in data.bars %}
+    <div class="bar tone-{{ bar.tone }}" data-tip="{{ bar.label }}: {{ bar.count }} ({{ bar.percent }}%)">
+        <div class="bar-label"><span>{{ bar.label }}</span><b>{{ bar.percent }}%</b></div>
+        <div class="bar-track"><i style="--w:{{ bar.percent }}%"></i></div>
+    </div>
+    {% endfor %}
+</div>
+{% if data.donut %}
+<div class="grid sm:grid-cols-[13rem_1fr] gap-5 items-center" x-show="view === 'ring'" x-cloak>
+    <div class="relative h-52 w-52 mx-auto"><canvas x-ref="canvas" role="img" aria-label="{{ q.label }}" data-parts='[{% for part in data.donut %}{"label":"{{ part.label|escapejs }}","count":{{ part.count }},"tone":"{{ part.tone }}"}{% if not forloop.last %},{% endif %}{% endfor %}]'></canvas></div>
+    <ul class="keys flex-col">{% for part in data.donut %}<li><i style="--c:var(--{{ part.tone }})"></i><span class="flex-1">{{ part.label }}</span><b class="tabular-nums">{{ part.percent }}%</b></li>{% endfor %}</ul>
+</div>
+{% endif %}
+{% if q.allow_multiple %}<p class="text-xs text-base-content/65 mt-4">{% trans "Several answers were possible, so the shares do not add up to one hundred." %}</p>{% endif %}

@@ -494,6 +494,11 @@ class RatingQuestion(Question):
     def estimated_seconds(self):
         return 6
 
+    @property
+    def shows_stars(self):
+        """Stars for the usual 1 to 5; numbers for any other scale."""
+        return self.range_min == 1 and 3 <= self.range_max <= 5
+
     def get_all_scores(self):
         scores = []
         for value, count in self.answer_counts():

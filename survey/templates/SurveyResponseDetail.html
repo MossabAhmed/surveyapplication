@@ -1,155 +1,17 @@
 {% extends "base.html" %}
-{% load i18n %}{% block title %}{% trans "Responses" %} · {{ survey.title }}{% endblock %}
+{% load i18n static survey_extras %}
+{% block title %}{% trans "Responses" %} · {{ survey.title }}{% endblock %}
+{% block head %}<script src="{% static 'vendor/qrcode.js' %}" defer></script>{% endblock %}
 {% block content %}
-{% load i18n %}
-<div class="container mx-auto px-4 sm:px-6 py-8">
-  <div class="space-y-12 w-full">
-  <!-- Header Section -->
-  <div>
-    <!-- Breadcrumb / Back Navigation -->
-    <nav class="flex mb-6" aria-label="Breadcrumb">
-      <a href="{% url 'Responses' %}" 
-         class="group inline-flex items-center px-6 py-3 text-base font-semibold text-base-content bg-base-100 border border-base-300 rounded-full hover:bg-primary/10 hover:text-primary-ink hover:border-primary/10 transition-all duration-300 shadow-sm hover:shadow-md">
-        <svg class="w-5 h-5 rtl:-scale-x-100 mr-2.5 transition-transform duration-300 ltr:group-hover:-translate-x-1 rtl:group-hover:translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16l-4-4m0 0l4-4m-4 4h18"></path>
-        </svg>&nbsp;
-        {% trans "Back to Responses" %}
-      </a>
-    </nav>
-
-    <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-6">
-      <div class="space-y-4 max-w-4xl min-w-0">
-        <h1 class="text-3xl md:text-4xl font-black break-words text-base-content tracking-tight leading-tight">
-          {{ survey.title }}
-        </h1>
-        {% if survey.description %}
-            <p class="text-lg text-base-content/65 font-light leading-relaxed">
-              {{ survey.description }}
-            </p>
-        {% endif %}
-      </div>
-
-      <div class="flex flex-wrap items-center gap-3 lg:shrink-0">
-        <!-- View Data Grid Button -->
-        <a href="{% url 'SurveyDataGrid' survey.uuid %}" class="btn bg-base-100 border-base-300 text-base-content hover:bg-base-200 hover:border-primary/10 hover:text-primary-ink gap-4 normal-case text-base px-6 h-12 rounded-xl shadow-sm hover:shadow-lg hover:shadow-primary/10 transition-all duration-300">
-            <i class="fa-solid fa-table"></i>
-              <div>
-              <p class="font-semibold">{% trans "View Data Grid" %}</p>
-              <p class="text-xs text-base-content/65 group-hover:text-primary-ink">{% trans "Preview & Export" %}</p>
-            </div>
-        </a>
-
-         <a href="{% url 'SurveyAnalytics' survey.uuid %}" class="btn btn-primary gap-2 normal-case text-base px-6 h-12 rounded-xl shadow-lg shadow-primary/30 hover:shadow-primary/50 transition-all duration-300">
-          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-          </svg>
-          {% trans "Analytics & Reports" %}
-        </a>
-      </div>
-    </div>
-    
-  </div>
-  <div class="h-px bg-gradient-to-r from-transparent via-base-300 to-transparent mb-8"></div>
-
-  <!-- Stats Cards -->
-  <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-    <!-- Total Responses -->
-    <div
-      class="bg-base-100 rounded-2xl p-6 shadow-[0_2px_15px_-3px_rgba(0,0,0,0.07),0_10px_20px_-2px_rgba(0,0,0,0.04)] hover:shadow-lg transition-all duration-300 border border-base-300 flex items-center justify-between group"
-    >
-      <div>
-        <p
-          class="text-base-content/65 text-xs font-bold uppercase tracking-widest mb-2"
-        >
-          {% trans "Total Responses" %}
-        </p>
-        <p class="text-4xl font-black text-base-content tracking-tight">
-          {{ total_responses }}
-        </p>
-      </div>
-      <div
-        class="w-16 h-16 rounded-2xl bg-primary/10 flex items-center justify-center text-primary-ink group-hover:bg-primary group-hover:text-primary-content transition-all duration-300 shadow-sm transform"
-      >
-        <svg class="w-8 h-8" fill="currentColor" viewBox="0 0 20 20">
-          <path d="M9 2a1 1 0 000 2h2a1 1 0 100-2H9z" />
-          <path
-            fill-rule="evenodd"
-            d="M4 5a2 2 0 012-2 3 3 0 003 3h2a3 3 0 003-3 2 2 0 012 2v11a2 2 0 01-2 2H6a2 2 0 01-2-2V5zm3 4a1 1 0 000 2h.01a1 1 0 100-2H7zm3 0a1 1 0 000 2h3a1 1 0 100-2h-3zm-3 4a1 1 0 100 2h.01a1 1 0 100-2H7zm3 0a1 1 0 100 2h3a1 1 0 100-2h-3z"
-            clip-rule="evenodd"
-          />
-        </svg>
-      </div>
-    </div>
-
-    <!-- Questions -->
-    <div
-      class="bg-base-100 rounded-2xl p-6 shadow-[0_2px_15px_-3px_rgba(0,0,0,0.07),0_10px_20px_-2px_rgba(0,0,0,0.04)] hover:shadow-lg transition-all duration-300 border border-base-300 flex items-center justify-between group"
-    >
-      <div>
-        <p
-          class="text-base-content/65 text-xs font-bold uppercase tracking-widest mb-2"
-        >
-          {% trans "Questions" %}
-        </p>
-        <p class="text-4xl font-black text-base-content tracking-tight">
-          {{ survey.real_question_count }}
-        </p>
-      </div>
-      <div
-        class="w-16 h-16 rounded-2xl bg-success/15 flex items-center justify-center text-success group-hover:bg-success group-hover:text-primary-content transition-all duration-300 shadow-sm transform"
-      >
-        <svg class="w-8 h-8" fill="currentColor" viewBox="0 0 20 20">
-          <path
-            fill-rule="evenodd"
-            d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-8-3a1 1 0 00-.867.5 1 1 0 11-1.731-1A3 3 0 0113 8a3.001 3.001 0 01-2 2.83V11a1 1 0 11-2 0v-1a1 1 0 011-1 1 1 0 100-2zm0 8a1 1 0 100-2 1 1 0 000 2z"
-            clip-rule="evenodd"
-          />
-        </svg>
-      </div>
-    </div>
-
-    <!-- Status -->
-    <div
-      class="bg-base-100 rounded-2xl p-6 shadow-[0_2px_15px_-3px_rgba(0,0,0,0.07),0_10px_20px_-2px_rgba(0,0,0,0.04)] hover:shadow-lg transition-all duration-300 border border-base-300 flex items-center justify-between group"
-    >
-      <div>
-        <p
-          class="text-base-content/65 text-xs font-bold uppercase tracking-widest mb-2"
-        >
-          {% trans "Status" %}
-        </p>
-        <div class="text-xl font-bold">
-          <span
-            class="badge {{ survey.status_badge_class }} badge-lg px-4 py-3 h-auto border-0 font-bold uppercase tracking-wide"
-          >
-            {{ survey.get_state_display|title }}
-          </span>
-        </div>
-      </div>
-      <div
-        class="w-16 h-16 rounded-2xl bg-warning/15 flex items-center justify-center text-warning group-hover:bg-warning group-hover:text-primary-content transition-all duration-300 shadow-sm transform"
-      >
-        <svg class="w-8 h-8" fill="currentColor" viewBox="0 0 20 20">
-          <path
-            fill-rule="evenodd"
-            d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z"
-            clip-rule="evenodd"
-          />
-        </svg>
-      </div>
-    </div>
-  </div>
-
-  <!-- Responses List -->
-  {% include "partials/SurveyResponseDetail/response_tabs.html" with active_tab='individual' %}
+<div class="page">
+    {% include "partials/survey_hub.html" %}
+    <dl class="figures">
+        <div class="stat-card tone-sky"><dt><i class="fa-solid fa-inbox"></i>{% trans "Total Responses" %}</dt><dd>{{ total_responses }}</dd></div>
+        <div class="stat-card tone-teal"><dt><i class="fa-solid fa-calendar-week"></i>{% trans "Last 7 days" %}</dt><dd>{{ week }}</dd></div>
+        <div class="stat-card tone-sun"><dt><i class="fa-solid fa-stopwatch"></i>{% trans "Average time" %}</dt><dd><span dir="ltr">{{ avg_time|default:"–" }}</span></dd></div>
+        <div class="stat-card tone-rose"><dt><i class="fa-solid fa-clock-rotate-left"></i>{% trans "Last Response" %}</dt><dd class="!text-xl sm:!text-2xl">{% if last_response %}{{ last_response.created_at|date:"j M · H:i" }}{% else %}–{% endif %}</dd></div>
+    </dl>
+    {% include "partials/SurveyResponseDetail/response_tabs.html" %}
 </div>
-
-<!-- Global Modal for Response Details (HTMX Loaded) -->
-<dialog id="response_detail_modal" class="modal modal-bottom sm:modal-middle">
-    <div id="response_detail_modal_content" class="w-full h-full flex items-center justify-center">
-        <!-- Content will be loaded here -->
-    </div>
-</dialog>
-</div>
-</div>
+{% include "partials/side_panel.html" %}
 {% endblock content %}

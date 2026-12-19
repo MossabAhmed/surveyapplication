@@ -2,7 +2,7 @@
 from datetime import datetime, timedelta
 
 from django.core.paginator import Paginator
-from django.db.models import Avg, Count, Q, Sum
+from django.db.models import Avg, Count, Max, Q, Sum
 from django.db.models.functions import TruncDate
 from django.utils import timezone
 
@@ -20,7 +20,7 @@ def get_dashboard_surveys(user, params, page_number=1):
     end_date = params.get('end_date', '').strip()
 
     surveys = Survey.objects.filter(created_by=user).annotate(
-        responses_count=Count('responses')
+        responses_count=Count('responses'), last_response=Max('responses__created_at')
     )
 
     # 1. Date Filter
@@ -70,6 +70,12 @@ def get_dashboard_surveys(user, params, page_number=1):
         'responses_filter': responses_filter,
         'start_date': start_date,
         'end_date': end_date,
+        'has_filters': bool(query or state_filter or responses_filter or start_date or end_date),
+        # Kept in the links of the pager
+        'list_params': {
+            'search': query, 'state_filter': state_filter, 'responses_filter': responses_filter,
+            'start_date': start_date, 'end_date': end_date,
+        },
     }
 
 
@@ -120,3 +126,20 @@ def get_activity(user):
     )
     top = max(counts.values(), default=0) or 1
     return [{"date": day, "n": counts.get(day, 0), "percent": round(counts.get(day, 0) * 100 / top)} for day in days]
+
+
+def get_responses_overview(user):
+    """The figures at the top of the responses page."""
+    responses = Response.objects.filter(survey__created_by=user)
+    today = timezone.localdate()
+    week = responses.filter(created_at__date__gt=today - timedelta(days=7)).count()
+    before = responses.filter(
+        created_at__date__gt=today - timedelta(days=14), created_at__date__lte=today - timedelta(days=7)).count()
+    return {
+        "total": responses.count(),
+        "today": responses.filter(created_at__date=today).count(),
+        "week": week,
+        "week_change": round((week - before) * 100 / before) if before else None,
+        "surveys": responses.values("survey").distinct().count(),
+        "latest": responses.select_related("survey").first(),
+    }

@@ -1,264 +1,51 @@
-{% load i18n %}
-<div id="survey-grid-container" class="container mx-auto px-4 sm:px-6 py-8 w-full">
-<form method="POST" action="{% url 'export_survey_data' survey.uuid %}" id="survey-grid-form">
+{% load i18n survey_extras %}
+<form id="data-grid" method="post" action="{% url 'export_survey_data' survey.uuid %}">
     {% csrf_token %}
-    <input type="hidden" name="format" value="{{ format_type }}">
-    <input type="hidden" name="view" value="{{ view_mode }}">
-  <!-- Header -->
-  <div class="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-8">
-    <div class="min-w-0">
-        <nav class="flex mb-4" aria-label="Breadcrumb">
-            <a href="{% url 'SurveyResponseDetail' survey.uuid %}" 
-            class="group inline-flex items-center px-5 py-2 text-base font-semibold text-base-content bg-base-100 border border-base-300 rounded-full hover:bg-primary/10 hover:text-primary-ink hover:border-primary/10 transition-all duration-300 shadow-sm hover:shadow-md">
-                <svg class="w-5 h-5 rtl:-scale-x-100 mr-2.5 transition-transform duration-300 ltr:group-hover:-translate-x-1 rtl:group-hover:translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16l-4-4m0 0l4-4m-4 4h18"></path>
-                </svg>&nbsp;
-                {% trans "Back to Details" %}
-            </a>
-        </nav>
-        <h1 class="text-2xl sm:text-3xl font-extrabold text-base-content tracking-tight break-words">{% trans "Data Grid" %}: {{ survey.title }}</h1>
-        <p class="mt-2 text-sm text-base-content/65">
-            {% trans "View and export all responses in tabular format." %}
-        </p>
-    </div>
-
-    <div class="flex flex-col sm:flex-row gap-3 shrink-0">
-        {% if has_sections %}
-        <!-- View Toggle (Flat vs Sections) -->
-        <div class="inline-flex rounded-lg shadow-sm">
-            <a hx-get="?format={{ format_type }}&view=flat" 
-               hx-target="#survey-grid-container"
-               hx-swap="outerHTML"
-               hx-push-url="true"
-               hx-disabled-elt="this"
-               class="cursor-pointer px-5 py-2.5 text-sm font-medium border border-base-300 rounded-s-lg hover:bg-base-200 focus:z-10 focus:ring-2 focus:ring-primary transition-colors group
-               {% if view_mode == 'flat' %}bg-primary/10 text-primary-ink border-primary/10{% else %}bg-base-100 text-base-content{% endif %}">
-               <span class="loading loading-spinner loading-xs hidden group-[.htmx-request]:inline-block"></span>
-               {% trans "All" %}
-            </a>
-            <a hx-get="?format={{ format_type }}&view=sections" 
-               hx-target="#survey-grid-container"
-               hx-swap="outerHTML"
-               hx-push-url="true"
-               hx-disabled-elt="this"
-               class="cursor-pointer px-5 py-2.5 text-sm font-medium border-t border-b border-r border-base-300 rounded-e-lg hover:bg-base-200 focus:z-10 focus:ring-2 focus:ring-primary transition-colors group
-               {% if view_mode == 'sections' %}bg-primary/10 text-primary-ink border-primary/10{% else %}bg-base-100 text-base-content{% endif %}">
-               <span class="loading loading-spinner loading-xs hidden group-[.htmx-request]:inline-block"></span>
-               {% trans "By Section" %}
-            </a>
-        </div>
-        {% endif %}
-
-        <!-- Format Toggle -->
-        <div class="inline-flex rounded-lg shadow-sm">
-            <a hx-get="?format=raw&view={{ view_mode }}" 
-               hx-target="#survey-grid-container"
-               hx-swap="outerHTML"
-               hx-push-url="true"
-               hx-disabled-elt="this"
-               class="cursor-pointer px-5 py-2.5 text-sm font-medium border border-base-300 rounded-s-lg hover:bg-base-200 focus:z-10 focus:ring-2 focus:ring-primary transition-colors group
-               {% if format_type == 'raw' %}bg-primary/10 text-primary-ink border-primary/10{% else %}bg-base-100 text-base-content{% endif %}">
-               <span class="loading loading-spinner loading-xs hidden group-[.htmx-request]:inline-block"></span>
-               {% trans "Raw Data" %}
-            </a>
-            <a hx-get="?format=numeric&view={{ view_mode }}" 
-               hx-target="#survey-grid-container"
-               hx-swap="outerHTML"
-               hx-push-url="true"
-               hx-disabled-elt="this"
-               class="cursor-pointer px-5 py-2.5 text-sm font-medium border-t border-b border-r border-base-300 rounded-e-lg hover:bg-base-200 focus:z-10 focus:ring-2 focus:ring-primary transition-colors group
-               {% if format_type == 'numeric' %}bg-primary/10 text-primary-ink border-primary/10{% else %}bg-base-100 text-base-content{% endif %}">
-               <span class="loading loading-spinner loading-xs hidden group-[.htmx-request]:inline-block"></span>
-               {% trans "Numeric Data" %}
-            </a>
-        </div>
-        
-        <!-- Export Button -->
-        <button type="submit" class="btn btn-primary gap-2 normal-case">
-            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-            </svg>
-            {% trans "Download CSV" %}
-        </button>
-    </div>
-  </div>
-
-  <!-- Data Tables -->
-  {% if view_mode == 'sections' and has_sections %}
-      <div class="space-y-8">
-        {% for section in sections_data %}
-        <div class="bg-base-100 sm:rounded-xl rounded-none shadow-sm border border-base-300 border-x-0 sm:border-x overflow-hidden flex flex-col">
-          <div class="px-6 py-4 border-b border-base-300 bg-base-200">
-             <h3 class="text-lg font-bold text-base-content">{{ section.title }}</h3>
-          </div>
-          <div class="overflow-auto max-h-[60vh] relative">
-            <div class="inline-block min-w-full align-middle">
-                <table class="min-w-full divide-y divide-base-300 border-separate border-spacing-0">
-                    <thead>
-                        <tr>
-                            {% for col in section.header %}
-                            <th scope="col" class="sticky top-0 z-20 bg-base-200 px-6 py-4 text-left shadow-sm border-b border-base-300">
-                                <div class="relative min-w-[120px]">
-                                    <!-- Hidden span to force width based on content -->
-                                    <span class="invisible whitespace-nowrap text-xs font-bold uppercase tracking-wider" aria-hidden="true">
-                                        {% if col == 'Respondent' %}{% trans "Respondent" %}{% elif col == 'Submitted At' %}{% trans "Submitted At" %}{% else %}{{ col }}{% endif %}
-                                    </span>
-                                    <input type="text" name="custom_headers" value="{% if col == 'Respondent' %}{% trans "Respondent" %}{% elif col == 'Submitted At' %}{% trans "Submitted At" %}{% else %}{{ col }}{% endif %}" 
-                                           class="absolute inset-0 w-full bg-transparent border-0 p-0 text-xs font-bold text-base-content uppercase tracking-wider focus:ring-0 focus:outline-none placeholder-gray-400" 
-                                           aria-label="Column header" required>
-                                </div>
-                            </th>
-                            {% endfor %}
-                        </tr>
-                    </thead>
-                    <tbody class="bg-base-100 divide-y divide-base-300">
-                        {% for row in section.rows %}
-                        <tr class="hover:bg-base-200 transition-colors">
-                            {% for cell in row %}
-                            <td class="px-6 py-4 text-sm text-base-content whitespace-nowrap max-w-xs truncate" title="{{ cell }}">
-                                {{ cell }}
-                            </td>
-                            {% endfor %}
-                        </tr>
-                        {% empty %}
-                        <tr>
-                            <td colspan="{{ section.header|length }}" class="px-6 py-12 text-center text-base-content/65">
-                                {% trans "No responses found for this section." %}
-                            </td>
-                        </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
+    <input type="hidden" name="format" value="{{ format_type }}"><input type="hidden" name="view" value="{{ view_mode }}">
+    {# Not on the form: htmx puts back the attributes of an element that has an id. #}
+    <div class="space-y-4" x-data="dataGrid" :class="full && 'is-fullscreen'" @keydown.escape.window="full && !document.querySelector('dialog[open]') && toggle('full')">
+    <div class="toolbar">
+        <div class="flex flex-wrap gap-3" hx-target="#data-grid" hx-swap="outerHTML" hx-push-url="true">
+            <div class="segmented max-sm:w-full" role="group" aria-label="{% trans 'Questions' %}">
+                <button type="button" aria-pressed="{% if view_mode == 'flat' %}true{% else %}false{% endif %}" hx-get="?view=flat&format={{ format_type }}&size={{ size }}"><i class="fa-solid fa-table"></i> {% trans "All questions" %}</button>
+                <button type="button" aria-pressed="{% if view_mode == 'sections' %}true{% else %}false{% endif %}" {% if has_sections %}hx-get="?view=sections&format={{ format_type }}&size={{ size }}"{% else %}disabled title="{% trans 'This survey has no sections.' %}"{% endif %}><i class="fa-solid fa-layer-group"></i> {% trans "By Section" %}</button>
             </div>
-          </div>
+            <div class="segmented max-sm:w-full" role="group" aria-label="{% trans 'Values' %}">
+                <button type="button" aria-pressed="{% if format_type == 'raw' %}true{% else %}false{% endif %}" hx-get="?view={{ view_mode }}&format=raw&size={{ size }}"><i class="fa-solid fa-font"></i> {% trans "Text" %}</button>
+                <button type="button" aria-pressed="{% if format_type == 'numeric' %}true{% else %}false{% endif %}" hx-get="?view={{ view_mode }}&format=numeric&size={{ size }}"><i class="fa-solid fa-hashtag"></i> {% trans "Numbers" %}</button>
+            </div>
         </div>
-        {% endfor %}
-      </div>
-  {% else %}
-  <div class="bg-base-100 sm:rounded-xl rounded-none shadow-sm border border-base-300 border-x-0 sm:border-x overflow-hidden flex flex-col">
-      <div class="overflow-auto max-h-[65vh] relative">
-        <div class="inline-block min-w-full align-middle">
-            <table class="min-w-full divide-y divide-base-300 border-separate border-spacing-0">
-                <thead>
-                    <tr>
-                        {% for col in header %}
-                        <th scope="col" class="sticky top-0 z-20 bg-base-200 px-6 py-4 text-left shadow-sm border-b border-base-300">
-                            <div class="relative min-w-[120px]">
-                                <!-- Hidden span to force width based on content -->
-                                <span class="invisible whitespace-nowrap text-xs font-bold uppercase tracking-wider" aria-hidden="true">
-                                    {% if col == 'Respondent' %}{% trans "Respondent" %}{% elif col == 'Submitted At' %}{% trans "Submitted At" %}{% else %}{{ col }}{% endif %}
-                                </span>
-                                <input type="text" name="custom_headers" value="{% if col == 'Respondent' %}{% trans "Respondent" %}{% elif col == 'Submitted At' %}{% trans "Submitted At" %}{% else %}{{ col }}{% endif %}" 
-                                       class="absolute inset-0 w-full bg-transparent border-0 p-0 text-xs font-bold text-base-content uppercase tracking-wider focus:ring-0 focus:outline-none placeholder-gray-400" 
-                                       aria-label="Column header" required>
-                            </div>
-                        </th>
-                        {% endfor %}
-                    </tr>
-                </thead>
-                <tbody class="bg-base-100 divide-y divide-base-300">
-                    {% for row in rows %}
-                    <tr class="hover:bg-base-200 transition-colors">
-                        {% for cell in row %}
-                        <td class="px-6 py-4 text-center text-sm text-base-content whitespace-nowrap max-w-xs truncate" title="{{ cell }}">
-                            {{ cell }}
-                        </td>
-                        {% endfor %}
-                    </tr>
-                    {% empty %}
-                    <tr>
-                        <td colspan="{{ header|length }}" class="px-6 py-12 text-center text-base-content/65">
-                            {% trans "No responses found." %}
-                        </td>
+        <div class="flex items-center gap-2">
+            <select class="select w-auto" name="size" aria-label="{% trans 'Rows per page' %}" hx-get="?view={{ view_mode }}&format={{ format_type }}" hx-params="size" hx-target="#data-grid" hx-swap="outerHTML" hx-push-url="true">
+                {% for n in "10 25 50"|split_words %}<option value="{{ n }}" {% if n == size|stringformat:"d" %}selected{% endif %}>{% blocktrans %}{{ n }} rows{% endblocktrans %}</option>{% endfor %}
+            </select>
+            <button type="button" class="btn btn-square" @click="toggle('compact')" :aria-pressed="compact" title="{% trans 'Compact rows' %}" aria-label="{% trans 'Compact rows' %}"><i class="fa-solid fa-bars"></i></button>
+            <button type="button" class="btn btn-square" @click="toggle('full')" :aria-pressed="full" title="{% trans 'Full screen' %}" aria-label="{% trans 'Full screen' %}"><i class="fa-solid" :class="full ? 'fa-compress' : 'fa-expand'"></i></button>
+            <button type="submit" class="btn btn-primary max-sm:flex-1"><i class="fa-solid fa-download"></i> {% trans "Download CSV" %}</button>
+        </div>
+    </div>
+    {% if page.object_list %}<p class="text-sm text-base-content/70"><i class="fa-solid fa-pen-to-square"></i> {% trans "Column names can be edited: your names are used in the downloaded file." %}</p>{% endif %}
+
+    {% for table in tables %}
+    <section class="surface overflow-hidden">
+        {% if table.title %}<h2 class="!text-lg px-4 sm:px-5 py-3.5 flex items-center gap-3 {{ forloop.counter0|tone }}"><span class="tone-icon !size-8 text-sm">{{ forloop.counter }}</span>{{ table.title }}</h2>{% endif %}
+        <div class="sheet" :class="compact && 'is-compact'">
+            <table>
+                <thead><tr>
+                    {% for column in table.columns %}<th scope="col" {% if column.type %}data-type="{{ column.type }}"{% endif %} title="{{ column.name }}">{% if column.number %}<span class="num">{{ column.number }}</span>{% endif %}<input type="text" name="custom_headers" value="{{ column.name }}" aria-label="{% trans 'Column name' %}" required></th>{% endfor %}
+                </tr></thead>
+                <tbody>
+                    {% for row in table.rows %}
+                    <tr hx-get="{% url 'GetResponseDetail' row.id %}" hx-target="#side-panel-body" hx-params="none">
+                        {% for value, column in row.cells %}<td {% if column.type %}data-type="{{ column.type }}"{% endif %} title="{{ value }}">{% if column.is_option %}<i class="bit{% if value == '1' %} is-on{% endif %}"></i> <span class="{% if value == '1' %}font-bold{% else %}text-base-content/45{% endif %}">{{ value }}</span>{% elif forloop.first %}<button type="button" class="font-semibold">{{ value }}</button>{% else %}<span class="plain">{{ value }}</span>{% endif %}</td>{% endfor %}
                     </tr>
                     {% endfor %}
                 </tbody>
             </table>
+            {% if not table.rows %}<div class="empty tone-sky"><i class="fa-solid fa-inbox"></i><b>{% trans "No responses yet" %}</b><p>{% trans "Once people start taking your survey, their responses will appear here." %}</p></div>{% endif %}
         </div>
-      </div>
-  </div>
-  {% endif %}
-
-    <!-- Pagination Controls -->
-    {% if page_obj.has_other_pages %}
-    <nav class="flex flex-col justify-center items-center p-4 gap-4 mt-6" aria-label="Pagination">
-        <ul class="inline-flex items-stretch -space-x-px">
-            <!-- Previous Page -->
-            <li>
-                {% if page_obj.has_previous %}
-                <button type="button"
-                        hx-get="?page={{ page_obj.previous_page_number }}&format={{ format_type }}&view={{ view_mode }}"
-                        hx-push-url="true"
-                        hx-target="#survey-grid-container"
-                        hx-swap="outerHTML"
-                        class="flex items-center justify-center h-full py-1.5 px-3 ml-0 text-base-content/65 bg-base-100 rounded-s-lg border border-base-300 hover:bg-base-200 hover:text-base-content cursor-pointer">
-                    <span class="sr-only">Previous</span>
-                    <svg class="w-5 h-5 rtl:-scale-x-100" aria-hidden="true" fill="currentColor" viewbox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
-                        <path fill-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" clip-rule="evenodd" />
-                    </svg>
-                </button>
-                {% else %}
-                <button type="button" disabled class="flex items-center justify-center h-full py-1.5 px-3 ml-0 text-base-content/65 bg-base-100 rounded-s-lg border border-base-300 cursor-not-allowed">
-                    <span class="sr-only">Previous</span>
-                    <svg class="w-5 h-5 rtl:-scale-x-100" aria-hidden="true" fill="currentColor" viewbox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
-                        <path fill-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" clip-rule="evenodd" />
-                    </svg>
-                </button>
-                {% endif %}
-            </li>
-
-            <!-- Page Numbers -->
-            {% for i in page_obj.paginator.page_range %}
-                {% if page_obj.number == i %}
-                <li>
-                    <button type="button" class="flex items-center justify-center px-3 h-full leading-tight border border-base-300 bg-primary text-primary-content cursor-not-allowed">
-                        {{ i }}
-                    </button>
-                </li>
-                {% elif i > page_obj.number|add:'-3' and i < page_obj.number|add:'3' %}
-                <li>
-                    <button type="button"
-                            hx-get="?page={{ i }}&format={{ format_type }}&view={{ view_mode }}"
-                            hx-push-url="true"
-                            hx-target="#survey-grid-container"
-                            hx-swap="outerHTML"
-                            class="flex items-center justify-center px-3 h-full leading-tight border border-base-300 bg-base-100 text-base-content/65 hover:bg-base-200 hover:text-base-content cursor-pointer">
-                        {{ i }}
-                    </button>
-                </li>
-                {% endif %}
-            {% endfor %}
-
-            <!-- Next Page -->
-            <li>
-                {% if page_obj.has_next %}
-                <button type="button"
-                        hx-get="?page={{ page_obj.next_page_number }}&format={{ format_type }}&view={{ view_mode }}"
-                        hx-push-url="true"
-                        hx-target="#survey-grid-container"
-                        hx-swap="outerHTML"
-                        class="flex items-center justify-center h-full py-1.5 px-3 leading-tight text-base-content/65 bg-base-100 rounded-e-lg border border-base-300 hover:bg-base-200 hover:text-base-content cursor-pointer">
-                    <span class="sr-only">Next</span>
-                    <svg class="w-5 h-5 rtl:-scale-x-100" aria-hidden="true" fill="currentColor" viewbox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
-                        <path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd" />
-                    </svg>
-                </button>
-                {% else %}
-                <button type="button" disabled class="flex items-center justify-center h-full py-1.5 px-3 leading-tight text-base-content/65 bg-base-100 rounded-e-lg border border-base-300 cursor-not-allowed">
-                    <span class="sr-only">Next</span>
-                    <svg class="w-5 h-5 rtl:-scale-x-100" aria-hidden="true" fill="currentColor" viewbox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
-                        <path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd" />
-                    </svg>
-                </button>
-                {% endif %}
-            </li>
-        </ul>
-        <div class="mt-2 px-4 py-1.5 text-xs font-medium text-base-content bg-base-100 rounded-full border border-base-300 shadow-sm hover:shadow-md transition-shadow duration-200">
-            {% trans "Showing" %} <span class="text-primary-ink font-bold">{{ page_obj.start_index }}</span> - <span class="text-primary-ink font-bold">{{ page_obj.end_index }}</span> {% trans "of" %} <span class="text-base-content font-bold">{{ page_obj.paginator.count }}</span> {% trans "responses" %}
-        </div>
-    </nav>
-    {% endif %}
-
-  <!-- Old text removed since it is inside the nav now -->
+        {% if forloop.last and page.object_list %}{% trans "responses" as unit %}{% pager "#data-grid" unit %}{% endif %}
+    </section>
+    {% endfor %}
+    </div>
 </form>
-</div>

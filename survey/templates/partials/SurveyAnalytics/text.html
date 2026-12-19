@@ -1,0 +1,5 @@
+{% load i18n %}
+{% if data.words %}<p class="text-sm text-base-content/70 mb-2">{% trans "Most frequent words" %}</p>
+<div class="words">{% for word in data.words %}<span style="--s:{{ word.size }}" data-tip="{% blocktrans with n=word.count %}In {{ n }} answers{% endblocktrans %}">{{ word.text }}</span>{% endfor %}</div>{% endif %}
+<p class="text-sm text-base-content/70 mb-2">{% trans "Latest answers" %}</p>
+<div class="quotes">{% for text, date, response in data.latest_texts %}<button type="button" hx-get="{% url 'GetResponseDetail' response %}" hx-target="#side-panel-body"><p class="plain">{{ text }}</p><small>{{ date|date:"j M Y" }}</small></button>{% endfor %}</div>

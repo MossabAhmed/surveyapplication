@@ -1,14 +1,15 @@
 {% load survey_extras i18n %}
-<article class="survey-card" @mouseenter="share = {title: '{{ survey.title|escapejs }}', values: [{{ survey.sparkline|join:',' }}]}" @mouseleave="share = null">
-    <div class="flex items-start justify-between gap-2">
-        <h3 class="font-semibold text-lg leading-snug line-clamp-2"><a class="hover:text-primary-ink" href="{% url 'EditSurvey' survey.uuid %}">{{ survey.title }}</a></h3>
-        <span class="badge badge-sm border-0 shrink-0 {{ survey.status_badge_class }}">{{ survey.get_state_display }}</span>
-    </div>
-    <div class="flex items-end justify-between gap-3 mt-auto">
-        <p><b class="text-2xl tabular-nums">{{ survey.responses_count }}</b> <span class="text-sm text-base-content/65">{% trans "Responses" %}</span></p>
+<article class="survey-card {{ survey.pk|tone }}" data-survey="{{ survey.uuid }}" @mouseenter="share = {title: '{{ survey.title|escapejs }}', values: [{{ survey.sparkline|join:',' }}]}" @mouseleave="share = null">
+    <header>
+        <h3><a class="hover:underline" href="{% url 'EditSurvey' survey.uuid %}">{{ survey.title }}</a></h3>
+        <span class="state shrink-0">{{ survey.get_state_display }}</span>
+    </header>
+    <div class="card-body-area">
+    <div class="flex items-end justify-between gap-3">
+        <p><b class="text-3xl tabular-nums">{{ survey.responses_count }}</b> <span class="text-sm text-base-content/70">{% trans "Responses" %}</span></p>
         {% sparkline survey.sparkline %}
     </div>
-    <p class="text-xs text-base-content/65">{% blocktrans with time=survey.last_updated|timesince %}Updated {{ time }} ago{% endblocktrans %}</p>
+    <p class="text-xs text-base-content/70 mt-auto">{% blocktrans with time=survey.last_updated|timesince %}Updated {{ time }} ago{% endblocktrans %}</p>
     <div class="flex items-center gap-1 border-t border-base-300 pt-3 -mb-1">
         <a class="btn btn-sm btn-ghost btn-square" href="{% url 'EditSurvey' survey.uuid %}" title="{% trans 'Edit' %}" aria-label="{% trans 'Edit' %}"><i class="fa-solid fa-pen"></i></a>
         <a class="btn btn-sm btn-ghost btn-square" href="{% url 'SurveyResponseDetail' survey.uuid %}" title="{% trans 'Show Responses' %}" aria-label="{% trans 'Show Responses' %}"><i class="fa-solid fa-chart-simple"></i></a>
@@ -17,5 +18,6 @@
                 hx-post="{% url 'ToggleSurveyStatusConfirm' survey.uuid %}" hx-target="#modal-container" hx-swap="innerHTML">
             {% if survey.state == 'published' %}{% trans "End Survey" %}{% elif survey.state == 'draft' %}{% trans "Publish" %}{% else %}{% trans "Restore" %}{% endif %}
         </button>
+    </div>
     </div>
 </article>

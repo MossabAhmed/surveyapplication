@@ -19,6 +19,7 @@ class HtmxMessagesMiddleware:
         if request.headers.get("HX-Request") != "true" or not 200 <= response.status_code < 300:
             return response
         messages = [{"text": str(m), "type": m.level_tag} for m in get_messages(request)]
-        if messages and "HX-Trigger" not in response:
-            response["HX-Trigger"] = json.dumps({"notify": {"messages": messages}})
+        if messages:
+            events = json.loads(response.get("HX-Trigger") or "{}")
+            response["HX-Trigger"] = json.dumps({**events, "notify": {"messages": messages}})
         return response

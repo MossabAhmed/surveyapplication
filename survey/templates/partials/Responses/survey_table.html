@@ -1,0 +1,30 @@
+{% load i18n survey_extras %}
+{% if page.object_list %}
+<table class="list-table">
+    <thead><tr>
+        <th class="w-[36%]">{% trans "Title" %}</th><th class="w-[13%]">{% trans "Status" %}</th><th class="w-[18%]">{% trans "Responses" %}</th>
+        <th class="w-[15%]">{% trans "Last Response" %}</th><th class="w-[18%]"><span class="sr-only">{% trans "Actions" %}</span></th>
+    </tr></thead>
+    <tbody>
+        {% for survey in page.object_list %}
+        <tr class="{{ survey.pk|tone }}">
+            <td class="wide">
+                <a href="{% url 'SurveyResponseDetail' survey.uuid %}" class="title group">
+                    <span class="badge-icon"><i class="fa-solid fa-inbox"></i></span>
+                    <span class="min-w-0"><b class="group-hover:underline" title="{{ survey.title }}">{{ survey.title }}</b>{% if survey.description %}<small>{{ survey.description }}</small>{% endif %}</span>
+                </a>
+            </td>
+            <td><span class="state state-{{ survey.state }}">{{ survey.get_state_display }}</span></td>
+            <td><span class="inline-flex items-center gap-3"><b class="text-base tabular-nums">{{ survey.responses_count }}</b><span class="md:hidden">{% trans "Responses" %}</span>{% sparkline survey.sparkline %}</span></td>
+            <td class="text-base-content/70">{{ survey.last_response|date:"j M Y"|default:"–" }}</td>
+            <td><div class="row-actions">
+                <a href="{% url 'SurveyResponseDetail' survey.uuid %}" class="btn btn-sm btn-ghost btn-square" title="{% trans 'Show Responses' %}" aria-label="{% trans 'Show Responses' %}"><i class="fa-solid fa-eye"></i></a>
+                <a href="{% url 'SurveyDataGrid' survey.uuid %}" class="btn btn-sm btn-ghost btn-square" title="{% trans 'Data Grid' %}" aria-label="{% trans 'Data Grid' %}"><i class="fa-solid fa-table"></i></a>
+                <a href="{% url 'SurveyAnalytics' survey.uuid %}" class="chip" title="{% trans 'Analytics & Reports' %}"><i class="fa-solid fa-chart-pie"></i> {% trans "Report" %}</a>
+            </div></td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% trans "surveys" as unit %}{% pager "#survey-list" unit "Responses_Page" %}
+{% else %}{% include "partials/empty_list.html" %}{% endif %}

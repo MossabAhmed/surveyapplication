@@ -1,41 +1,23 @@
 {% load i18n %}
-<dialog id="delete_modal_{{ survey.uuid }}" class="modal" open>
-    <div class="modal-box">
-        <h3 class="font-bold text-lg text-error">{% trans "Delete Survey" %}</h3>
-        
-        <p class="py-4">
-            {% trans "Are you sure you want to delete" %} <span class="font-bold text-base-content">"{{ survey.title }}"</span>{% trans "?" %}
-            <br>
-            <span class="text-sm text-base-content/65">{% trans "This action cannot be undone." %}</span>
-        </p>
-
-        {% if survey.state == 'published' %}
-        <div class="alert alert-warning shadow-lg text-sm mb-4">
-            <svg xmlns="http://www.w3.org/2000/svg" class="stroke-current shrink-0 h-6 w-6" fill="none" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" /></svg>
-            <div>
-                <span class="font-bold">{% trans "Warning: This survey is Published!" %}</span>
-                <br>
-                {% trans "Deleting it will prevent users from accessing it immediately." %}
-                {% trans "Existing responses will also be permanently deleted." %}
-            </div>
+<dialog class="modal" open aria-labelledby="ask-title">
+    <div class="modal-box ask tone-danger">
+        <div class="ask-head">
+            <i class="fa-solid fa-trash-can"></i>
+            <h3 id="ask-title">{% trans "Delete this survey?" %}</h3>
+            <p>{{ survey.title }}</p>
         </div>
-        {% endif %}
-
-        <div class="modal-action">
-            <form method="dialog">
-                <!-- if there is a button in form, it will close the modal -->
-                <button class="btn btn-ghost" onclick="document.getElementById('delete_modal_{{ survey.uuid }}').remove()">{% trans "Cancel" %}</button>
-            </form>
-            
-            <form action="{% url 'DeleteSurvey' survey.uuid %}" method="post" style="display:inline;">
-                {% csrf_token %}
-                <button type="submit" class="btn btn-error">
-                    {% trans "Yes, Delete it" %}
-                </button>
-            </form>
+        <div class="ask-body">
+            <div class="ask-facts">
+                <div><b>{{ question_count }}</b>{% trans "Questions" %}</div>
+                <div><b>{{ responses_count }}</b>{% trans "Responses" %}</div>
+            </div>
+            <p>{% trans "Both are deleted for good and cannot be brought back." %}</p>
+            {% if survey.state == 'published' %}<p class="mt-2 font-medium">{% trans "The survey is online now: its link will stop working." %}</p>{% endif %}
+        </div>
+        <div class="ask-actions">
+            <form method="dialog"><button class="btn w-full" autofocus>{% trans "Cancel" %}</button></form>
+            <button type="button" class="btn btn-tone" hx-post="{% url 'DeleteSurvey' survey.uuid %}" hx-disabled-elt="this"><i class="fa-solid fa-trash-can"></i> {% trans "Delete" %}</button>
         </div>
     </div>
-    <form method="dialog" class="modal-backdrop">
-        <button onclick="document.getElementById('delete_modal_{{ survey.uuid }}').remove()">{% trans "Close" %}</button>
-    </form>
+    <form method="dialog" class="modal-backdrop"><button>{% trans "Close" %}</button></form>
 </dialog>

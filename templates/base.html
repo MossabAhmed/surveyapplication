@@ -42,7 +42,8 @@
         {% endblock content %}
         {% block after_content %}{% endblock %}
 
-        {% if user.is_authenticated %}{% include "partials/preview_window.html" %}{% endif %}
+        {% if user.is_authenticated %}{% include "partials/preview_window.html" %}
+        <div id="modal-container"></div>{% endif %}
         {# Every notification of the site appears here: see notify() in script.js. #}
         <div id="notices" popover="manual" role="status" aria-live="polite" data-close="{% trans 'Close' %}"></div>
         {% if messages %}<script>window.pageMessages = [{% for message in messages %}{text: "{{ message|escapejs }}", type: "{{ message.level_tag }}"},{% endfor %}];</script>{% endif %}

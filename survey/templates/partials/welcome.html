@@ -1,0 +1,24 @@
+{% load i18n %}
+<section class="welcome" x-show="!started">
+    <div class="welcome-text">
+        {% include "partials/survey_brand.html" %}
+        <h1>{{ survey.title }}</h1>
+        {% if survey.description %}<p>{{ survey.description|linebreaksbr }}</p>{% endif %}
+        <div class="welcome-facts">
+            <span class="chip tone-brand"><i class="fa-regular fa-circle-question"></i> {% blocktrans count n=question_total %}{{ n }} question{% plural %}{{ n }} questions{% endblocktrans %}</span>
+            <span class="chip tone-brand"><i class="fa-regular fa-clock"></i> {% blocktrans count n=survey.estimated_minutes %}About {{ n }} minute{% plural %}About {{ n }} minutes{% endblocktrans %}</span>
+            {% if survey.anonymous_responses %}<span class="chip tone-brand"><i class="fa-solid fa-user-shield"></i> {% trans "No name needed" %}</span>{% endif %}
+        </div>
+        <button type="button" @click="started = true; window.scrollTo(0, 0)" class="btn btn-primary btn-lg">{% trans "Start Survey" %} <i class="fa-solid fa-arrow-right rtl:rotate-180"></i></button>
+        {% if one_by_one %}<p class="!text-sm">{% trans "One question at a time." %}</p>{% endif %}
+    </div>
+    <div class="welcome-art" aria-hidden="true">
+        <div class="art">
+            <div><span class="line w-3/5"></span>
+                <div class="option is-on"><i class="fa-solid fa-check"></i><span class="line w-1/2"></span></div>
+                <div class="option"><i></i><span class="line w-2/3"></span></div></div>
+            <div><span class="line w-2/5 mb-3"></span><div class="faces"><i class="fa-regular fa-face-angry"></i><i class="fa-regular fa-face-frown"></i><i class="fa-regular fa-face-meh"></i><i class="fa-regular fa-face-smile"></i><i class="fa-solid fa-face-laugh-beam"></i></div></div>
+            <div><span class="line w-1/2"></span><div class="stars"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i></div></div>
+        </div>
+    </div>
+</section>
